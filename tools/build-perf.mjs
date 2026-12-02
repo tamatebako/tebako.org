@@ -48,7 +48,7 @@ const HISTORY_PAGE = 'https://github.com/tamatebako/tebako/tree/bench-history'
 
 const MODES = new Set(['cold', 'warm'])
 const MEASURES = new Set(['wall', 'rss'])
-const SHAPES = new Set(['ratio', 'speedup', 'absolute', 'teardown-delta'])
+const SHAPES = new Set(['ratio', 'speedup', 'absolute', 'teardown-delta', 'first-output'])
 const COMPARISONS = new Set(['le', 'ge'])
 const STATES = new Set(['pass', 'over', 'absent'])
 const CLASSES = new Set(['fleet-move', 'regression', 'ambiguous'])
@@ -292,10 +292,12 @@ const measureOf = (cell, measure) => (measure === 'rss' ? cell.median_peak_rss_b
 // What the trend feed can derive vs what needs the per-release
 // dashboards: the feed carries the wall median and the ratio against
 // the DECLARED baseline only, so the rss measure, the teardown-delta
-// shape, and a baseline override all read the dashboards instead.
+// and first-output shapes, and a baseline override all read the
+// dashboards instead.
 function needsDashboard(source) {
   if (source.measure === 'rss') return true
   if (source.shape === 'teardown-delta') return true
+  if (source.shape === 'first-output') return true
   return (source.shape === 'ratio' || source.shape === 'speedup') && typeof source.baseline === 'string'
 }
 
@@ -314,6 +316,10 @@ function dashLegValue(source, dash, triplet, cell) {
       // Wall minus first-output on the same cell; a cell whose runs
       // produced no output contributes nothing.
       return isFiniteNumber(cell.median_first_output_s) ? cell.median_wall_s - cell.median_first_output_s : null
+    case 'first-output':
+      // The dispatch-to-first-output stamp itself; a cell whose runs
+      // produced no output contributes nothing.
+      return isFiniteNumber(cell.median_first_output_s) ? cell.median_first_output_s : null
     case 'ratio':
     case 'speedup': {
       const ref = referenceCell(source, dash, triplet, cell)

@@ -160,6 +160,7 @@ describe('perf presentation helpers', () => {
     expect(formatValue(498962432, 'bytes')).toBe('476 MiB')
     expect(formatValue(671088640, 'bytes')).toBe('640 MiB')
     expect(formatValue(0.842246, 'ratio-to-native')).toBe('0.84×')
+    expect(formatValue(1.197433, 'ratio-to-v1')).toBe('1.20×')
     expect(formatValue(12.34, 'ratio')).toBe('12.34×')
     expect(formatValue(Number.NaN, 's')).toBe('—')
   })

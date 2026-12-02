@@ -144,6 +144,7 @@ export function formatValue(value: number, unit: string | null): string {
       return `${(value / 1_048_576).toFixed(0)} MiB`
     case 'ratio':
     case 'ratio-to-native':
+    case 'ratio-to-v1':
       return `${value.toFixed(2)}×`
     default:
       return value.toFixed(2)
