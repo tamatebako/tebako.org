@@ -71,9 +71,10 @@ const driftLabel = (v: number) => `×${v.toFixed(2)}`
     <p class="tb-eyebrow tb-animate-rise">玉手箱 PERFORMANCE</p>
     <h1 class="tb-animate-rise tb-delay-1 mt-3">The performance covenant.</h1>
     <p class="tb-animate-rise tb-delay-2 mt-4 max-w-2xl text-lg leading-relaxed text-[var(--tb-c-text-2)]">
-      Every tebako release is gated on a set of performance budgets: first response, steady-state
-      throughput, filesystem overhead, memory, teardown, and the author loop, measured across the
-      platform matrix on shared CI runners. This page renders the covenant's own record — each
+      Every tebako release is gated on a set of performance budgets: first response, boot to entry,
+      steady-state throughput, warm compile, filesystem overhead, mounted-versus-native wall time,
+      memory, teardown, and the author loop, measured across the platform matrix on shared CI
+      runners. This page renders the covenant's own record — each
       budget, the readings behind it, and every trip — regenerated from the published history.
     </p>
     <p class="tb-animate-rise tb-delay-3 mt-3 max-w-2xl text-sm leading-relaxed text-[var(--tb-c-text-3)]">
