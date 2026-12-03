@@ -1,0 +1,205 @@
+---
+title: Build reproducibility
+heading: Reproducing a tebako build.
+lede: >-
+  A reproducible artifact is one a third party can rebuild and verify
+  without trusting the builder. This page states what the tebako ecosystem
+  gives that third party — the feedstock pattern, the pinned toolchains,
+  the trust anchors — the measurements that have been executed, and the
+  gaps that remain, named rather than smoothed over.
+description: >-
+  This page is the reproducibility evidence of the tebako ecosystem: the
+  three levels of the reproducibility claim, what a third party needs to
+  reproduce a factory build from the public documents alone, the measured
+  evidence with its run identifiers and issue references, and the five
+  gaps that remain.
+---
+
+// normative: spec 13 (factories and releases), spec 05 (the release index
+// and the store), spec 09 (trust and signing), spec 27 (the benchmark
+// covenant), spec 36 (release bundles), spec 20 (the image writer and the
+// fixed epoch). Runs and issues cited inline are public records.
+
+== The claim and its boundary
+
+The reproducibility claim has three levels, and they are deliberately not
+one claim.
+
+The first level is the payload image. A press is a function of the content,
+the imager version, and a fixed source epoch, and nothing else enters the
+bytes. This level is proven, across hosts, and the proof is the strongest
+evidence this page carries.
+
+The second level is the runtime pair — the interpreter executable plus its
+environment image — built by a factory from pinned sources in a pinned
+toolchain container. This level is contractual: every build leg records the
+toolchain it resolved, and a witness workflow rebuilds a published leg from
+its own tag and diffs the bytes.
+
+The third level is the stitched package, and here the claim is refused by
+construction. A package embeds its host's bootstrap and its host's runtime
+pair, so a package pressed on macOS and a package pressed on Linux differ
+in bytes even when their payload slices are identical. The reproducible
+unit is the image; the package is a composition of reproducible units with
+a per-host loader.
+
+The boundary around all three levels is stated once: tebako reproduces its
+own artifacts, not arbitrary software. The reproducibility of arbitrary
+software is a property of derivations over declared inputs, which is the
+promise the declarative-store family keeps and this ecosystem does not
+make; the link:/docs/architecture/comparisons/[comparison page] states the
+distinction.
+
+== What a third party holds
+
+A third party reproducing a factory build from the public documents alone
+holds five things.
+
+*The feedstock pattern.* Every package family lives in one repository of a
+fixed shape: the recipe, the canonical patches, the manifest templates, and
+the continuous-integration pipeline that builds and publishes. Runtime
+feedstocks sit beside the factories; payload feedstocks sit in the
+packages organization. Each repository builds its own platforms and
+publishes its own releases, and the releases are the interface — a consumer
+never builds another repository's source tree. The chain and its stages are
+described on the link:/docs/architecture/factories/[factories page].
+
+*The pinned toolchain.* The builder images are one per platform triplet,
+published from a single containers repository, and consumable by digest.
+The runtime factory pins its toolchain container twice — by tag and by the
+registry manifest digest recorded in its contract file — and a preflight
+job proves the recorded digest equals the live one before any build leg
+spends compute, because a tag is mutable and a digest is not. The images
+bake the compiler, the linker, the dependency trees, and the imager, so a
+laptop and a CI runner resolve the same toolchain.
+
+*The pinned sources.* The source factory's version file carries, per
+upstream version, the official tarball's URL and its SHA-256, and every
+fetch is verified against that digest. The canonical patches are gated by
+an apply check: a patch that does not apply cleanly aborts the build
+loudly, never silently.
+
+*The fixed epoch.* The press honors a fixed source epoch for every
+timestamp it writes, so a manifest stamp records the epoch and not the wall
+clock. This was
+link:https://github.com/tamatebako/tebako/issues/880[tebako issue 880], and
+it is the difference between a press that reproduces and a press that
+merely works.
+
+*The trust anchors.* The source factory publishes a sums manifest per
+release. The runtime factory publishes a per-asset digest sidecar and a
+per-package manifest shard whose digest fields are re-anchored to the
+served bytes at publish time, and signing-enabled lines add a detached
+signature of every served name in the same invocation. The store rule on
+the consuming side is the one that matters for verification: the sidecar is
+the anchor, and a registry row or a shard is an index — a mirror that is
+never believed against the sidecar. The full chain is described on the
+link:/docs/architecture/chain-of-trust/[chain of trust page].
+
+== The evidence
+
+*Cross-host image identity.* The same content was pressed on two hosts —
+ubuntu-24.04 on x86_64 and macos-14 on arm64 — with one released imager at
+a fixed source epoch, and both hosts produced the identical payload image
+digest
+`2416ccdbe60eff25c4805c1c4c6e5777dda7ebcbe13fa25fe355845c75b934a4` and the
+identical size of 806 bytes. The run is recorded as run `39890850505`, with
+both hosts compared in one job.
+
+*Docs-alone reproduction, with the defects it found.* A reader followed the
+library and data-payload guides verbatim against the released v2.8.60
+binaries in a scratch home directory, which is the coldest reading of "from
+the docs alone" available: no source tree, no toolchain, no project
+knowledge. The reproduction is
+link:https://github.com/tamatebako/tebako/issues/916[tebako issue 916], and
+its value is that it failed four times first. The four defects are all
+fixed and closed:
+link:https://github.com/tamatebako/tebako/issues/942[issue 942], under
+which a `file://` reference naming a directory resolves the registry
+document inside it;
+link:https://github.com/tamatebako/tebako/issues/943[issue 943], under
+which the imager refuses an unparseable manifest with exit 65;
+link:https://github.com/tamatebako/tebako/issues/946[issue 946], under
+which install recomputes the payload's merkle root and refuses a manifest
+that disagrees; and
+link:https://github.com/tamatebako/tebako.org/issues/151[tebako.org issue
+151], under which the two guide pages were brought in line with the schema.
+The follow-up defect the exercise filed along the way —
+link:https://github.com/tamatebako/tebako/issues/944[issue 944], an
+embedded `blob_sha256` graded as a verification failure — closed the same
+day through
+link:https://github.com/tamatebako/tebako/issues/947[issue 947], which
+established that an embedded `blob_sha256` is advisory rather than a
+verdict. The episode is
+the arc's strongest evidence precisely because it found real defects:
+a reproduction path that has never failed has never been walked.
+
+*The factory rebuild witness.* The runtime factory carries a witness
+workflow that rebuilds a published release leg from its own tag and diffs
+the result against the published bytes. Three checks run in order.
+Published integrity verifies the leg's downloads against their published
+sidecars and proves the manifest shard's digest fields in sync with those
+sidecars — the shard is treated as a mirror, never as the anchor. Rebuilt
+identity compares the rebuilt executable's pre-signing digest against the
+shard's recorded pre-signing digest, so the comparison is immune to signing
+state on either side, and compares the rebuilt image's digest against the
+published image digest unconditionally. Provenance — the recorded
+toolchain block, the resolved sources, the platform string — is reported
+informationally and never fails the run, because a moved input is the
+explanation a red row names rather than a failure of its own. Every leg
+also emits its toolchain identity into the artifact's contract card: the
+compiler and linker version lines, the pinned Rust compiler, the
+container's name, tag, and digest, and the runner image, so two runs of the
+same tree can be audited for having resolved the same toolchain, and a diff
+names what moved.
+
+== The gaps, named
+
+. *The stitched package is not reproducible across hosts.* This is the
+  refused third level above: a package embeds its host's bootstrap and
+  runtime pair, so the package digest is per-host by construction, and the
+  honest unit of reproducibility is the image.
+. *The rebuild witness has produced no verdict yet.* The workflow is
+  young: its first scheduled run
+  (link:https://github.com/tamatebako/tebako-runtime-ruby/actions/runs/46432436992[tebako-runtime-ruby
+  run `46432436992`], 2026-11-30) failed at the dispatch step, before any
+  verification ran, so no scheduled rebuild verdict exists at the time of
+  writing. The contract is written down and the machinery is in the
+  repository; the standing evidence until a verdict lands is the
+  published-integrity floor.
+. *The Windows toolchain is recorded, not pinned.* The package manager
+  underneath the Windows build serves no snapshot mirror, so the leg
+  records the digest of the full resolved package manifest rather than
+  pinning a resolution. This is the named Windows deviation: the record
+  makes a drift audible after the fact, and it cannot prevent the drift.
+. *Old release lines stand on the integrity floor.* Releases published
+  before the reproducible-build arc carry no toolchain record, and their
+  images stamped wall-clock time rather than a fixed epoch. They remain
+  installable and sidecar-verified forever, and they cannot be byte-rebuilt
+  by the current workflow; the era rule skips their identity rows loudly
+  rather than pretending a verdict.
+. *The full third-party proof is unexecuted.* No external engineer has yet
+  built a runtime feedstock for a language the project does not ship, from
+  the public documents alone, and passed the registry conformance kit. The
+  closest executed evidence is the docs-alone reproduction of the
+  air-gapped payload path named above, which exercised the consumer half of
+  the contract; the producer half — a third party pressing and publishing a
+  conformant payload or runtime — is designed, documented, and untested by
+  an outsider.
+
+== Sources
+
+The normative statements are in the product repository:
+link:https://github.com/tamatebako/tebako/blob/main/docs/spec/13-factories-and-releases.md[factories and releases],
+link:https://github.com/tamatebako/tebako/blob/main/docs/spec/05-resolution-and-cache.md[the release index and the store],
+link:https://github.com/tamatebako/tebako/blob/main/docs/spec/09-trust-and-signing.md[trust and signing],
+link:https://github.com/tamatebako/tebako/blob/main/docs/spec/27-benchmarks.md[the benchmark covenant], and
+link:https://github.com/tamatebako/tebako/blob/main/docs/spec/36-release-bundles.md[release bundles].
+The toolchain containers live in the
+link:https://github.com/tamatebako/tebako-ci-containers[ci-containers
+repository], and the rebuild witness and the toolchain recorder live in the
+link:https://github.com/tamatebako/tebako-runtime-ruby[runtime factory].
+The issues and runs cited above are public records on those repositories,
+and the run identifiers name the public CI logs. The deployment-level
+claims this page supports are stated as a formal system on
+link:/docs/architecture/deployment-calculus/[the deployment calculus].

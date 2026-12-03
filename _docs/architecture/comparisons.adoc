@@ -12,13 +12,14 @@ lede: >-
   running.
 description: >-
   This page is an honest comparison of tebako against version managers,
-  system package managers, containers, snap/flatpak/AppImage, the language
-  packagers, the OS trust gates, and virtual machines: what each is for, and
-  where each wins.
+  system package managers, containers, snap/flatpak/AppImage, static
+  linking, the language packagers, the declarative-store managers, the
+  single-file bundlers, the OS trust gates, and virtual machines: what each
+  is for, where each wins, and what the ecosystem measures about itself.
 ---
 
 // normative: spec 01, spec 12
-// matrix comment: tebako's row describes shipped behavior only — jails, dispatch, the store, and opt-in signing are all released. Per-language packager facts verified 2026-08 against the upstream repos and docs.
+// matrix comment: tebako's row describes shipped behavior only — jails, dispatch, the store, and opt-in signing are all released. Per-language packager facts verified 2026-08 against the upstream repos and docs; the jpackage row follows JEP 392 and Oracle's packaging guide; the Warp and Bun rows follow those tools' own documentation; the Nix, Guix and conda rows follow their manuals. The measured-evidence section cites the published bench history and release gates, and no comparator number appears because the project's CI runs no comparator.
 
 [NOTE]
 ====
@@ -175,9 +176,9 @@ columns that matter for the case at hand.
 Everything above distributes software to machines generically. A second
 family of tools answers a narrower question: freeze _this_ language's
 application into a file. Python has PyInstaller, PyOxidizer, and PEX; ruby
-has ocra and traveling-ruby. These are the tools tebako is most often
-confused with, and the difference is the approach rather than the feature
-list.
+has ocra and traveling-ruby; Java has jpackage. These are the tools tebako
+is most often confused with, and the difference is the approach rather than
+the feature list.
 
 [cols="1,1,3,3"]
 |===
@@ -188,6 +189,7 @@ list.
 | PEX | python | It builds a .pex zipapp of the code and its dependencies. | It needs a compatible python interpreter on the machine, or one fetched at first run via scies.
 | ocra | ruby | It builds a Windows self-extracting exe from the ruby installed on the build machine. | It asks for nothing extra, but it is Windows only, and it unpacks to a temp dir at every start.
 | traveling-ruby | ruby | It builds a tar.gz/zip bundling a prebuilt portable ruby plus the gems, one per platform. | It asks for nothing extra, and the app carries its own ruby copy for each platform.
+| jpackage | java | It builds a per-OS native installer — dmg or pkg on macOS, msi or exe on Windows, deb or rpm on Linux — with a runtime assembled by jlink embedded inside, standardized as JEP 392 in JDK 16. | It asks for nothing beyond the JDK and, on Windows, the WiX toolset, but there is no cross-building: a Windows package requires running the tool on Windows, every installed application carries its own runtime copy, and the result is an installer rather than a composable artifact.
 |===
 
 === The difference in approach
@@ -214,16 +216,144 @@ list.
 
 [NOTE]
 ====
-Non-ruby runtimes are planned.
+The honest limit is maturity, not breadth.
 
-The honest limit is the following: today, tebako's published runtimes are
-ruby-only. When a python application ships this quarter, PyInstaller or PEX
-is the working answer, mature tooling that knows the language's quirks and
-asks for no ecosystem buy-in. The tebako claim here is architectural: the
-per-language packagers solve _packaging_ once per language, while tebako
-solves packaging _and loading_ once for any runtime, and ruby is the proof
-of existence rather than the boundary.
+The published runtime family is no longer ruby-only: the
+link:/catalog/[payload catalog] lists runtimes for ruby, python, java,
+node, bun, jruby, and truffleruby, with working applications on each. What
+the language packagers keep is depth. PyInstaller carries two decades of
+python's edge cases, jpackage plugs into the JDK's own toolchain and the
+operating systems' installer review pipelines, and none of these tools ask
+the developer to buy into an ecosystem. The tebako claim here is
+architectural: the per-language packagers solve _packaging_ once per
+language, while tebako solves packaging _and loading_ once for any
+runtime, and a young runtime family is not a maturity claim.
 ====
+
+== Static linking: the oldest answer
+
+Static linking is the oldest escape from the deployment problem, and it is
+the answer the tebako loader most resembles in shape: a statically linked
+program is closed over its libraries, so the artifact is the whole world.
+The closure is purchased by rewriting the program's links, and the price
+list is well known. An interpreter is a dynamic loader by design — a
+script, a native extension, and a plugin are all code the program loads
+after it starts — so the programs this ecosystem packages cannot be
+statically linked without reimplementation. Even where static linking is
+possible, the C library itself loads code at run time: name-service
+modules and character-set converters live behind `dlopen`, and a static
+binary that needs them misbehaves in ways its author never tested, which
+is the argument Ulrich Drepper made from the position of maintaining that
+library in
+link:https://www.akkadia.org/drepper/no_static_linking.html[Static Linking
+Considered Harmful]. A security fix in a library means relinking and
+redistributing every dependent program, and the runtime-sharing column of
+the matrix is empty by construction: ten statically linked tools carry ten
+copies of every library they share.
+
+Where static linking wins, it wins outright. A compiled program with no
+dynamic loading — the shape a Go toolchain produces by default — is one
+file with nothing to resolve, nothing to extract, and no packaging system
+at all, and for that class of program the answer is final. Tebako exists
+for the class static linking cannot reach: the program that must keep
+loading code after it starts. The loader closes the same closure a static
+binary achieves, but it closes it by mounting images beside the program
+rather than by rewriting the program's links, so dynamic loading keeps
+working inside the mounted tree, and one verified runtime serves every
+application on the machine instead of being copied into each.
+
+== The declarative-store family: Nix, Guix, conda
+
+The systems in this section share tebako's premise that a package must
+carry its own dependencies rather than borrow the host's. They differ in
+where the hermeticity is established, which is the axis a reader evaluating
+them should hold in view, because a store that is hermetic at build time
+and a store that is hermetic at run time are different guarantees.
+
+[cols="1,2,2,2,2"]
+|===
+| Axis | tebako | Nix | Guix | conda
+
+| The unit of distribution | The unit is a payload image or a stitched binary. | The unit is a derivation output in `/nix/store`. | The unit is a derivation output in `/gnu/store`. | The unit is a relocatable package in an environment prefix.
+| Where hermeticity is enforced | Enforcement happens at run time: an in-process mount, with no extraction and no daemon. | Enforcement happens at build time: builds run in a sandbox, and the run then reads the store path. | Enforcement happens at build time, with a bootstrappable chain from source. | Enforcement is weak at run time: a mutable environment directory plus `PATH` activation.
+| Content addressing | Addressing is per-image SHA-256, with per-group digests for range reads. | Store paths are input-hash addressed. | Store paths are input-hash addressed. | Channel metadata carries hashes, and there is no per-file addressing.
+| Cross-platform reach | Coverage is native macOS, Linux, and Windows per triplet. | Coverage is Linux and macOS, with Windows through WSL. | Coverage is Linux and macOS. | Coverage is native macOS, Linux, and Windows.
+| Runtime breadth | Breadth is any runtime the ecosystem ships a factory for. | Breadth is any packaged software. | Breadth is any packaged software. | Breadth is the strongest catalog of prebuilt scientific binaries.
+| Daemon requirement | There is none. | A daemon serves the multi-user store. | The `guix-daemon` is required. | There is none.
+| Host mutation | The mutation is `~/.tebako` plus one `PATH` entry. | The mutation is `/nix/store` plus profile symlinks. | The mutation is `/gnu/store` plus profiles. | The mutation is the environment prefix.
+| Object authenticity | Authenticity is opt-in OpenPGP over the artifact, per-slot digests, and a signed index. | Authenticity is nar hashes and signed binary caches. | Authenticity is nar hashes and signed substitutes. | Authenticity is channel metadata signing.
+| Distribution sovereignty | Sovereignty is the developer's own releases acting as the registry. | Sovereignty is self-hosted binary caches. | Sovereignty is self-hosted substitutes. | Sovereignty is self-hosted channels.
+| Learning cost | The cost is a project file, or none. | The cost is the Nix language and the derivation model. | The cost is the Scheme interface and the bootstrapping model. | The cost is environment files and channel management.
+|===
+
+The distinction that matters for an application author is where the
+hermeticity is enforced. A Nix user proves that a build was reproducible,
+and the run then depends on a store that the host maintains; a tebako user
+proves that a run is closed over its own bytes, and the store is a cache
+rather than a requirement. Neither guarantee contains the other.
+
+== The single-file bundlers: Warp and Bun
+
+The single-file bundlers share tebako's headline shape — one executable —
+and stop at a different boundary, which is the runtime and the filesystem.
+
+[cols="1,2,2,2"]
+|===
+| Axis | tebako | Warp (ruby) | Bun `--compile`
+
+| What is embedded | The executable carries a payload image mounted in process, plus a stub that resolves its runtime. | The executable carries a ruby interpreter with the application packed inside. | The executable carries the Bun runtime with the JavaScript bundle inside.
+| Extraction | There is none: the image is read through the mount. | The payload unpacks to a temporary extraction directory. | The assets unpack to a temporary extraction directory.
+| Runtime breadth | Breadth is every runtime with a published factory: the catalog lists ruby, python, java, node, bun, jruby, and truffleruby. | The runtime is ruby only. | The runtime is JavaScript and TypeScript only.
+| Composition across packages | Payloads mount recursively, resolved from a provides/requires graph. | There is none. | There is none.
+| Artifact trust | Trust is opt-in OpenPGP, per-slot digests, a signed index, and encrypted volumes. | There is no standard signing. | There is no standard signing.
+| Platforms | Coverage is per-triplet native builds including Windows. | Coverage is Linux and macOS. | Coverage is Linux, macOS, and Windows.
+| System mutation | The mutation is `~/.tebako` plus one `PATH` entry. | There is none. | There is none.
+|===
+
+The bundlers answer the question of how one file ships this program. Tebako
+answers the further question of how one file ships this program together
+with a runtime the machine has never had, another package it composes, and
+a policy over what it may read.
+
+== The measured evidence
+
+Everything above this section argues from the comparators' own
+documentation. This section states what the ecosystem measures about
+itself, and it is short because the discipline is strict: a number appears
+here only when a gate or a published run produced it, and the project's CI
+does not run Docker, PyInstaller, jpackage, or Nix, so no comparator number
+appears at all.
+
+*The loader's size is a release invariant.* The bootstrap is the only part
+of tebako that must exist on a machine before anything runs, and a release
+leg fails its build when the bootstrap reaches 3 MiB. The gate runs per
+platform, and its budget history is recorded in the workflow that enforces
+it: the bound moved from 2 MB to 3 MB when downloads went in-process, and
+the shipped form holds the 3 MB line.
+
+*The dispatch tax is a per-release covenant.* The benchmark covenant
+measures the packaged runtime against the same interpreter running
+natively on the same host, and a release fails on a regression. The
+published verdict at the time of writing (run `44204925939`, 2026-11-18,
+pass) reads as follows: time to first output is 2.06 s warm against a 3.0 s
+absolute budget; steady-state CPU throughput is 0.84 of native against a
+0.80 bound; sequential in-image reads run at 0.38 of native against a 0.20
+bound; stat calls through the mount router run at a median ratio of 12.3
+against a bound of 26; and the resident-set peak is 476 MiB against a 640
+MiB budget. The IO cell is the honest tax of mounted-never-extracted: an
+in-image sequential read pays the decompression path on every pass, and
+the bound sits below the measured worst leg so that a regression trips the
+gate rather than a slow shared runner. Four cells — the two teardown cells
+and the two author-loop cells — report absent, which the covenant treats
+as a coverage gap and never as a pass. link:/perf/[The performance page]
+republishes every cell per release from the same feed the gate consumes.
+
+*Byte identity across hosts is measured, not assumed.* The same content
+pressed on two hosts — ubuntu-24.04 on x86_64 and macos-14 on arm64, with
+one released imager at a fixed source epoch — produced one image digest and
+one size, recorded in run `39890850505`. The boundary of that claim, and
+the build-reproducibility evidence around it, is the
+link:/docs/architecture/build-reproducibility/[build reproducibility page]'s subject.
 
 == Gatekeeper and Authenticode: the OS trust gates
 
@@ -270,6 +400,45 @@ is a self-describing signed chain that is verifiable offline. Provenance:
 builder, source ref, payload tree hash, and contract version, compared with
 "Developer ID: Company X".
 
+== Two lanes, never one: the dish and the kitchen
+
+There are two legitimate ways to deliver a toolchain, and they serve
+different users. The kitchen lane ships the full apparatus — a base image,
+the language manager, `bundle`, a writable Gemfile — so that a user can
+cook: add a gem, change a version, rebuild an extension. The dish lane
+ships the sealed result — one executable, no compiler, no package manager,
+no interpreter on `PATH` — so that a user receives a fixed toolchain that
+cannot drift.
+
+Both lanes are necessary, and neither is a promotion of the other. The law
+this page records is that a product occupies one lane explicitly and never
+absorbs the other by accident, because the failure mode is silent: the
+image keeps building, the tag keeps moving, and the users who needed the
+other lane discover the substitution only when their workflow stops.
+
+The lesson is recorded because it happened, with its names. In September
+2026 the metanorma container image was replaced in place by a pressed
+package — the dish served where the kitchen had been — in
+`metanorma/metanorma-docker` pull request 244, and the change removed two
+properties at once: the image lost its arm64 leg, and the documented
+workflow of overriding a Gemfile became impossible, because the runtime
+was sealed inside the package. Pull request 248 reverted the substitution,
+and the two lanes were separated by a written treaty: the container lane
+builds from source on an official language base image with the toolchain
+on `PATH`, the packaging lane publishes its own artifacts under its own
+names, and the two share a wire protocol and nothing else.
+
+Two rules follow, and they apply to every composition story in this
+ecosystem.
+
+. A packed flavor of an existing product is published under a name and a
+  tag that cannot collide with the product's own, and it states in its
+  first paragraph that the toolchain inside is fixed.
+. A payload image never becomes the content of a container image that
+  advertises a toolchain, and a container image never becomes the runtime
+  of a pressed package. The formats may meet on the network; the contents
+  do not meet in one artifact.
+
 == Where each alternative genuinely wins
 
 Tebako is a distribution format for applications, not a bid to replace the
@@ -283,9 +452,15 @@ reader's package manager, container engine, language tooling, or hypervisor.
 | rbenv / rvm | It wins for hacking on ruby itself. When the job is building interpreters, a version manager is the right tool, not a package.
 | Homebrew / apt / dnf | These win for OS-integrated components with a security-update channel. Tebako deliberately never manages the OS.
 | Installers (.dmg/.msi) | They win for deep OS integration: drivers, system extensions, and things that must be on the host, plus enterprise deployment and notarization review.
+| Static linking | It wins for a compiled program with no dynamic loading: one file, nothing to resolve, nothing to extract, and no packaging machinery at all, which is the shape Go made the default for command-line tools.
 | snap / flatpak | They win for store discoverability and daemon-managed automatic updates, a real distribution channel paid for with the daemon and platform coverage.
 | AppImage | It wins for zero-machinery single-file desktop linux, with mature tooling and a large catalog, and it is the closest neighbor of a fat tebako package.
-| Language packagers | They win for a single-language app, today, in that language: PyInstaller/PyOxidizer/PEX know python's quirks, ocra/traveling-ruby know ruby's, and none of them ask the developer to buy into an ecosystem.
+| Language packagers | They win for a single-language app, today, in that language: PyInstaller/PyOxidizer/PEX know python's quirks, ocra/traveling-ruby know ruby's, jpackage knows java's, and none of them ask the developer to buy into an ecosystem.
+| Nix | It wins on the reproducibility of arbitrary software: a build is a function of declared inputs, binary caches serve those builds at scale, and tens of thousands of derivations exist that no application packager will ever carry.
+| Guix | It wins on the auditability of provenance: the bootstrap chain from a minimal seed is the strongest published answer to trusting compilers, and `guix pack` emits container and archive formats that tebako does not produce.
+| conda | It wins on the breadth of prebuilt native binaries, Windows included, and on the scientific ecosystem that maintains them.
+| Warp | It wins on the simplicity of a ruby-only bundler with no store, no cache, and no registry.
+| Bun `--compile` | It wins on producing a JavaScript executable with one command and no packaging concepts at all.
 | Docker / OCI | It wins for server-side multi-process orchestration and its ecosystem. Tebako distributes tools to people; Docker runs services on fleets.
 | Virtual machines | They win for hard boundaries around hostile native code. Jails are filesystem policy, not a hardware security boundary.
 |===
@@ -317,9 +492,13 @@ reader's package manager, container engine, language tooling, or hypervisor.
 
 == Where tebako loses
 
-* *It is ruby-shaped today.* The contracts are language-neutral; the
-  published artifacts are not yet. Until the python and julia factories
-  follow the ruby one, the language packagers keep their home field.
+* *The runtime family is young.* The contracts are language-neutral, and
+  the published family now spans ruby, python, java, node, bun, jruby, and
+  truffleruby, with working applications on each in the
+  link:/catalog/[catalog]. Breadth is not maturity: PyInstaller carries two
+  decades of python edge cases, and a runtime that shipped this year has
+  not earned that trust yet. The language packagers keep their home field
+  on depth.
 * *No orchestration, no dev loop, no store.* There is no compose, no
   kubernetes, and no browsable catalog. Registries are plain YAML files on
   the developer's own git host, and the reference syntax (`tfs:github:` /
@@ -352,4 +531,8 @@ cache, on link:/docs/architecture/dispatch/[dispatch] for per-invocation
 version management, on
 link:/docs/architecture/chain-of-trust/[the chain of trust] for the
 integrity machinery, and on link:/docs/architecture/store/[the store] for
-where everything lives.
+where everything lives. The claims this page makes are stated as a formal
+system on link:/docs/architecture/deployment-calculus/[the deployment
+calculus], and the measurements behind the comparison are named with their
+boundaries on link:/docs/architecture/build-reproducibility/[the build
+reproducibility page].
