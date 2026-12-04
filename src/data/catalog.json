@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-04T04:49:11.735Z",
+  "generated_at": "2026-12-04T07:58:18.861Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 31,
   "payloads": [
@@ -838,6 +838,14 @@
             "x86_64-linux-musl": {
               "artifact": "tebako-runtime-0.17.17-ruby-4.0.9-linux-musl-x86_64",
               "size_bytes": 73991848
+            },
+            "x86_64-macos": {
+              "artifact": "tebako-runtime-0.17.17-ruby-4.0.9-macos-x86_64",
+              "size_bytes": 52693136
+            },
+            "x86_64-windows-ucrt": {
+              "artifact": "tebako-runtime-0.17.17-ruby-4.0.9-windows-ucrt64",
+              "size_bytes": 97144
             }
           }
         },
