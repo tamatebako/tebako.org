@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T01:51:57.576Z",
+  "generated_at": "2026-12-06T07:38:53.349Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 31,
   "payloads": [
@@ -436,45 +436,45 @@
       "name": "metanorma",
       "kind": "app",
       "engine": null,
-      "default_version": "1.19.0",
-      "version_count": 18,
+      "default_version": "1.19.1",
+      "version_count": 20,
       "latest": {
-        "version": "1.19.0",
+        "version": "1.19.1",
         "platforms": {
           "universal": false,
           "triplets": {
             "aarch64-linux-gnu": {
-              "artifact": "metanorma-1.19.0-linux-gnu-arm64.tfs",
-              "size_bytes": 397745253
+              "artifact": "metanorma-1.19.1-linux-gnu-arm64.tfs",
+              "size_bytes": 397819129
             },
             "aarch64-linux-musl": {
-              "artifact": "metanorma-1.19.0-linux-musl-arm64.tfs",
-              "size_bytes": 402590301
+              "artifact": "metanorma-1.19.1-linux-musl-arm64.tfs",
+              "size_bytes": 402661338
             },
             "aarch64-macos": {
-              "artifact": "metanorma-1.19.0-macos-arm64.tfs",
-              "size_bytes": 318627247
+              "artifact": "metanorma-1.19.1-macos-arm64.tfs",
+              "size_bytes": 318699002
             },
             "x86_64-linux-gnu": {
-              "artifact": "metanorma-1.19.0-linux-gnu-x86_64.tfs",
-              "size_bytes": 393460894
+              "artifact": "metanorma-1.19.1-linux-gnu-x86_64.tfs",
+              "size_bytes": 393535941
             },
             "x86_64-linux-musl": {
-              "artifact": "metanorma-1.19.0-linux-musl-x86_64.tfs",
-              "size_bytes": 395358865
+              "artifact": "metanorma-1.19.1-linux-musl-x86_64.tfs",
+              "size_bytes": 395432980
             },
             "x86_64-macos": {
-              "artifact": "metanorma-1.19.0-macos-x86_64.tfs",
-              "size_bytes": 318325743
+              "artifact": "metanorma-1.19.1-macos-x86_64.tfs",
+              "size_bytes": 318401638
             },
             "x86_64-windows-ucrt": {
-              "artifact": "metanorma-1.19.0-windows-ucrt64.tfs",
-              "size_bytes": 431537774
+              "artifact": "metanorma-1.19.1-windows-ucrt64.tfs",
+              "size_bytes": 431563805
             }
           }
         },
-        "release_ref": "tfs:github:tebako-packages/metanorma:1.19.0-1",
-        "release_url": "https://github.com/tebako-packages/metanorma/releases/tag/1.19.0-1",
+        "release_ref": "tfs:github:tebako-packages/metanorma:1.19.1-1",
+        "release_url": "https://github.com/tebako-packages/metanorma/releases/tag/1.19.1-1",
         "signed": true,
         "entrypoints": [
           "metanorma",
