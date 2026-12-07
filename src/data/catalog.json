@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T06:20:25.746Z",
+  "generated_at": "2026-12-07T08:19:04.326Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 31,
   "payloads": [
@@ -445,36 +445,36 @@
           "triplets": {
             "aarch64-linux-gnu": {
               "artifact": "metanorma-1.19.1-linux-gnu-arm64.tfs",
-              "size_bytes": 397819129
+              "size_bytes": 397819797
             },
             "aarch64-linux-musl": {
               "artifact": "metanorma-1.19.1-linux-musl-arm64.tfs",
-              "size_bytes": 402661338
+              "size_bytes": 402662012
             },
             "aarch64-macos": {
               "artifact": "metanorma-1.19.1-macos-arm64.tfs",
-              "size_bytes": 318699002
+              "size_bytes": 318699711
             },
             "x86_64-linux-gnu": {
               "artifact": "metanorma-1.19.1-linux-gnu-x86_64.tfs",
-              "size_bytes": 393535941
+              "size_bytes": 393536621
             },
             "x86_64-linux-musl": {
               "artifact": "metanorma-1.19.1-linux-musl-x86_64.tfs",
-              "size_bytes": 395432980
+              "size_bytes": 395433654
             },
             "x86_64-macos": {
               "artifact": "metanorma-1.19.1-macos-x86_64.tfs",
-              "size_bytes": 318401638
+              "size_bytes": 318402342
             },
             "x86_64-windows-ucrt": {
               "artifact": "metanorma-1.19.1-windows-ucrt64.tfs",
-              "size_bytes": 431563805
+              "size_bytes": 431564494
             }
           }
         },
-        "release_ref": "tfs:github:tebako-packages/metanorma:1.19.1-1",
-        "release_url": "https://github.com/tebako-packages/metanorma/releases/tag/1.19.1-1",
+        "release_ref": "tfs:github:tebako-packages/metanorma:1.19.1-3",
+        "release_url": "https://github.com/tebako-packages/metanorma/releases/tag/1.19.1-3",
         "signed": true,
         "entrypoints": [
           "metanorma",
