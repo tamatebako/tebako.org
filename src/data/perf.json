@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T22:13:43.961Z",
+  "generated_at": "2026-12-08T13:38:33.240Z",
   "source": {
     "covenant": "https://raw.githubusercontent.com/tamatebako/tebako/main/benchmarks/covenant.yaml",
     "trend": "https://raw.githubusercontent.com/tamatebako/tebako/bench-history/latest/trend.json",
@@ -9,14 +9,14 @@
   },
   "release_count": 20,
   "latest": {
-    "release": "run-47908920881",
-    "date": "2026-12-07",
+    "release": "run-48055539415",
+    "date": "2026-12-08",
     "verdict": "pass",
     "cells": [
       {
         "id": "first-response.cold.median",
         "state": "pass",
-        "measured": 2.8067727765,
+        "measured": 2.149817042,
         "bound": 3,
         "comparison": "<=",
         "injected": null,
@@ -31,39 +31,39 @@
           "mode": "cold",
           "image_os": "macos15",
           "image_version": "20260824.0482.1",
-          "history_entries": 17,
+          "history_entries": 18,
           "note": "no reference arm for java-boot/tebako-java — the workload ran no baseline cell, the witness has nothing to compare against"
         }
       },
       {
         "id": "first-response.warm.median",
-        "state": "over",
-        "measured": 3.417827798,
+        "state": "pass",
+        "measured": 2.531405024,
         "bound": 3,
         "comparison": "<=",
         "injected": null,
-        "native_drift": 1.8020337295088675,
-        "pair_delta": 1.033513528158818,
-        "class": "fleet-move",
-        "class_note": "native-arm drift large (×1.80) with the pair delta small (×1.03) — fleet move (runner image/infra), not a regression",
+        "native_drift": 1.223449373864653,
+        "pair_delta": 1.1926777001395759,
+        "class": null,
+        "class_note": null,
         "witness": {
           "triplet": "macos-x86_64",
           "workload": "java-boot",
           "target": "tebako-java",
           "mode": "warm",
           "reference": "on-system-java",
-          "native_drift": 1.8020337295088675,
-          "pair_delta": 1.033513528158818,
+          "native_drift": 1.223449373864653,
+          "pair_delta": 1.1926777001395759,
           "image_os": "macos15",
           "image_version": "20260824.0482.1",
           "image_changed": false,
-          "history_entries": 17
+          "history_entries": 18
         }
       },
       {
         "id": "boot-to-entry.cold.median",
         "state": "pass",
-        "measured": 2.7855888165,
+        "measured": 2.060053351,
         "bound": 3,
         "comparison": "<=",
         "injected": null,
@@ -78,44 +78,44 @@
           "mode": "cold",
           "image_os": "macos15",
           "image_version": "20260824.0482.1",
-          "history_entries": 17,
+          "history_entries": 18,
           "note": "no reference arm for java-boot/tebako-java — the workload ran no baseline cell, the witness has nothing to compare against"
         }
       },
       {
         "id": "boot-to-entry.warm.median",
-        "state": "over",
-        "measured": 3.384297105,
+        "state": "pass",
+        "measured": 2.50153791,
         "bound": 3,
         "comparison": "<=",
         "injected": null,
-        "native_drift": 1.8020337295088675,
-        "pair_delta": 1.033513528158818,
-        "class": "fleet-move",
-        "class_note": "native-arm drift large (×1.80) with the pair delta small (×1.03) — fleet move (runner image/infra), not a regression",
+        "native_drift": 1.223449373864653,
+        "pair_delta": 1.1926777001395759,
+        "class": null,
+        "class_note": null,
         "witness": {
           "triplet": "macos-x86_64",
           "workload": "java-boot",
           "target": "tebako-java",
           "mode": "warm",
           "reference": "on-system-java",
-          "native_drift": 1.8020337295088675,
-          "pair_delta": 1.033513528158818,
+          "native_drift": 1.223449373864653,
+          "pair_delta": 1.1926777001395759,
           "image_os": "macos15",
           "image_version": "20260824.0482.1",
           "image_changed": false,
-          "history_entries": 17
+          "history_entries": 18
         }
       },
       {
         "id": "steady.cpu.throughput",
         "state": "pass",
-        "measured": 0.5144901014186473,
+        "measured": 0.5105650736007372,
         "bound": 0.35,
         "comparison": ">=",
         "injected": null,
-        "native_drift": 1.5304260409056154,
-        "pair_delta": 0.9459882445737785,
+        "native_drift": 1.0747176794729802,
+        "pair_delta": 0.9697056277496927,
         "class": null,
         "class_note": null,
         "witness": {
@@ -124,8 +124,8 @@
           "target": "tebako-python",
           "mode": "warm",
           "reference": "on-system-python",
-          "native_drift": 1.5304260409056154,
-          "pair_delta": 0.9459882445737785,
+          "native_drift": 1.0747176794729802,
+          "pair_delta": 0.9697056277496927,
           "image_os": "macos15",
           "image_version": "20260824.0482.1",
           "image_changed": false,
@@ -135,37 +135,37 @@
       {
         "id": "steady.io.throughput",
         "state": "pass",
-        "measured": 0.38878864037780786,
+        "measured": 0.43073474501697195,
         "bound": 0.2,
         "comparison": ">=",
         "injected": null,
-        "native_drift": 1.0276791652634762,
-        "pair_delta": 0.9223598127025101,
+        "native_drift": 0.9844679025488331,
+        "pair_delta": 1.0663540913922562,
         "class": null,
         "class_note": null,
         "witness": {
-          "triplet": "linux-musl-arm64",
+          "triplet": "linux-gnu-x86_64",
           "workload": "ruby-ioread",
           "target": "tebako-ruby",
           "mode": "warm",
           "reference": "on-system-ruby",
-          "native_drift": 1.0276791652634762,
-          "pair_delta": 0.9223598127025101,
-          "image_os": "ubuntu24-arm64",
-          "image_version": "20261129.199.1",
+          "native_drift": 0.9844679025488331,
+          "pair_delta": 1.0663540913922562,
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1",
           "image_changed": false,
-          "history_entries": 17
+          "history_entries": 19
         }
       },
       {
         "id": "compile.warm.speedup",
         "state": "pass",
-        "measured": 1.1739301699035274,
+        "measured": 1.1925642292299783,
         "bound": 1,
         "comparison": ">=",
         "injected": null,
-        "native_drift": 1.0161111929372477,
-        "pair_delta": 1.0081221165924779,
+        "native_drift": 1.0155482222319332,
+        "pair_delta": 0.99610262325004,
         "class": null,
         "class_note": null,
         "witness": {
@@ -174,8 +174,8 @@
           "target": "v2-fat",
           "mode": "warm",
           "reference": "v1-packed-mn",
-          "native_drift": 1.0161111929372477,
-          "pair_delta": 1.0081221165924779,
+          "native_drift": 1.0155482222319332,
+          "pair_delta": 0.99610262325004,
           "image_os": "ubuntu24-arm64",
           "image_version": "20261129.199.1",
           "image_changed": false,
@@ -185,12 +185,12 @@
       {
         "id": "filesystem.stat.median",
         "state": "pass",
-        "measured": 20.77014205607038,
+        "measured": 21.02597892004017,
         "bound": 26,
         "comparison": "<=",
         "injected": null,
-        "native_drift": 0.9998128470340957,
-        "pair_delta": 1.0036000007118544,
+        "native_drift": 0.9729369041539375,
+        "pair_delta": 1.0164247585530188,
         "class": null,
         "class_note": null,
         "witness": {
@@ -199,23 +199,23 @@
           "target": "tebako-ruby",
           "mode": "warm",
           "reference": "on-system-ruby",
-          "native_drift": 0.9998128470340957,
-          "pair_delta": 1.0036000007118544,
+          "native_drift": 0.9729369041539375,
+          "pair_delta": 1.0164247585530188,
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1",
           "image_changed": false,
-          "history_entries": 17
+          "history_entries": 18
         }
       },
       {
         "id": "mounted-vs-native.stdlib.median",
         "state": "pass",
-        "measured": 8.37516918216693,
+        "measured": 8.850219866071976,
         "bound": 12,
         "comparison": "<=",
         "injected": null,
-        "native_drift": 1.0050738034011335,
-        "pair_delta": 0.9652158768227693,
+        "native_drift": 0.9478250094406567,
+        "pair_delta": 1.0314338988796063,
         "class": null,
         "class_note": null,
         "witness": {
@@ -224,23 +224,23 @@
           "target": "tebako-java",
           "mode": "warm",
           "reference": "on-system-java",
-          "native_drift": 1.0050738034011335,
-          "pair_delta": 0.9652158768227693,
+          "native_drift": 0.9478250094406567,
+          "pair_delta": 1.0314338988796063,
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1",
           "image_changed": false,
-          "history_entries": 17
+          "history_entries": 18
         }
       },
       {
         "id": "memory.rss.peak",
         "state": "pass",
-        "measured": 500789248,
+        "measured": 499396608,
         "bound": 671088640,
         "comparison": "<=",
         "injected": null,
-        "native_drift": 0.999157097960847,
-        "pair_delta": 0.8841277170644557,
+        "native_drift": 1.002758266423969,
+        "pair_delta": 1.2064425177306217,
         "class": null,
         "class_note": null,
         "witness": {
@@ -249,8 +249,8 @@
           "target": "tebako-java",
           "mode": "warm",
           "reference": "on-system-java",
-          "native_drift": 0.999157097960847,
-          "pair_delta": 0.8841277170644557,
+          "native_drift": 1.002758266423969,
+          "pair_delta": 1.2064425177306217,
           "image_os": "win25-vs2026",
           "image_version": "20261129.326.1",
           "image_changed": false,
@@ -260,12 +260,12 @@
       {
         "id": "teardown.exit_seconds",
         "state": "pass",
-        "measured": 0.03517064300000006,
+        "measured": 0.03156336500000001,
         "bound": 0.5,
         "comparison": "<=",
         "injected": null,
-        "native_drift": 1.535994981007062,
-        "pair_delta": 0.9978425538799396,
+        "native_drift": 1.2018151490189328,
+        "pair_delta": 0.978306598762213,
         "class": null,
         "class_note": null,
         "witness": {
@@ -274,8 +274,8 @@
           "target": "tebako-python",
           "mode": "warm",
           "reference": "on-system-python",
-          "native_drift": 1.535994981007062,
-          "pair_delta": 0.9978425538799396,
+          "native_drift": 1.2018151490189328,
+          "pair_delta": 0.978306598762213,
           "image_os": "macos15",
           "image_version": "20260824.0482.1",
           "image_changed": false,
@@ -285,11 +285,11 @@
       {
         "id": "teardown.materialize_vs_extract",
         "state": "pass",
-        "measured": 2.838444445643701,
+        "measured": 2.811055275606128,
         "bound": 3.7,
         "comparison": "<=",
         "injected": null,
-        "native_drift": 1.0010089567771139,
+        "native_drift": 1.008799597503217,
         "pair_delta": null,
         "class": null,
         "class_note": null,
@@ -299,18 +299,18 @@
           "target": "tebako-ruby",
           "mode": "warm",
           "reference": "extract-ruby",
-          "native_drift": 1.0010089567771139,
+          "native_drift": 1.008799597503217,
           "image_os": "ubuntu24-arm64",
           "image_version": "20261129.199.1",
           "image_changed": false,
-          "history_entries": 6,
+          "history_entries": 7,
           "note": "history too thin for tebako-ruby on linux-gnu-arm64: 0 published entries (need 3)"
         }
       },
       {
         "id": "author-loop.repress.median",
         "state": "pass",
-        "measured": 6.456643996,
+        "measured": 6.259127811,
         "bound": 8.5,
         "comparison": "<=",
         "injected": null,
@@ -323,14 +323,14 @@
           "workload": "author-repress",
           "target": "v2-tools",
           "mode": "warm",
-          "history_entries": 6,
+          "history_entries": 7,
           "note": "no reference arm for author-repress/v2-tools — the workload ran no baseline cell, the witness has nothing to compare against"
         }
       },
       {
         "id": "author-loop.first_run.median",
         "state": "pass",
-        "measured": 1.966950556,
+        "measured": 1.178472167,
         "bound": 2.5,
         "comparison": "<=",
         "injected": null,
@@ -339,13 +339,13 @@
         "class": null,
         "class_note": null,
         "witness": {
-          "triplet": "macos-x86_64",
+          "triplet": "macos-arm64",
           "workload": "author-first-run",
           "target": "v2-tools",
           "mode": "warm",
           "image_os": "macos15",
-          "image_version": "20260824.0482.1",
-          "history_entries": 6,
+          "image_version": "20261130.0572.1",
+          "history_entries": 7,
           "note": "no reference arm for author-first-run/v2-tools — the workload ran no baseline cell, the witness has nothing to compare against"
         }
       }
@@ -480,12 +480,6 @@
     }
   ],
   "verdicts": [
-    {
-      "release": "run-42517908118",
-      "date": "2026-11-08",
-      "verdict": "pass",
-      "over": []
-    },
     {
       "release": "run-42545689790",
       "date": "2026-11-09",
@@ -632,6 +626,12 @@
           "image_version": "20260824.0482.1"
         }
       ]
+    },
+    {
+      "release": "run-48055539415",
+      "date": "2026-12-08",
+      "verdict": "pass",
+      "over": []
     }
   ],
   "trend": {
@@ -803,6 +803,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.747359565,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.7592538245,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
@@ -980,6 +989,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.6920855655,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "linux-musl-arm64": [
@@ -1140,6 +1158,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.9618957825000001,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.7477049415,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
@@ -1308,6 +1335,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.2543428005,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "macos-arm64": [
@@ -1472,6 +1508,15 @@
           "target": "tebako-java",
           "image_os": "macos15",
           "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.1247541875,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
         }
       ],
       "macos-x86_64": [
@@ -1632,6 +1677,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 2.8067727765,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20260824.0482.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 2.149817042,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "macos15",
@@ -1805,6 +1859,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.75119395,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "win25-vs2026",
+          "image_version": "20261129.326.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.64900785,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "win25-vs2026",
@@ -1984,6 +2047,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
           "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.757710354,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
         }
       ],
       "linux-gnu-x86_64": [
@@ -2157,6 +2229,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.70208078,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "linux-musl-arm64": [
@@ -2317,6 +2398,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.938284557,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.746847082,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
@@ -2485,6 +2575,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.248824423,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "macos-arm64": [
@@ -2649,6 +2748,15 @@
           "target": "tebako-java",
           "image_os": "macos15",
           "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.166188,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
         }
       ],
       "macos-x86_64": [
@@ -2809,6 +2917,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 3.417827798,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20260824.0482.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 2.531405024,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "macos15",
@@ -2986,6 +3103,15 @@
           "target": "tebako-java",
           "image_os": "win25-vs2026",
           "image_version": "20261129.326.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.7741768,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "win25-vs2026",
+          "image_version": "20261129.326.1"
         }
       ]
     },
@@ -3049,6 +3175,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.7352460125,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.7476941125,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
@@ -3118,6 +3253,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.6853753495,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "linux-musl-arm64": [
@@ -3179,6 +3323,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.9503413540000001,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.7424997385000001,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
@@ -3248,6 +3401,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.2461678175,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "macos-arm64": [
@@ -3309,6 +3471,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 1.083418979,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.1157273125,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "macos15",
@@ -3378,6 +3549,15 @@
           "target": "tebako-java",
           "image_os": "macos15",
           "image_version": "20260824.0482.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 2.060053351,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20260824.0482.1"
         }
       ],
       "windows-ucrt64": [
@@ -3439,6 +3619,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.75119395,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "win25-vs2026",
+          "image_version": "20261129.326.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.64900785,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "win25-vs2026",
@@ -3510,6 +3699,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
           "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.744612556,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
         }
       ],
       "linux-gnu-x86_64": [
@@ -3571,6 +3769,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.705527906,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.695556692,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "ubuntu24",
@@ -3640,6 +3847,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
           "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.73873353,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
         }
       ],
       "linux-musl-x86_64": [
@@ -3701,6 +3917,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 1.256908826,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.240893122,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "ubuntu24",
@@ -3770,6 +3995,15 @@
           "target": "tebako-java",
           "image_os": "macos15",
           "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.14922375,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
         }
       ],
       "macos-x86_64": [
@@ -3835,6 +4069,15 @@
           "target": "tebako-java",
           "image_os": "macos15",
           "image_version": "20260824.0482.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 2.50153791,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20260824.0482.1"
         }
       ],
       "windows-ucrt64": [
@@ -3896,6 +4139,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.7472404,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "win25-vs2026",
+          "image_version": "20261129.326.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.7741768,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "win25-vs2026",
@@ -4075,6 +4327,15 @@
           "target": "tebako-ruby",
           "image_os": "ubuntu24-arm64",
           "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.8932557437960944,
+          "workload": "ruby-fib",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
         }
       ],
       "linux-gnu-x86_64": [
@@ -4248,6 +4509,15 @@
           "target": "tebako-ruby",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.9305123993867808,
+          "workload": "ruby-fib",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "linux-musl-arm64": [
@@ -4408,6 +4678,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.8759927321863523,
+          "workload": "ruby-fib",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.8357720350439279,
           "workload": "ruby-fib",
           "target": "tebako-ruby",
           "image_os": "ubuntu24-arm64",
@@ -4576,6 +4855,15 @@
           "target": "tebako-ruby",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.8770468544579337,
+          "workload": "ruby-fib",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "macos-arm64": [
@@ -4740,6 +5028,15 @@
           "target": "tebako-python",
           "image_os": "macos15",
           "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.7750497030699693,
+          "workload": "python-fib",
+          "target": "tebako-python",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
         }
       ],
       "macos-x86_64": [
@@ -4900,6 +5197,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.5144901014186473,
+          "workload": "python-fib",
+          "target": "tebako-python",
+          "image_os": "macos15",
+          "image_version": "20260824.0482.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.5105650736007372,
           "workload": "python-fib",
           "target": "tebako-python",
           "image_os": "macos15",
@@ -5073,6 +5379,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.9457409746171259,
+          "workload": "java-fib",
+          "target": "tebako-java",
+          "image_os": "win25-vs2026",
+          "image_version": "20261129.326.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.9342356993215881,
           "workload": "java-fib",
           "target": "tebako-java",
           "image_os": "win25-vs2026",
@@ -5252,6 +5567,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
           "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.5953702994666272,
+          "workload": "ruby-ioread",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
         }
       ],
       "linux-gnu-x86_64": [
@@ -5425,6 +5749,15 @@
           "target": "tebako-ruby",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.4307347450169719,
+          "workload": "ruby-ioread",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "linux-musl-arm64": [
@@ -5589,6 +5922,15 @@
           "target": "tebako-ruby",
           "image_os": "ubuntu24-arm64",
           "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.48093376249281367,
+          "workload": "java-ioread",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
         }
       ],
       "linux-musl-x86_64": [
@@ -5749,6 +6091,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.4201324644675466,
+          "workload": "java-ioread",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.44920089601524515,
           "workload": "java-ioread",
           "target": "tebako-java",
           "image_os": "ubuntu24",
@@ -5917,6 +6268,15 @@
           "target": "tebako-java",
           "image_os": "macos15",
           "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.6104301251610783,
+          "workload": "java-ioread",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
         }
       ],
       "macos-x86_64": [
@@ -6077,6 +6437,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.510422308100924,
+          "workload": "java-ioread",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20260824.0482.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.5555172177369576,
           "workload": "java-ioread",
           "target": "tebako-java",
           "image_os": "macos15",
@@ -6254,6 +6623,15 @@
           "target": "tebako-ruby",
           "image_os": "win25-vs2026",
           "image_version": "20261129.326.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.2482148793018568,
+          "workload": "ruby-ioread",
+          "target": "tebako-ruby",
+          "image_os": "win25-vs2026",
+          "image_version": "20261129.326.1"
         }
       ]
     },
@@ -6416,6 +6794,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 1.1739301699035274,
+          "workload": "compile-medium-rice",
+          "target": "v2-fat",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.1925642292299783,
           "workload": "compile-medium-rice",
           "target": "v2-fat",
           "image_os": "ubuntu24-arm64",
@@ -6584,6 +6971,15 @@
           "target": "v2-fat",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.2587286297829021,
+          "workload": "compile-medium-rice",
+          "target": "v2-fat",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "macos-arm64": [
@@ -6654,6 +7050,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 1.7271796750593564,
+          "workload": "compile-medium-rice",
+          "target": "v2-fat",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.7362287562498917,
           "workload": "compile-medium-rice",
           "target": "v2-fat",
           "image_os": "macos15",
@@ -6818,6 +7223,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 1.5115840331052715,
+          "workload": "compile-small-iso",
+          "target": "v2-shim",
+          "image_os": "win25-vs2026",
+          "image_version": "20261129.326.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.6168458231253908,
           "workload": "compile-small-iso",
           "target": "v2-shim",
           "image_os": "win25-vs2026",
@@ -6997,6 +7411,15 @@
           "target": "tebako-ruby",
           "image_os": "ubuntu24-arm64",
           "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 11.079256453256622,
+          "workload": "ruby-statloop",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
         }
       ],
       "linux-gnu-x86_64": [
@@ -7170,6 +7593,15 @@
           "target": "tebako-ruby",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 9.262015949303684,
+          "workload": "ruby-statloop",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "linux-musl-arm64": [
@@ -7330,6 +7762,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 12.056991833565398,
+          "workload": "ruby-statloop",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 12.002143764890818,
           "workload": "ruby-statloop",
           "target": "tebako-ruby",
           "image_os": "ubuntu24-arm64",
@@ -7498,6 +7939,15 @@
           "target": "tebako-ruby",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 21.02597892004017,
+          "workload": "ruby-statloop",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "macos-arm64": [
@@ -7662,6 +8112,15 @@
           "target": "tebako-ruby",
           "image_os": "macos15",
           "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 8.474768319197384,
+          "workload": "ruby-statloop",
+          "target": "tebako-ruby",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
         }
       ],
       "macos-x86_64": [
@@ -7822,6 +8281,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 6.792725542975981,
+          "workload": "ruby-statloop",
+          "target": "tebako-ruby",
+          "image_os": "macos15",
+          "image_version": "20260824.0482.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 6.675377163914284,
           "workload": "ruby-statloop",
           "target": "tebako-ruby",
           "image_os": "macos15",
@@ -7999,6 +8467,15 @@
           "target": "tebako-java",
           "image_os": "win25-vs2026",
           "image_version": "20261129.326.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.3216094400379432,
+          "workload": "java-statloop",
+          "target": "tebako-java",
+          "image_os": "win25-vs2026",
+          "image_version": "20261129.326.1"
         }
       ]
     },
@@ -8161,6 +8638,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 5.21227543783146,
+          "workload": "java-stdlib",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 5.58396332908418,
           "workload": "java-stdlib",
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
@@ -8338,6 +8824,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 5.491060524119057,
+          "workload": "java-stdlib",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "linux-musl-arm64": [
@@ -8498,6 +8993,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 6.709605644771118,
+          "workload": "java-stdlib",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 7.114388205861377,
           "workload": "java-stdlib",
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
@@ -8666,6 +9170,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 8.850219866071976,
+          "workload": "java-stdlib",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "macos-arm64": [
@@ -8830,6 +9343,15 @@
           "target": "tebako-java",
           "image_os": "macos15",
           "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 5.531113836473582,
+          "workload": "java-stdlib",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
         }
       ],
       "macos-x86_64": [
@@ -8990,6 +9512,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 4.778902514571501,
+          "workload": "java-stdlib",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20260824.0482.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 5.15958741475651,
           "workload": "java-stdlib",
           "target": "tebako-java",
           "image_os": "macos15",
@@ -9163,6 +9694,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 3.787538922011152,
+          "workload": "java-stdlib",
+          "target": "tebako-java",
+          "image_os": "win25-vs2026",
+          "image_version": "20261129.326.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 4.019794606038274,
           "workload": "java-stdlib",
           "target": "tebako-java",
           "image_os": "win25-vs2026",
@@ -9342,6 +9882,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
           "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 210808832,
+          "workload": "java-ioread",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
         }
       ],
       "linux-gnu-x86_64": [
@@ -9515,6 +10064,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 218337280,
+          "workload": "java-ioread",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "linux-musl-arm64": [
@@ -9675,6 +10233,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 214339584,
+          "workload": "java-ioread",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 214261760,
           "workload": "java-ioread",
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
@@ -9843,6 +10410,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 219336704,
+          "workload": "java-ioread",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "macos-arm64": [
@@ -10007,6 +10583,15 @@
           "target": "tebako-ruby",
           "image_os": "macos15",
           "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 282378240,
+          "workload": "ruby-ioread",
+          "target": "tebako-ruby",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
         }
       ],
       "macos-x86_64": [
@@ -10167,6 +10752,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 241504256,
+          "workload": "java-ioread",
+          "target": "tebako-java",
+          "image_os": "macos15",
+          "image_version": "20260824.0482.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 241516544,
           "workload": "java-ioread",
           "target": "tebako-java",
           "image_os": "macos15",
@@ -10344,6 +10938,15 @@
           "target": "tebako-java",
           "image_os": "win25-vs2026",
           "image_version": "20261129.326.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 499396608,
+          "workload": "java-statloop",
+          "target": "tebako-java",
+          "image_os": "win25-vs2026",
+          "image_version": "20261129.326.1"
         }
       ]
     },
@@ -10407,6 +11010,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.015565113999999936,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.013097797999999994,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
@@ -10476,6 +11088,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.0070240730000000196,
+          "workload": "python-boot",
+          "target": "tebako-python",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "linux-musl-arm64": [
@@ -10541,6 +11162,15 @@
           "target": "tebako-java",
           "image_os": "ubuntu24-arm64",
           "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.008243715000000013,
+          "workload": "ruby-boot",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
         }
       ],
       "linux-musl-x86_64": [
@@ -10602,6 +11232,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.008748114999999945,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.007931301000000168,
           "workload": "java-boot",
           "target": "tebako-java",
           "image_os": "ubuntu24",
@@ -10671,6 +11310,15 @@
           "target": "tebako-java",
           "image_os": "macos15",
           "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.0175535,
+          "workload": "ruby-boot",
+          "target": "tebako-ruby",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
         }
       ],
       "macos-x86_64": [
@@ -10732,6 +11380,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.03517064300000006,
+          "workload": "python-boot",
+          "target": "tebako-python",
+          "image_os": "macos15",
+          "image_version": "20260824.0482.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.03156336500000001,
           "workload": "python-boot",
           "target": "tebako-python",
           "image_os": "macos15",
@@ -10801,6 +11458,15 @@
           "target": "tebako-ruby",
           "image_os": "win25-vs2026",
           "image_version": "20261129.326.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0,
+          "workload": "java-boot",
+          "target": "tebako-java",
+          "image_os": "win25-vs2026",
+          "image_version": "20261129.326.1"
         }
       ]
     },
@@ -10864,6 +11530,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 2.838444445643701,
+          "workload": "ruby-spawn",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 2.811055275606128,
           "workload": "ruby-spawn",
           "target": "tebako-ruby",
           "image_os": "ubuntu24-arm64",
@@ -10933,6 +11608,15 @@
           "target": "tebako-ruby",
           "image_os": "ubuntu24",
           "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 2.3788658424254185,
+          "workload": "ruby-spawn",
+          "target": "tebako-ruby",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
         }
       ],
       "macos-arm64": [
@@ -10998,6 +11682,15 @@
           "target": "tebako-ruby",
           "image_os": "macos15",
           "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.40258279320831875,
+          "workload": "ruby-spawn",
+          "target": "tebako-ruby",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
         }
       ],
       "macos-x86_64": [
@@ -11059,6 +11752,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.4589939387118286,
+          "workload": "ruby-spawn",
+          "target": "tebako-ruby",
+          "image_os": "macos15",
+          "image_version": "20260824.0482.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.5314469370630975,
           "workload": "ruby-spawn",
           "target": "tebako-ruby",
           "image_os": "macos15",
@@ -11130,6 +11832,15 @@
           "target": "v2-tools",
           "image_os": null,
           "image_version": null
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 6.259127811,
+          "workload": "author-repress",
+          "target": "v2-tools",
+          "image_os": null,
+          "image_version": null
         }
       ],
       "linux-musl-x86_64": [
@@ -11191,6 +11902,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 5.949000248,
+          "workload": "author-repress",
+          "target": "v2-tools",
+          "image_os": null,
+          "image_version": null
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 5.937221312,
           "workload": "author-repress",
           "target": "v2-tools",
           "image_os": null,
@@ -11262,6 +11982,15 @@
           "target": "v2-tools",
           "image_os": "ubuntu24-arm64",
           "image_version": "20261129.199.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.719549109,
+          "workload": "author-first-run",
+          "target": "v2-tools",
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261129.199.1"
         }
       ],
       "linux-gnu-x86_64": [
@@ -11323,6 +12052,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.335127444,
+          "workload": "author-first-run",
+          "target": "v2-tools",
+          "image_os": "ubuntu24",
+          "image_version": "20261129.29.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.603091576,
           "workload": "author-first-run",
           "target": "v2-tools",
           "image_os": "ubuntu24",
@@ -11392,6 +12130,15 @@
           "target": "v2-tools",
           "image_os": null,
           "image_version": null
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.180107842,
+          "workload": "author-first-run",
+          "target": "v2-tools",
+          "image_os": null,
+          "image_version": null
         }
       ],
       "linux-musl-x86_64": [
@@ -11453,6 +12200,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 0.29592922,
+          "workload": "author-first-run",
+          "target": "v2-tools",
+          "image_os": null,
+          "image_version": null
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.29671894,
           "workload": "author-first-run",
           "target": "v2-tools",
           "image_os": null,
@@ -11522,6 +12278,15 @@
           "target": "v2-tools",
           "image_os": "macos15",
           "image_version": "20261130.0572.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 1.178472167,
+          "workload": "author-first-run",
+          "target": "v2-tools",
+          "image_os": "macos15",
+          "image_version": "20261130.0572.1"
         }
       ],
       "macos-x86_64": [
@@ -11583,6 +12348,15 @@
           "release": "run-47908920881",
           "date": "2026-12-07",
           "value": 1.966950556,
+          "workload": "author-first-run",
+          "target": "v2-tools",
+          "image_os": "macos15",
+          "image_version": "20260824.0482.1"
+        },
+        {
+          "release": "run-48055539415",
+          "date": "2026-12-08",
+          "value": 0.844403973,
           "workload": "author-first-run",
           "target": "v2-tools",
           "image_os": "macos15",
