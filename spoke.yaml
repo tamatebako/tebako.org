@@ -1,0 +1,5 @@
+id: tebako
+name: Tebako
+base: https://www.tebako.org
+contentDir: _posts
+outDir: dist/news-data
