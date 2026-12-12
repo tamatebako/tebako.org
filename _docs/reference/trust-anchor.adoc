@@ -21,43 +21,20 @@ The tamatebako project signs its releases under one OpenPGP root key. The finger
 
 [cols="1,3"]
 |===
-| Fingerprint | `9E210CA8E9FDE9E6587740B2EFC3C250F7862A48`
-| Key ID (uid) | `tamatebako root (classical) <root@tebako.org>`
-| Primary key algorithm | Ed25519 (signing and certification)
-| Subkeys | one Ed25519 signing subkey, one X25519 encryption subkey
-| Created | 2026-09-09
+| Fingerprint | `35E2CD4C9786D6F6AD8A1C31C89A8F23E00AF6B48863E3C1F10D93409659298E`
+| Key ID (uid) | `tamatebako root (dual-mode v6) <root@tebako.org>`
+| Primary key algorithm | Ed25519 (RFC 9580 v6, certify-only)
+| Subkeys | classical Ed25519 signing arm (`8FE4A3B50241ABBC3237737F8B44548828250A102493CE29AFBA29FF0CB77EAE`), PQC ML-DSA-65+Ed25519 signing arm (`DC0597D58438E773A17EB7F1E6EEAE2A7E7D632E998A028F140A6DE92DF6FF11`, RFC 9980)
+| Created | 2026-12-12
 |===
+
+The previous v4 classical root (`9E210CA8E9FDE9E6587740B2EFC3C250F7862A48`, created 2026-09-09) remains archived at link:/.well-known/tebako-key-2026-09-09.asc[tebako-key-2026-09-09.asc] for verifying earlier releases.
 
 The fingerprint is also embedded in the tebako tools at build time, so the tools compare it on the operator's behalf; `TEBAKO_TRUSTED_ROOT` overrides the embedded value for development keys.
 
 == The public key.
 
-The armored public key is served at a stable URL: link:/.well-known/tebako-key.asc[tebako-key.asc]. Its content is reproduced here so the two copies can be compared.
-
-[source]
-----
------BEGIN PGP PUBLIC KEY BLOCK-----
-
-mDMEaqEttxYJKwYBBAHaRw8BAQdAQ9aJGss4ei8aArTRLHeUtOgAz1zlnw+JRu8Y
-6HuGRcO0LXRhbWF0ZWJha28gcm9vdCAoY2xhc3NpY2FsKSA8cm9vdEB0ZWJha28u
-b3JnPoivBBMWCgBXFiEEniEMqOn96eZYd0Cy78PCUPeGKkgFAmqhLbcbFIAAAAAA
-BAAObWFudTIsMi41KzEuMTIsMCwzAhsBBQsJCAcCAiICBhUKCQgLAgQWAgMBAh4H
-AheAAAoJEO/DwlD3hipIH1IA/j/VFOmgaiPQMVtioApA2MHywksYwEm+PTwlNGwB
-QbGiAP41hDmHUQXhOKUFshzxjsA03R3eDwu8QoB6qtc71tY1DrgzBGqhLfsWCSsG
-AQQB2kcPAQEHQJnJ/w917M45IsuTicHF8AUuoRlOS1lOG+NoLRZfpVn2iQELBBgW
-CgA8FiEEniEMqOn96eZYd0Cy78PCUPeGKkgFAmqhLfsbFIAAAAAABAAObWFudTIs
-Mi41KzEuMTIsMCwzAhsCAIEJEO/DwlD3hipIdiAEGRYKAB0WIQTkVZIau8Pn2blz
-K/56Q31zgqPPWgUCaqEt+wAKCRB6Q31zgqPPWnXiAQC22wIPOaGgGuBvAytHmEwO
-Phvhel6PktQUND+DYDcapAEA3GqCPkmH2xa9pFiuP9nWb15cmsQh2jFuuWB6OB6G
-hQStsAD/SCuSbO/S9u0J4ubcBBAPZ0irYNHUWYMvBi0I47W0SbwA/RAcmoAyfDzr
-wvm1aEaAkxZRXK4PsQw/u/RLwDPMpLwJuDgEaqEt/RIKKwYBBAGXVQEFAQEHQL+M
-G3+rmdDRuAejNTXPYcHdg+Gk/Gvy0anBmhrjMzo2AwEIB4iUBBgWCgA8FiEEniEM
-qOn96eZYd0Cy78PCUPeGKkgFAmqhLf0bFIAAAAAABAAObWFudTIsMi41KzEuMTIs
-MCwzAhsMAAoJEO/DwlD3hipIW04A/303fBIF0M+48T9tzzTz/hXyqpzPgNxZV1JJ
-6Yv2Bpg5AQC29iNf9hj7wp93ZMzIDOVyUFhtk5NGTwT5G66NxP/UCw==
-=jH00
------END PGP PUBLIC KEY BLOCK-----
-----
+The armored public key is served at a stable URL: link:/.well-known/tebako-key.asc[tebako-key.asc]. Its fingerprint and subkey arms are listed in the table above so the downloaded copy can be checked before import.
 
 == What carries a signature.
 
