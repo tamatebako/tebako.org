@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { SITE } from '../config/site'
+---
+
+<BaseLayout
+  title="Privacy Policy — Tebako"
+  description="Privacy policy for the Tebako website."
+>
+  <section class="mx-auto max-w-3xl px-6 pb-20 pt-32">
+    <p class="tb-eyebrow tb-animate-rise">LEGAL</p>
+    <h1 class="tb-animate-rise tb-delay-1 mt-3">Privacy Policy</h1>
+
+    <div class="tb-animate-rise tb-delay-2 mt-8 space-y-4 leading-relaxed text-[var(--tb-c-text-2)]">
+      <p>
+        This website is operated by Ribose. This site does not use tracking or
+        advertising cookies and does not sell personal data. Ribose's privacy
+        policy, which applies to this website, is available at
+        <a class="text-[var(--tb-c-accent)] underline" href={SITE.legal.privacy}>{SITE.legal.privacy}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
