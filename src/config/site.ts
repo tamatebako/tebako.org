@@ -56,7 +56,7 @@ export const FOOTER_LINKS = {
   Community: [
     { label: 'Report an issue', href: `${SITE.github}/issues` },
     { label: 'Ribose Inc.', href: 'https://www.ribose.com' },
-    { label: 'Terms of Service', href: SITE.legal.tos },
-    { label: 'Privacy Policy', href: SITE.legal.privacy },
+    { label: 'Terms of Service', href: '/terms/' },
+    { label: 'Privacy Policy', href: '/privacy/' },
   ],
 }
