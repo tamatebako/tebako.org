@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T08:05:06.158Z",
+  "generated_at": "2026-12-13T18:27:40.225Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 31,
   "payloads": [
@@ -703,49 +703,49 @@
       "name": "node",
       "kind": "runtime",
       "engine": "node",
-      "default_version": "24.22.2-2.8.75",
-      "version_count": 9,
+      "default_version": "24.22.3-2.8.102",
+      "version_count": 10,
       "latest": {
-        "version": "24.22.2-2.8.75",
+        "version": "24.22.3-2.8.102",
         "platforms": {
           "universal": false,
           "triplets": {
             "aarch64-linux-gnu": {
-              "artifact": "tebako-runtime-2.8.75-node-24.22.2-linux-gnu-arm64.tfs",
-              "size_bytes": 87912981
+              "artifact": "tebako-runtime-2.8.102-node-24.22.3-linux-gnu-arm64.tfs",
+              "size_bytes": 89483261
             },
             "aarch64-linux-musl": {
-              "artifact": "tebako-runtime-2.8.75-node-24.22.2-linux-musl-arm64.tfs",
-              "size_bytes": 92019203
+              "artifact": "tebako-runtime-2.8.102-node-24.22.3-linux-musl-arm64.tfs",
+              "size_bytes": 93242534
             },
             "aarch64-macos": {
-              "artifact": "tebako-runtime-2.8.75-node-24.22.2-macos-arm64.tfs",
-              "size_bytes": 78908335
+              "artifact": "tebako-runtime-2.8.102-node-24.22.3-macos-arm64.tfs",
+              "size_bytes": 79557174
             },
             "aarch64-windows-ucrt": {
-              "artifact": "tebako-runtime-2.8.75-node-24.22.2-windows-ucrt-arm64.tfs",
-              "size_bytes": 55591537
+              "artifact": "tebako-runtime-2.8.102-node-24.22.3-windows-ucrt-arm64.tfs",
+              "size_bytes": 55941694
             },
             "x86_64-linux-gnu": {
-              "artifact": "tebako-runtime-2.8.75-node-24.22.2-linux-gnu-x86_64.tfs",
-              "size_bytes": 85982439
+              "artifact": "tebako-runtime-2.8.102-node-24.22.3-linux-gnu-x86_64.tfs",
+              "size_bytes": 91202607
             },
             "x86_64-linux-musl": {
-              "artifact": "tebako-runtime-2.8.75-node-24.22.2-linux-musl-x86_64.tfs",
-              "size_bytes": 88035448
+              "artifact": "tebako-runtime-2.8.102-node-24.22.3-linux-musl-x86_64.tfs",
+              "size_bytes": 90605788
             },
             "x86_64-macos": {
-              "artifact": "tebako-runtime-2.8.75-node-24.22.2-macos-x86_64.tfs",
-              "size_bytes": 74054810
+              "artifact": "tebako-runtime-2.8.102-node-24.22.3-macos-x86_64.tfs",
+              "size_bytes": 74828156
             },
             "x86_64-windows-ucrt": {
-              "artifact": "tebako-runtime-2.8.75-node-24.22.2-windows-ucrt64.tfs",
-              "size_bytes": 57135944
+              "artifact": "tebako-runtime-2.8.102-node-24.22.3-windows-ucrt64.tfs",
+              "size_bytes": 57137083
             }
           }
         },
-        "release_ref": "tfs:github:tamatebako/tebako-runtime-node:v2.8.75",
-        "release_url": "https://github.com/tamatebako/tebako-runtime-node/releases/tag/v2.8.75",
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-node:v2.8.102",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-node/releases/tag/v2.8.102",
         "signed": false,
         "entrypoints": [],
         "runtime_requirement": null
@@ -755,49 +755,49 @@
       "name": "bun",
       "kind": "runtime",
       "engine": "bun",
-      "default_version": "1.4.4-2.8.75",
-      "version_count": 8,
+      "default_version": "1.4.5-2.8.102",
+      "version_count": 9,
       "latest": {
-        "version": "1.4.4-2.8.75",
+        "version": "1.4.5-2.8.102",
         "platforms": {
           "universal": false,
           "triplets": {
             "aarch64-linux-gnu": {
-              "artifact": "tebako-runtime-2.8.75-bun-1.4.4-linux-gnu-arm64.tfs",
-              "size_bytes": 90301949
+              "artifact": "tebako-runtime-2.8.102-bun-1.4.5-linux-gnu-arm64.tfs",
+              "size_bytes": 92054984
             },
             "aarch64-linux-musl": {
-              "artifact": "tebako-runtime-2.8.75-bun-1.4.4-linux-musl-arm64.tfs",
-              "size_bytes": 90371281
+              "artifact": "tebako-runtime-2.8.102-bun-1.4.5-linux-musl-arm64.tfs",
+              "size_bytes": 91384467
             },
             "aarch64-macos": {
-              "artifact": "tebako-runtime-2.8.75-bun-1.4.4-macos-arm64.tfs",
-              "size_bytes": 78976366
+              "artifact": "tebako-runtime-2.8.102-bun-1.4.5-macos-arm64.tfs",
+              "size_bytes": 77007459
             },
             "aarch64-windows-ucrt": {
-              "artifact": "tebako-runtime-2.8.75-bun-1.4.4-windows-ucrt-arm64.tfs",
-              "size_bytes": 83087793
+              "artifact": "tebako-runtime-2.8.102-bun-1.4.5-windows-ucrt-arm64.tfs",
+              "size_bytes": 82481142
             },
             "x86_64-linux-gnu": {
-              "artifact": "tebako-runtime-2.8.75-bun-1.4.4-linux-gnu-x86_64.tfs",
-              "size_bytes": 85417558
+              "artifact": "tebako-runtime-2.8.102-bun-1.4.5-linux-gnu-x86_64.tfs",
+              "size_bytes": 89351995
             },
             "x86_64-linux-musl": {
-              "artifact": "tebako-runtime-2.8.75-bun-1.4.4-linux-musl-x86_64.tfs",
-              "size_bytes": 80228250
+              "artifact": "tebako-runtime-2.8.102-bun-1.4.5-linux-musl-x86_64.tfs",
+              "size_bytes": 82940160
             },
             "x86_64-macos": {
-              "artifact": "tebako-runtime-2.8.75-bun-1.4.4-macos-x86_64.tfs",
-              "size_bytes": 67544143
+              "artifact": "tebako-runtime-2.8.102-bun-1.4.5-macos-x86_64.tfs",
+              "size_bytes": 67271914
             },
             "x86_64-windows-ucrt": {
-              "artifact": "tebako-runtime-2.8.75-bun-1.4.4-windows-ucrt64.tfs",
-              "size_bytes": 77547685
+              "artifact": "tebako-runtime-2.8.102-bun-1.4.5-windows-ucrt64.tfs",
+              "size_bytes": 75790737
             }
           }
         },
-        "release_ref": "tfs:github:tamatebako/tebako-runtime-bun:v2.8.75",
-        "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.75",
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-bun:v2.8.102",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.102",
         "signed": false,
         "entrypoints": [],
         "runtime_requirement": null
@@ -807,49 +807,49 @@
       "name": "ruby",
       "kind": "runtime",
       "engine": "ruby",
-      "default_version": "4.0.9-0.17.22",
-      "version_count": 261,
+      "default_version": "4.0.9-0.17.23",
+      "version_count": 266,
       "latest": {
-        "version": "4.0.9-0.17.22",
+        "version": "4.0.9-0.17.23",
         "platforms": {
           "universal": false,
           "triplets": {
             "aarch64-linux-gnu": {
-              "artifact": "tebako-runtime-0.17.22-ruby-4.0.9-linux-gnu-arm64",
-              "size_bytes": 107472760
+              "artifact": "tebako-runtime-0.17.23-ruby-4.0.9-linux-gnu-arm64",
+              "size_bytes": 106498608
             },
             "aarch64-linux-musl": {
-              "artifact": "tebako-runtime-0.17.22-ruby-4.0.9-linux-musl-arm64",
-              "size_bytes": 74499448
+              "artifact": "tebako-runtime-0.17.23-ruby-4.0.9-linux-musl-arm64",
+              "size_bytes": 75677384
             },
             "aarch64-macos": {
-              "artifact": "tebako-runtime-0.17.22-ruby-4.0.9-macos-arm64",
-              "size_bytes": 50680864
+              "artifact": "tebako-runtime-0.17.23-ruby-4.0.9-macos-arm64",
+              "size_bytes": 51289008
             },
             "aarch64-windows-ucrt": {
-              "artifact": "tebako-runtime-0.17.22-ruby-4.0.9-windows-ucrt-arm64",
+              "artifact": "tebako-runtime-0.17.23-ruby-4.0.9-windows-ucrt-arm64",
               "size_bytes": 60728
             },
             "x86_64-linux-gnu": {
-              "artifact": "tebako-runtime-0.17.22-ruby-4.0.9-linux-gnu-x86_64",
-              "size_bytes": 108721072
+              "artifact": "tebako-runtime-0.17.23-ruby-4.0.9-linux-gnu-x86_64",
+              "size_bytes": 108522520
             },
             "x86_64-linux-musl": {
-              "artifact": "tebako-runtime-0.17.22-ruby-4.0.9-linux-musl-x86_64",
-              "size_bytes": 76883624
+              "artifact": "tebako-runtime-0.17.23-ruby-4.0.9-linux-musl-x86_64",
+              "size_bytes": 78383496
             },
             "x86_64-macos": {
-              "artifact": "tebako-runtime-0.17.22-ruby-4.0.9-macos-x86_64",
-              "size_bytes": 54922848
+              "artifact": "tebako-runtime-0.17.23-ruby-4.0.9-macos-x86_64",
+              "size_bytes": 55753408
             },
             "x86_64-windows-ucrt": {
-              "artifact": "tebako-runtime-0.17.22-ruby-4.0.9-windows-ucrt64",
+              "artifact": "tebako-runtime-0.17.23-ruby-4.0.9-windows-ucrt64",
               "size_bytes": 97144
             }
           }
         },
-        "release_ref": "tfs:github:tamatebako/tebako-runtime-ruby:v0.17.22",
-        "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.17.22",
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-ruby:v0.17.23",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.17.23",
         "signed": false,
         "entrypoints": [],
         "runtime_requirement": null
