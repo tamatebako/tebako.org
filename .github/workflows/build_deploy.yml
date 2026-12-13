@@ -72,7 +72,7 @@ jobs:
         # book/book.yaml (SSOT) and the install step below reads it.
         uses: tamatebako/setup-tebako@v1
         with:
-          version: 2.8.83
+          version: 2.8.103
           registries: tfs:github:tebako-packages/registry
 
       - name: Restore the fontist cache
