@@ -7,8 +7,10 @@ lede: >-
   shows the commands that verify a downloaded artifact against them.
 description: >-
   This page publishes the tamatebako release roots of trust: the OpenPGP
-  fingerprints, the armored public keys, what carries a signature, and
-  the verification of a downloaded artifact with tebako-pkg verify.
+  fingerprints, the armored public keys, what carries a signature, and a
+  full verification walk for a downloaded artifact — the SHA-256 sidecar,
+  the OpenPGP signature, the composite post-quantum arm, and the
+  build-provenance attestation.
 ---
 
 // normative: trust and signing spec 09 in the tebako repository; the key
@@ -17,7 +19,7 @@ description: >-
 
 == The root keys.
 
-The tamatebako project is moving its release signing from a classical key to a post-quantum one. Until the move completes, two root keys are in play and every signature names the key that made it: the classical key still signs the `.asc` of every release, and the new anchor signs the post-quantum arm beside it.
+The tamatebako project is moving its release signing from a classical key to a post-quantum one. Until the move completes, two root keys are in play and every signature names the key that made it: the classical key signs the `.asc` of every release, and the anchor's post-quantum arm adds a `.pqc.asc` beside it as the rollout reaches each publish workflow.
 
 [cols="1,3"]
 |===
@@ -50,8 +52,9 @@ Releases published from the signing go-live onward carry detached OpenPGP signat
 * one `<artifact>.asc` next to every released part — the tebako tool
   binaries, the runtime executables, and the payload images — made by
   the classical key's signing subkey;
-* one `<artifact>.pqc.asc` beside it, from the post-quantum transition
-  onward, made by the anchor's PQC arm;
+* one `<artifact>.pqc.asc` beside it, made by the anchor's PQC arm, as
+  the dual-signature rollout reaches each repository's publish workflow —
+  the current state is stated in the verification walk below;
 * `SHA256SUMS.asc` and `manifest.json.asc` over the release index
   files, so the digest list itself is authenticated;
 * per-artifact signatures on registry-published payloads, pinned in the
@@ -60,31 +63,167 @@ Releases published from the signing go-live onward carry detached OpenPGP signat
 
 Releases older than the go-live carry no `.asc` files. The following command on such an artifact verifies its integrity instead, through the per-asset digest sidecar described in link:/docs/guides/verify/[Verify integrity]. Unsigned artifacts stay first-class everywhere: they install and run with a warning, while verification of anything signed is always strict — a bad signature is a refusal, never a warning.
 
-== Verifying a download.
+== Verifying what you downloaded.
 
-Install both root public keys into the trusted set once. The following commands store each key under the fingerprint it must have, keyed by name so a swapped file cannot silently redirect trust:
+Every released asset is covered by three independent proofs — the digest sidecar and the detached signature beside the asset, and the build-provenance attestation in the GitHub attestation store — and each proof answers a different question, with a named failure rather than a silent fallback when it does not hold. The walk below runs all three against one real asset, the `tebako-2.8.102-macos-arm64` tool binary from the product repository's https://github.com/tamatebako/tebako/releases/tag/v2.8.102[v2.8.102 release]; the outputs quoted are the ones these commands print against that asset. The first step fetches the asset together with its sidecar and its signature:
 
 [source,console]
 ----
-$ mkdir -p ~/.tebako/trust
-$ curl -o ~/.tebako/trust/35E2CD4C9786D6F6AD8A1C31C89A8F23E00AF6B48863E3C1F10D93409659298E.pub \
-    https://www.tebako.org/.well-known/tebako-key.asc
-$ curl -o ~/.tebako/trust/9E210CA8E9FDE9E6587740B2EFC3C250F7862A48.pub \
+$ gh release download v2.8.102 --repo tamatebako/tebako \
+    -p tebako-2.8.102-macos-arm64 \
+    -p tebako-2.8.102-macos-arm64.sha256 \
+    -p tebako-2.8.102-macos-arm64.asc
+----
+
+=== The .sha256 sidecar: integrity.
+
+The `.sha256` file next to the asset holds the Secure Hash Algorithm 256-bit (SHA-256) digest the publisher computed at publish time, and it is the trust anchor that the other layers cross-check. The standard checksum tools consume it directly:
+
+[source,console]
+----
+$ shasum -a 256 -c tebako-2.8.102-macos-arm64.sha256    # macOS
+tebako-2.8.102-macos-arm64: OK
+$ sha256sum -c tebako-2.8.102-macos-arm64.sha256        # Linux
+tebako-2.8.102-macos-arm64: OK
+----
+
+A modified file fails closed: the verdict is printed and the check exits 1.
+
+[source,console]
+----
+$ shasum -a 256 -c tebako-2.8.102-macos-arm64.sha256
+tebako-2.8.102-macos-arm64: FAILED
+shasum: WARNING: 1 computed checksum did NOT match
+----
+
+Inside tebako's own install flow the same mismatch is the named exit 70, and the artifact never enters the store.
+
+=== The .asc signature: identity.
+
+The detached OpenPGP signature proves that the bytes were signed by the classical root's signing subkey. The public key comes from this site, and its fingerprint is compared against the value published at the top of this page before any import; a swapped key file fails that comparison by construction.
+
+[source,console]
+----
+$ curl -fsSLO https://www.tebako.org/.well-known/tebako-key-2026-09-09.asc
+$ gpg --show-keys --with-fingerprint tebako-key-2026-09-09.asc
+pub   ed25519 2026-09-09 [C]
+      9E21 0CA8 E9FD E9E6 5877  40B2 EFC3 C250 F786 2A48
+uid                      tamatebako root (classical) <root@tebako.org>
+sub   ed25519 2026-09-09 [S]
+      E455 921A BBC3 E7D9 B973  2BFE 7A43 7D73 82A3 CF5A
+sub   cv25519 2026-09-09 [E]
+      B3B8 581F 60BE 47B1 472B  5213 2753 7C14 E78A 9C33
+----
+
+With GnuPG the import and the verification are:
+
+[source,console]
+----
+$ gpg --import tebako-key-2026-09-09.asc
+gpg: key EFC3C250F7862A48: public key "tamatebako root (classical) <root@tebako.org>" imported
+gpg: Total number processed: 1
+gpg:               imported: 1
+$ gpg --verify tebako-2.8.102-macos-arm64.asc tebako-2.8.102-macos-arm64
+gpg: Signature made Sun Dec 13 09:40:07 2026 HKT
+gpg:                using EDDSA key E455921ABBC3E7D9B9732BFE7A437D7382A3CF5A
+gpg: Good signature from "tamatebako root (classical) <root@tebako.org>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+      9E210CA8E9FDE9E6587740B2EFC3C250F7862A48
+      E455921ABBC3E7D9B9732BFE7A437D7382A3CF5A
+----
+
+The warning is GnuPG's web-of-trust report: the key carries no local certification. The identity check in this walk is the fingerprint comparison against this page, which the warning does not weaken, and GnuPG prints the primary and signing fingerprints below the warning for exactly that comparison. A tampered file changes the verdict to `gpg: BAD signature from "tamatebako root (classical) <root@tebako.org>"`, and the command exits 1.
+
+The project ships the RNP OpenPGP library, and the `rnp` command line performs the same check without maintaining a keyring:
+
+[source,console]
+----
+$ rnp --keyfile tebako-key-2026-09-09.asc \
+    --verify tebako-2.8.102-macos-arm64.asc \
+    --source tebako-2.8.102-macos-arm64
+Good signature made Sun Dec 13 09:40:07 2026
+using EdDSA key 7a437d7382a3cf5a
+sub   255/EdDSA 7a437d7382a3cf5a 2026-09-09 [S]
+      e455921abbc3e7d9b9732bfe7a437d7382a3cf5a
+Signature(s) verified successfully
+----
+
+A tampered file prints `BAD signature` followed by `Signature verification failure: 1 invalid signature`, and the command exits 1.
+
+The tebako tools run the same check against the machine's trusted keyring, `keyring/trusted.pgp` under the tebako home. Installing the key there once makes verification a single command with no key material on the command line:
+
+[source,console]
+----
+$ mkdir -p ~/.tebako/keyring
+$ curl -fsSL -o ~/.tebako/keyring/trusted.pgp \
     https://www.tebako.org/.well-known/tebako-key-2026-09-09.asc
+$ tebako-pkg verify tebako-2.8.102-macos-arm64
+tebako-2.8.102-macos-arm64: trusted
 ----
 
-The following command on a downloaded artifact then verifies it against the detached signature sitting next to it:
+A one-shot check that leaves the store untouched takes `--key-file` instead:
 
 [source,console]
 ----
-$ ls
-tebako-pkg-2.5.0-macos-arm64
-tebako-pkg-2.5.0-macos-arm64.asc
-$ tebako-pkg verify tebako-pkg-2.5.0-macos-arm64
-tebako-pkg-2.5.0-macos-arm64: trusted
+$ tebako-pkg verify --key-file tebako-key-2026-09-09.asc tebako-2.8.102-macos-arm64
+tebako-2.8.102-macos-arm64: trusted
 ----
 
-A tampered artifact fails closed. The same command prints `INVALID SIGNATURE` and exits non-zero, and the installer flows refuse the artifact with the signature exit codes (71 for an invalid signature, 72 when the signer is not in the operator's trusted set).
+A tampered artifact prints `tebako-2.8.102-macos-arm64: INVALID SIGNATURE (classical arm)` and the command exits 1; the installer flows map the same outcome to the named exit 71, and a signer outside the trusted set is exit 72.
+
+=== The .pqc.asc signature: the composite arm.
+
+The dual-signature transition adds a second detached signature, `<asset>.pqc.asc`, made by the anchor key's post-quantum arm. The anchor is published above, and the composite arm reaches each repository's publish workflow one by one: the v2.8.102 product release and the v0.17.23 runtime release carry the classical arm only.
+
+The verify side is already in place. `tebako-pkg verify` looks for `.pqc.asc` beside the artifact, and its vendored post-quantum-capable build of the library reads the v6 anchor key today. General-purpose OpenPGP tools lag the anchor. GnuPG 2.5.21 refuses the v6 key — `gpg: packet(6) with unknown version 6`, and the import fails with `Invalid keyring`. A classical build of librnp, one linked without post-quantum support such as rnp 0.18.1 over Botan 3.12, cannot load the key either: the library call `rnp_import_keys` returns `Bad format`. Until a given tool learns the v6 key format, that tool verifies the classical arm, and the tebako tools verify the composite arm.
+
+=== The build-provenance attestation.
+
+Every publish workflow in the project attests each asset it ships: the asset's digest receives a Supply-chain Levels for Software Artifacts (SLSA) provenance attestation with the predicate type `https://slsa.dev/provenance/v1`, recorded in GitHub's attestation store. The GitHub CLI, authenticated against github.com, verifies the attestation against the repository that published the asset:
+
+[source,console]
+----
+$ gh attestation verify tebako-2.8.102-macos-arm64 --repo tamatebako/tebako
+Loaded digest sha256:24c423a2a776ff11a594826b13cd732f18f6feeeb79bb90faf638c5579f61071 for file://tebako-2.8.102-macos-arm64
+Loaded 1 attestation from GitHub API
+...
+✓ Verification succeeded!
+...
+- Attestation #1
+  - Build repo:..... tamatebako/tebako
+  - Build workflow:. .github/workflows/release.yml@refs/tags/v2.8.102
+  - Signer repo:.... tamatebako/tebako
+  - Signer workflow: .github/workflows/release.yml@refs/tags/v2.8.102
+----
+
+The loaded digest equals the value in the `.sha256` sidecar, which closes the loop between the integrity layer and the provenance layer. When standard output is not a terminal the command prints nothing on success and reports the verdict through its exit status — 0 for a pass, 1 for a failure — and an asset whose digest carries no attestation fails the lookup with `Error: HTTP 404: Not Found` and exit status 1.
+
+=== The same walk for a runtime.
+
+The runtime factory's releases carry the same layers. For the Ruby 4.0.9 runtime executable on macOS arm64 at v0.17.23 the commands are:
+
+[source,console]
+----
+$ gh release download v0.17.23 --repo tamatebako/tebako-runtime-ruby \
+    -p tebako-runtime-0.17.23-ruby-4.0.9-macos-arm64 \
+    -p tebako-runtime-0.17.23-ruby-4.0.9-macos-arm64.sha256 \
+    -p tebako-runtime-0.17.23-ruby-4.0.9-macos-arm64.asc
+$ shasum -a 256 -c tebako-runtime-0.17.23-ruby-4.0.9-macos-arm64.sha256
+tebako-runtime-0.17.23-ruby-4.0.9-macos-arm64: OK
+$ gpg --verify tebako-runtime-0.17.23-ruby-4.0.9-macos-arm64.asc \
+    tebako-runtime-0.17.23-ruby-4.0.9-macos-arm64
+gpg: Good signature from "tamatebako root (classical) <root@tebako.org>" [unknown]
+$ gh attestation verify tebako-runtime-0.17.23-ruby-4.0.9-macos-arm64 \
+    --repo tamatebako/tebako-runtime-ruby
+✓ Verification succeeded!
+----
+
+The runtime's environment image verifies the same way, with `.tfs` before each suffix: `tebako-runtime-0.17.23-ruby-4.0.9-macos-arm64.tfs` against `.tfs.sha256` and `.tfs.asc`, and the same `gh attestation verify` invocation on the image file. The factory's attestation names the reusable build workflow, `.github/workflows/_build-platform.yml@refs/tags/v0.17.23`, as the signer workflow, which is the expected shape of a matrixed factory build.
+
+=== What each layer proves.
+
+The three proofs are independent because their claims are independent. The sidecar proves integrity — the bytes hash to the value the publisher printed — and it does not prove identity, because a digest fetched from the same channel as a swapped artifact could have been swapped with it; this is why the walk treats the sidecar as the anchor and the signature as the identity check. The OpenPGP signature proves identity — the bytes were signed by the holder of the tamatebako classical root's signing subkey — and it does not record where or how the bytes were produced. The attestation proves build provenance — an artifact with exactly this digest was built by the named workflow at the named tag of the named repository — and it does not say the source is benign. Every failure is named rather than silent: a digest mismatch prints `FAILED` and exits 1, surfacing as exit 70 inside the tebako installer; a bad signature prints `BAD signature` or `INVALID SIGNATURE`, exit 71 in the installer; a signer outside the trusted set is refused with exit 72; and a digest with no attestation fails the lookup with exit 1.
 
 == The post-quantum transition.
 
