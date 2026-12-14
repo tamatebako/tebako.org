@@ -11,8 +11,8 @@ export const SITE = {
   contactEmail: 'open.source@ribose.com',
   legal: {
     name: 'Ribose Group Inc.',
-    tos: 'https://www.ribose.com/tos',
-    privacy: 'https://www.ribose.com/privacy',
+    tos: '/terms/',
+    privacy: '/privacy/',
   },
 }
 

@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { SITE } from '../config/site'
+---
+
+<BaseLayout
+  title="Terms of Service — Tebako"
+  description="Terms of service and licensing for tebako.org, an open source project of Ribose."
+>
+  <article class="mx-auto max-w-3xl px-6 pb-20 pt-32">
+    <p class="tb-eyebrow tb-animate-rise">LEGAL · TERMS</p>
+    <h1 class="tb-animate-rise tb-delay-1 mt-3">Terms of Service</h1>
+    <p class="tb-animate-rise tb-delay-2 mt-4 text-lg leading-relaxed text-[var(--tb-c-text-2)]">
+      These terms govern your use of tebako.org, operated by {SITE.legal.name} for the {SITE.name}
+      open source project.
+    </p>
+
+    <div class="tb-animate-rise tb-delay-3 mt-12 space-y-10 text-base leading-relaxed text-[var(--tb-c-text-2)]">
+      <section class="space-y-3">
+        <h2 class="text-2xl text-[var(--tb-c-text-1)]">Software and content licenses</h2>
+        <p>
+          The {SITE.name} software is open source under the BSD-2-Clause license, as published in the{' '}
+          <a href={SITE.github} class="tb-link-underline text-[var(--tb-c-accent)]">
+            project repository
+          </a>.
+        </p>
+        <p>
+          Unless otherwise noted, documentation, guides, and written content on this site are licensed under the{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/" class="tb-link-underline text-[var(--tb-c-accent)]">
+            Creative Commons Attribution 4.0 International (CC BY 4.0)
+          </a>{' '}
+          license.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-2xl text-[var(--tb-c-text-1)]">Acceptable use and disclaimers</h2>
+        <p>
+          You may browse, search, and reference the documentation on this site for lawful purposes.
+          The site and its materials are provided on an "as is" basis without warranties of any kind,
+          express or implied, to the fullest extent permitted by applicable law.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-2xl text-[var(--tb-c-text-1)]">Corporate terms and contact</h2>
+        <p>
+          Additional terms governing {SITE.legal.name} properties are available in the{' '}
+          <a href="https://www.ribose.com/tos" class="tb-link-underline text-[var(--tb-c-accent)]">
+            Ribose Terms of Service
+          </a>.
+          Questions regarding these terms may be sent to{' '}
+          <a href={`mailto:${SITE.contactEmail}`} class="tb-link-underline text-[var(--tb-c-accent)]">
+            {SITE.contactEmail}
+          </a>.
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

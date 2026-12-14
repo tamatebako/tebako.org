@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { SITE } from '../config/site'
+---
+
+<BaseLayout
+  title="Privacy Policy — Tebako"
+  description="Privacy policy for tebako.org, an open source project of Ribose."
+>
+  <article class="mx-auto max-w-3xl px-6 pb-20 pt-32">
+    <p class="tb-eyebrow tb-animate-rise">LEGAL · PRIVACY</p>
+    <h1 class="tb-animate-rise tb-delay-1 mt-3">Privacy Policy</h1>
+    <p class="tb-animate-rise tb-delay-2 mt-4 text-lg leading-relaxed text-[var(--tb-c-text-2)]">
+      {SITE.name} is an open source project of{' '}
+      <a href="https://www.ribose.com" class="tb-link-underline text-[var(--tb-c-accent)]">Ribose</a>{' '}
+      ({SITE.legal.name}). This page describes how tebako.org handles information when you visit the site.
+    </p>
+
+    <div class="tb-animate-rise tb-delay-3 mt-12 space-y-10 text-base leading-relaxed text-[var(--tb-c-text-2)]">
+      <section class="space-y-3">
+        <h2 class="text-2xl text-[var(--tb-c-text-1)]">Static site and cookies</h2>
+        <p>
+          This website is a static documentation and project site. It does not set tracking cookies,
+          run third-party advertising scripts, or collect personal profiles.
+        </p>
+        <p>
+          Your browser stores your light or dark theme preference in local storage so the interface
+          keeps your chosen appearance across page views. That preference never leaves your device.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-2xl text-[var(--tb-c-text-1)]">Hosting and server logs</h2>
+        <p>
+          The site is hosted on GitHub Pages. When you request a page, GitHub may process standard
+          network metadata such as your IP address, user agent, and request timestamp in accordance with
+          the{' '}
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" class="tb-link-underline text-[var(--tb-c-accent)]">
+            GitHub General Privacy Statement
+          </a>.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-2xl text-[var(--tb-c-text-1)]">External links and corporate policy</h2>
+        <p>
+          Links to GitHub repositories, release artifacts, or external documentation lead to services
+          governed by their own privacy policies. For broader inquiries about how {SITE.legal.name}
+          handles data across its products, see the{' '}
+          <a href="https://www.ribose.com/privacy" class="tb-link-underline text-[var(--tb-c-accent)]">
+            Ribose Privacy Policy
+          </a>.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-2xl text-[var(--tb-c-text-1)]">Contact</h2>
+        <p>
+          If you have questions about this policy or the site, contact{' '}
+          <a href={`mailto:${SITE.contactEmail}`} class="tb-link-underline text-[var(--tb-c-accent)]">
+            {SITE.contactEmail}
+          </a>.
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>
