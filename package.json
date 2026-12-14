@@ -8,6 +8,7 @@
     "build": "astro build && pagefind --site dist && node scripts/emit-newsml.mjs",
     "preview": "astro preview",
     "check": "astro check",
+    "check:conformance": "node scripts/site-conformance-check.mjs --ignore-prefix /book/ --ignore-prefix /versions/",
     "test": "vitest run",
     "test:watch": "vitest",
     "catalog": "node tools/build-catalog.mjs",

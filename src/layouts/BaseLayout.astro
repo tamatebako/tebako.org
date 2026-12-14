@@ -25,6 +25,7 @@ const {
   description = SITE.description,
 } = Astro.props
 
+const is404 = Astro.url.pathname === '/404/' || Astro.url.pathname === '/404.html'
 const canonical = new URL(Astro.url.pathname, Astro.site).toString()
 ---
 
@@ -62,7 +63,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString()
 
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
+  {!is404 && <link rel="canonical" href={canonical} />}
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
