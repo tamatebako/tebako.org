@@ -115,6 +115,23 @@ hello-runtimes suite are green.
 *tebako-runtime-node v2.8.103* moves the node interpreter to 24.24.0
 across the supported triplets.
 
+*tebako-runtime-jruby v2.8.103* moves JRuby to 10.1.3.1 on the openjdk
+owner pair, and *tebako-runtime-openjdk v2.8.103* (temurin 21.0.12.1)
+publishes with full signature coverage (168 assets, 84 signatures).
+
+*tebako-runtime-truffleruby v2.8.103* (native mode) ships on the same
+line; the jvm flavor keeps its own line by design, because the store
+entry name carries the tebako line and a tag publishes exactly one
+flavor.
+
+*tebako-runtime-python v0.3.7* is the python line on the same engine —
+published with 484 assets and 242 signatures.
+
+Every one of these lines carries the same engine as v2.8.103 itself: a
+runtime that declares a preload shim no longer dies under a deny jail
+at boot (the tight-jail fix above), and a consumer on an older CLI
+cannot read the registry until it upgrades.
+
 == Who must upgrade, and how to verify
 
 The upgrade is required for every CLI on v2.8.102 or older: the
