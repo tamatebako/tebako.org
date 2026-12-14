@@ -1,0 +1,137 @@
+---
+layout: post
+title:  "tebako v2.8.103: a registry over one megabyte reads again, a deny jail no longer blocks the boot, and bun runs on every POSIX host"
+date:   2026-12-14 12:00:00 +0800
+categories:
+  - tebako
+  - release
+  - runtime
+  - jail
+author:
+  name: The Tebako team
+  email: open.source@ribose.com
+  social_links:
+    - https://github.com/tamatebako
+excerpt: >-
+  v2.8.103 is the upgrade that cannot wait: every CLI through v2.8.102
+  reads a GitHub-hosted registry over one megabyte as an empty document,
+  and the official aggregate registry has crossed that line. The release
+  also boots preload-shim runtimes under a deny jail again, ships the
+  first bun line that runs on every POSIX host, and moves node to
+  24.24.0.
+---
+
+Release v2.8.103 has been published. It carries two corrections, and the
+first of them decides who can still install anything: every tebako CLI
+through v2.8.102 reads a GitHub-hosted registry over one megabyte as an
+empty document, and the official aggregate registry crossed that line on
+2026-12-13. The second correction closes a boot failure that jailed runs
+of preload-shim runtimes have hit since v2.8.100. The same day ships two
+runtime lines: tebako-runtime-bun v2.8.103, the first bun line that runs
+on every POSIX host, and tebako-runtime-node v2.8.103, which moves the
+node interpreter to 24.24.0.
+
+== A registry over one megabyte read as an empty document
+
+The CLI reads a registry hosted on GitHub through the contents API,
+which inlines a file's content only up to one megabyte; above the line
+the answer carries no content at all. The resolver decoded the empty
+answer into a valid empty document and returned it as the registry, so
+the failure surfaced one step later, at the schema check, with a verdict
+that blamed the registry:
+
+[source,console]
+----
+Tebako script failed: the registry carries no schema_version — a pre-era (era 1) document; republish the registry with a current tebako [65]
+----
+
+The document was never pre-era; it was never read. The official
+aggregate registry crossed one megabyte when
+https://github.com/tebako-packages/registry/pull/32[tebako-packages/registry#32]
+added the node and bun rows on 2026-12-13, and from that moment every
+resolution against it — a shim dispatch, a `tebako install`, a press
+that resolves a runtime — failed with exit 65 on every CLI version
+through v2.8.102
+(https://github.com/tamatebako/tebako/issues/1245[tebako#1245]). No
+client-side setting works around the reader, which is what makes this
+release a required upgrade rather than a routine one.
+
+The repair,
+https://github.com/tamatebako/tebako/pull/1246[tebako#1246], reads an
+over-the-line registry through the blob API, which serves the same bytes
+up to one hundred megabytes, and keeps the content-delivery URL as the
+last resort. An answer that still comes back empty is now a named
+refusal — the registry document is empty, the source answered nothing —
+instead of a misdiagnosis that sends the reader to republish a healthy
+registry.
+
+== A deny jail no longer blocks the boot
+
+A runtime whose environment image declares a preload shim died before
+the payload ran when the boot was jailed with a deny default, and the
+driver's message pointed at the wrong artifact:
+
+[source,console]
+----
+$ TEBAKO_JAIL="deny;$PWD:$PWD:rw" metanorma version
+tebako-driver: env image declares preload_shim 'libtfs_preload.dylib' but '/__tfs__/lib/tebako/libtfs_preload.dylib' cannot be materialized (Input/output error)
+----
+
+The materialize tier, which copies the shim out of the image so the
+host's dynamic loader can map it, opens its own book-keeping — the
+digest record beside the copy, and the staging file the copy is written
+through — by the copy's host path. A redirect that answers a landed
+copy from the in-memory filesystem re-spelled those book-keeping paths
+into the image's namespace, where the image does not hold them, and the
+jail answered the miss with a denial that the tier reported as an
+input/output error. Without a jail the same miss was the plain
+not-found the tier expects, which is why the failure only ever appeared
+under `TEBAKO_JAIL`
+(https://github.com/tamatebako/tebako/issues/1196[tebako#1196]). The
+correction,
+https://github.com/tamatebako/tebako/pull/1242[tebako#1242], names the
+tier's own files and keeps them on the host side of the redirect, and
+the driver's materialize error now names the jail instead of sending
+the reader to rebuild a runtime that was never wrong. The first half of
+the repair shipped in v2.8.100 as
+https://github.com/tamatebako/tebako/pull/1234[tebako#1234], which
+authors the shim's cache directory into the jail's grants; v2.8.103
+closes the second half.
+
+== The same day's runtimes
+
+*tebako-runtime-bun v2.8.103* (bun 1.4.5) is the first bun line that
+runs on every POSIX host, across all six POSIX triplets the project
+serves. The environment image has carried the interpreter's C++ runtime
+closure since v2.8.102, and the image now declares `entry_delivery:
+exec`, because bun reads its entry through a raw syscall that the
+preload layer cannot serve — on linux-musl the runtime booted and then
+could not read the payload's entry at all
+(https://github.com/tamatebako/tebako/issues/1243[tebako#1243],
+https://github.com/tamatebako/tebako-runtime-bun/pull/77[tebako-runtime-bun#77]).
+The musl tier joins on this line: all twelve musl parity legs of the
+hello-runtimes suite are green.
+
+*tebako-runtime-node v2.8.103* moves the node interpreter to 24.24.0
+across the supported triplets.
+
+== Who must upgrade, and how to verify
+
+The upgrade is required for every CLI on v2.8.102 or older: the
+official registry no longer reads on those versions, the failure
+message blames the registry rather than the reader, and the repair
+ships only in v2.8.103.
+
+[source,console]
+----
+$ brew upgrade tebako        # or the MSI / pkg / shell installer
+$ tebako doctor              # confirm the upgrade took
+----
+
+The release listing runs to 300 assets; every released part carries a
+digest sidecar and a detached OpenPGP signature, and every asset holds a
+build-provenance attestation in the GitHub attestation store. The full verification
+walk — the sidecar check, the signature check with `gpg`, `rnp`, or
+`tebako-pkg verify`, and the attestation check — is on the
+link:/docs/reference/trust-anchor/[trust-anchor page] under "Verifying
+what you downloaded".
