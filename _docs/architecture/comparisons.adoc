@@ -19,7 +19,7 @@ description: >-
 ---
 
 // normative: spec 01, spec 12
-// matrix comment: tebako's row describes shipped behavior only — jails, dispatch, the store, and opt-in signing are all released. Per-language packager facts verified 2026-08 against the upstream repos and docs; the jpackage row follows JEP 392 and Oracle's packaging guide; the Warp and Bun rows follow those tools' own documentation; the Nix, Guix and conda rows follow their manuals. The measured-evidence section cites the published bench history and release gates, and no comparator number appears because the project's CI runs no comparator.
+// matrix comment: tebako's row describes shipped behavior only — jails, dispatch, the store, and opt-in signing are all released. Per-language packager facts verified 2026-08 against the upstream repos and docs; the jpackage row follows JEP 392 and Oracle's packaging guide; the Warp and Bun rows follow those tools' own documentation; the Nix, Guix and conda rows follow their manuals. The measured-evidence section cites the published bench history and release gates, one scripted comparator measurement against pip and conda with its method and limits named, and no other comparator number because the project's CI runs no comparator.
 
 [NOTE]
 ====
@@ -29,8 +29,9 @@ ruby, the developer's own gems, and the developer's own OS packages. Tebako
 enters at the distribution seam, the moment a resolved, working application
 has to run on a machine that the developer does not control. Everything this
 page attributes to tebako, the jails, the dispatcher, the shared cache, and
-the signing, is shipped behavior; the one forward-looking claim, non-ruby
-runtimes, is badged where it appears.
+the signing, is shipped behavior. The runtimes beyond ruby are shipped as
+well, and the link:/catalog/[catalog] lists the published families beside
+the applications that use them.
 ====
 
 == What a process sees, in each world
@@ -198,8 +199,9 @@ the feature list.
   per-language answer, and PyInstaller will never package a ruby app.
   Tebako's loader neither knows nor cares what language it starts: a runtime
   is just a payload that _provides_ an interpreter, plugged into the same
-  provides/requires graph as every other payload. Ruby is the first
-  instance; python and julia factories follow the same shape.
+  provides/requires graph as every other payload. Ruby was the first
+  instance, and the python, java, node, bun, jruby, truffleruby, and php
+  runtimes publish on the same shape.
 * *They embed the interpreter per app; tebako shares it per machine.* Ten
   PyInstaller apps carry ten CPython copies. Ten tebako applications share
   one digest-pinned runtime from the machine-wide cache, downloaded once and
@@ -220,8 +222,8 @@ The honest limit is maturity, not breadth.
 
 The published runtime family is no longer ruby-only: the
 link:/catalog/[payload catalog] lists runtimes for ruby, python, java,
-node, bun, jruby, and truffleruby, with working applications on each. What
-the language packagers keep is depth. PyInstaller carries two decades of
+node, bun, jruby, truffleruby, and php. What the language packagers keep
+is depth. PyInstaller carries two decades of
 python's edge cases, jpackage plugs into the JDK's own toolchain and the
 operating systems' installer review pipelines, and none of these tools ask
 the developer to buy into an ecosystem. The tebako claim here is
@@ -303,7 +305,7 @@ and stop at a different boundary, which is the runtime and the filesystem.
 
 | What is embedded | The executable carries a payload image mounted in process, plus a stub that resolves its runtime. | The executable carries a ruby interpreter with the application packed inside. | The executable carries the Bun runtime with the JavaScript bundle inside.
 | Extraction | There is none: the image is read through the mount. | The payload unpacks to a temporary extraction directory. | The assets unpack to a temporary extraction directory.
-| Runtime breadth | Breadth is every runtime with a published factory: the catalog lists ruby, python, java, node, bun, jruby, and truffleruby. | The runtime is ruby only. | The runtime is JavaScript and TypeScript only.
+| Runtime breadth | Breadth is every runtime with a published factory: the catalog lists ruby, python, java, node, bun, jruby, truffleruby, and php. | The runtime is ruby only. | The runtime is JavaScript and TypeScript only.
 | Composition across packages | Payloads mount recursively, resolved from a provides/requires graph. | There is none. | There is none.
 | Artifact trust | Trust is opt-in OpenPGP, per-slot digests, a signed index, and encrypted volumes. | There is no standard signing. | There is no standard signing.
 | Platforms | Coverage is per-triplet native builds including Windows. | Coverage is Linux and macOS. | Coverage is Linux, macOS, and Windows.
@@ -318,11 +320,12 @@ a policy over what it may read.
 == The measured evidence
 
 Everything above this section argues from the comparators' own
-documentation. This section states what the ecosystem measures about
-itself, and it is short because the discipline is strict: a number appears
-here only when a gate or a published run produced it, and the project's CI
-does not run Docker, PyInstaller, jpackage, or Nix, so no comparator number
-appears at all.
+documentation. This section states the measurements behind the page: what
+the ecosystem measures about itself, and the one comparator measurement
+that has been executed and recorded. A number appears here only when a
+gate, a published run, or an executed measurement script produced it. The
+project's continuous-integration pipeline does not run Docker,
+PyInstaller, jpackage, or Nix, so no number for those tools appears here.
 
 *The loader's size is a release invariant.* The bootstrap is the only part
 of tebako that must exist on a machine before anything runs, and a release
@@ -334,19 +337,26 @@ the shipped form holds the 3 MB line.
 *The dispatch tax is a per-release covenant.* The benchmark covenant
 measures the packaged runtime against the same interpreter running
 natively on the same host, and a release fails on a regression. The
-published verdict at the time of writing (run `44204925939`, 2026-11-18,
-pass) reads as follows: time to first output is 2.06 s warm against a 3.0 s
-absolute budget; steady-state CPU throughput is 0.84 of native against a
-0.80 bound; sequential in-image reads run at 0.38 of native against a 0.20
-bound; stat calls through the mount router run at a median ratio of 12.3
-against a bound of 26; and the resident-set peak is 476 MiB against a 640
-MiB budget. The IO cell is the honest tax of mounted-never-extracted: an
-in-image sequential read pays the decompression path on every pass, and
-the bound sits below the measured worst leg so that a regression trips the
-gate rather than a slow shared runner. Four cells — the two teardown cells
-and the two author-loop cells — report absent, which the covenant treats
-as a coverage gap and never as a pass. link:/perf/[The performance page]
-republishes every cell per release from the same feed the gate consumes.
+published verdict at the time of writing (run `49161316163`, 2026-12-13,
+pass) carries fourteen cells, all fourteen passing and none absent: time
+to first output is 1.51 s warm against a 3.0 s absolute budget; the
+boot-to-entry time is 1.49 s warm against the same budget; steady-state
+CPU throughput is 0.50 of native against a 0.35 bound; sequential in-image
+reads run at 0.28 of native against a 0.20 bound; the warm compile speedup
+is 1.18 times the frozen first-generation package against a 1.0 bound;
+stat calls through the mount router run at a median ratio of 21.0 against
+a bound of 26; standard-library reads from the mount run at a median ratio
+of 8.9 against a bound of 12; and the resident-set peak is 476 MiB
+(499,286,016 bytes) against a 640 MiB budget. The IO cell is the honest
+tax of mounted-never-extracted: an in-image sequential read pays the
+decompression path on every pass, and each bound sits below the measured
+worst leg so that a regression trips the gate rather than a slow shared
+runner. The gate is proven to fail when a bound is crossed: dispatch run
+`46834791313` injected a 1.5 factor into the mounted-versus-native cell,
+and the gate reported the cell over at 13.137 against the 12.000 bound
+(measured 8.758) without publishing a history entry.
+link:/perf/[The performance page] republishes every cell per release from
+the same feed the gate consumes.
 
 *Byte identity across hosts is measured, not assumed.* The same content
 pressed on two hosts — ubuntu-24.04 on x86_64 and macos-14 on arm64, with
@@ -354,6 +364,71 @@ one released imager at a fixed source epoch — produced one image digest and
 one size, recorded in run `39890850505`. The boundary of that claim, and
 the build-reproducibility evidence around it, is the
 link:/docs/architecture/build-reproducibility/[build reproducibility page]'s subject.
+
+=== Measured against pip and conda: a Python data stack
+
+One comparator measurement has been executed and recorded, and it covers
+the family whose install pain is most commonly cited: a Python data stack
+on one macOS host. The payload is
+link:https://github.com/tebako-packages/pydata[the pydata feedstock]'s
+`0.1.0` aarch64-macos image, on the python runtime factory's `v0.3.5`
+pair, built from the recipe's member pins (numpy 2.5.5, pandas 3.1.1, and
+matplotlib 3.11.2), which the pip and conda arms also install. The
+measurement was run on
+2026-11-22 on an arm64 Apple M1 Max host running macOS 14.1.1, with
+homebrew python 3.14.6, tebako 2.8.60, and micromamba 2.10.0.
+
+[cols="1,2,2,2"]
+|===
+| Metric | tebako (pydata payload) | pip + venv | conda (conda-forge)
+
+| Install wall time | 0.11 s (the store copy; the download is 175.2 MiB, comprising the 81.6 MiB payload and the 93.6 MiB runtime pair fetched once per machine) | 12.54 s | 15.52 s
+| Bytes on disk after install | 175.2 MiB (the 81.6 MiB payload and the 93.6 MiB runtime pair, which is shared) | 205.3 MiB | 427.7 MiB
+| First command (cold) | 29.61 s | 10.18 s | 15.77 s
+| Same command (warm, median of five runs) | 4.17 s | 0.36 s | 0.39 s
+|===
+
+*The install is the win, and the limits of the win are stated with it.*
+The tebako install is one file, atomic and content-addressed, with no
+solver, no environment to manage, and no compiler. The 93.6 MiB runtime
+pair lands once per machine and is shared by every python payload on the
+same application binary interface (ABI) line, so a second python payload
+adds only its own bytes. The pip arm re-resolves its dependencies into
+every virtual environment, and the conda arm pays its solver and leaves
+the largest footprint of the three.
+
+*The command latency is the honest cost.* The tebako probe runs the
+payload's real first command, `pydata demo`, which imports numpy, pandas,
+and matplotlib and renders the bundled CSV fixture to a portable network
+graphics (PNG) image; the pip and conda probes run a bare import of the
+same three libraries. The tebako arm therefore does strictly more work and
+still shows the tax. The cold run pays the first-run materialization into
+the driver's execution cache, and even the warm run pays the virtual
+filesystem import path, where thousands of small reads through the mounted
+image take about 4 s against about 0.4 s on a host filesystem. The cost
+buys hermetic, unmodifiable, and byte-verified execution, and it narrows
+as the driver's caches improve. For a data command that runs for seconds
+to minutes the trade is the right one, and for a short `python -c` loop it
+is not, today.
+
+*The method is one script, and its limits are named.* The numbers come
+from one run of
+link:https://github.com/tebako-packages/pydata/blob/main/tools/compare_install[`tools/compare_install`],
+recorded in the
+link:https://github.com/tebako-packages/pydata/blob/main/README.md[feedstock README].
+Install wall time is the end-to-end install command; the pip and conda
+arms are network-bound on the host's connection, while the tebako arm
+measures the store copy and names the download beside it. Disk is the
+size of everything the install left: the pip arm uses an already-present
+homebrew python whose bytes are not counted, while conda and tebako both
+carry their interpreter. Cold is the first command after install with a
+scratch execution cache and the page cache as it stands, and warm is the
+median of five repeats. Sizes are mebibytes (MiB, 1,048,576 bytes), and
+times are wall-clock seconds. The measurement is one host on one date with
+one network connection, it is not run in continuous integration, and it is
+not a fleet claim; the single-host caveat is the reason the comparison
+above stays qualitative for the other tools, whose numbers must not be
+inferred from this table.
 
 == Gatekeeper and Authenticode: the OS trust gates
 
@@ -458,7 +533,7 @@ reader's package manager, container engine, language tooling, or hypervisor.
 | Language packagers | They win for a single-language app, today, in that language: PyInstaller/PyOxidizer/PEX know python's quirks, ocra/traveling-ruby know ruby's, jpackage knows java's, and none of them ask the developer to buy into an ecosystem.
 | Nix | It wins on the reproducibility of arbitrary software: a build is a function of declared inputs, binary caches serve those builds at scale, and tens of thousands of derivations exist that no application packager will ever carry.
 | Guix | It wins on the auditability of provenance: the bootstrap chain from a minimal seed is the strongest published answer to trusting compilers, and `guix pack` emits container and archive formats that tebako does not produce.
-| conda | It wins on the breadth of prebuilt native binaries, Windows included, and on the scientific ecosystem that maintains them.
+| conda | It wins on the breadth of prebuilt native binaries, Windows included, and on the scientific ecosystem that maintains them. The measured python data-stack comparison above also shows its warm command latency ahead of a mounted stack (0.39 s against 4.17 s), while the same table shows its install time at 15.52 s against 0.11 s and its disk footprint at 427.7 MiB against 175.2 MiB.
 | Warp | It wins on the simplicity of a ruby-only bundler with no store, no cache, and no registry.
 | Bun `--compile` | It wins on producing a JavaScript executable with one command and no packaging concepts at all.
 | Docker / OCI | It wins for server-side multi-process orchestration and its ecosystem. Tebako distributes tools to people; Docker runs services on fleets.
@@ -493,9 +568,9 @@ reader's package manager, container engine, language tooling, or hypervisor.
 == Where tebako loses
 
 * *The runtime family is young.* The contracts are language-neutral, and
-  the published family now spans ruby, python, java, node, bun, jruby, and
-  truffleruby, with working applications on each in the
-  link:/catalog/[catalog]. Breadth is not maturity: PyInstaller carries two
+  the published family now spans ruby, python, java, node, bun, jruby,
+  truffleruby, and php; the link:/catalog/[catalog] lists the published
+  lines. Breadth is not maturity: PyInstaller carries two
   decades of python edge cases, and a runtime that shipped this year has
   not earned that trust yet. The language packagers keep their home field
   on depth.
@@ -521,6 +596,13 @@ reader's package manager, container engine, language tooling, or hypervisor.
   when a signature exists, is strict and fails closed with named exit codes,
   and `TEBAKO_REQUIRE_SIGNED=1` makes it mandatory where the environment
   demands it.
+* *Short interactive commands pay the mounted-path latency.* The measured
+  python data-stack run above shows the tax directly: warm `pydata demo`
+  took 4.17 s against 0.36 s for a host-filesystem import of the same
+  libraries, and the cold first command took 29.61 s against 10.18 s. The
+  execution cache and the lazy range mount narrow the cold cost, and the
+  mounted import path remains slower than a native filesystem read today;
+  the full method and caveats are recorded with the table.
 
 == Further reading
 
