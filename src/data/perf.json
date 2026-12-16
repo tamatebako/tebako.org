@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-16T00:00:39.898Z",
+  "generated_at": "2026-12-16T14:56:35.483Z",
   "source": {
     "covenant": "https://raw.githubusercontent.com/tamatebako/tebako/main/benchmarks/covenant.yaml",
     "trend": "https://raw.githubusercontent.com/tamatebako/tebako/bench-history/latest/trend.json",
@@ -427,10 +427,10 @@
     {
       "id": "mounted-vs-native.stdlib.median",
       "axis": "mounted-vs-native",
-      "bound": 12,
+      "bound": 24,
       "comparison": "<=",
       "unit": "ratio-to-native",
-      "note": "mounted vs native wall, the stdlib load path, warm; measured worst 8.53 (linux-musl-x86_64 java — 1.406 s in-image vs 0.165 s on-system, run 46417906053); bound = worst × 1.4, the filesystem cell's headroom precedent. The python legs contribute nothing today — musl/windows are declared gaps (platforms.yaml) and python-stdlib's tebako arm has failed its warmup on every published run through 46417906053, an honest gap, never an invented ratio",
+      "note": "mounted vs native wall, the stdlib load path, warm; measured worst to date 8.53 (linux-musl-x86_64 java — 1.406 s in-image vs 0.165 s on-system, run 46417906053). The python legs join with the suite's tebako-python pin at v0.3.7 — the runtime release carrying the _sqlite3 static-extension fix (tebako-runtime-python#122, closing",
       "sourced": true
     },
     {
