@@ -1,0 +1,171 @@
+---
+title: CRA compliance with tebako artifacts
+heading: Evidence for your compliance file.
+lede: >-
+  A tebako artifact arrives with a CycloneDX bill of materials, a
+  detached signature, a digest sidecar, and a SLSA provenance
+  attestation. This guide walks the consumer flow from download through
+  verification, vulnerability scan, and citation, and states plainly
+  what each piece proves and what the product vendor still owns.
+description: >-
+  This guide shows how to use tebako artifacts to satisfy an EU Cyber
+  Resilience Act or US Executive Order 14028 evidence request: download
+  the SBOM, verify the signature and provenance through both the online
+  and air-gapped lanes, scan the SBOM for known vulnerabilities, and
+  cite the registry transparency log and reproducibility record.
+---
+
+// verified 2026-12-20 against tebako-packages/metanorma 1.19.2-2 and
+// tamatebako/tebako-runtime-ruby v0.17.25 (gh attestation verify,
+// osv-scanner 2.7.1, shasum 6.6). Commands and outputs below were run
+// against those releases before writing.
+
+== What a release carries.
+
+Every published payload release carries the artifacts and the evidence beside them. Using the metanorma payload as the example, one platform leg of release `1.19.2-2` carries:
+
+[cols="1,2,3"]
+|===
+| Asset | Example | What it is
+
+| Payload image
+| `metanorma-1.19.2-macos-arm64.tfs`
+| The runnable image. Its digest is mirrored in the registry row.
+
+| Digest sidecar
+| `metanorma-1.19.2-macos-arm64.tfs.sha256`
+| The SHA-256 trust anchor in `shasum -c` form.
+
+| OpenPGP signature
+| `metanorma-1.19.2-macos-arm64.tfs.asc`
+| The detached classical signature over the image.
+
+| SBOM
+| `metanorma-1.19.2-macos-arm64.cdx.json`
+| CycloneDX 1.6 bill of materials for the same leg, with its own `.asc` signature.
+
+| Closure record
+| `closure-1.19.2-macos-arm64.json`
+| The resolved dependency closure the image was pressed from.
+
+| Provenance attestation
+| (GitHub attestation store)
+| SLSA provenance emitted by the publish workflow for every release asset.
+|===
+
+Runtime releases carry the same pattern with more parts: the executable and the environment image each have their own CycloneDX SBOM (`<stem>.cdx.json` and `<stem>.tfs.cdx.json`), each with a `.sha256` sidecar, a classical `.asc`, and, from the post-quantum transition onward, a `.pqc.asc` from the anchor's ML-DSA-65 arm. The link:/docs/reference/trust-anchor/[trust anchor] page lists the root keys and the full verification walk.
+
+== Step 1: download the evidence.
+
+[source,console]
+----
+$ gh release download 1.19.2-2 --repo tebako-packages/metanorma \
+    --pattern 'metanorma-1.19.2-macos-arm64.*' \
+    --pattern 'closure-1.19.2-macos-arm64.json'
+----
+
+The same files live on the release page and in the registry row under `sha256` and `release.ref`. The registry is the discovery layer; the bytes and the sidecars are the authority.
+
+== Step 2: verify the bytes before trusting the SBOM.
+
+Verification has two lanes. Run the online lane when the machine can reach GitHub, and the offline lane for air-gapped review or long-term audit where GitHub's attestation service is not available.
+
+=== Online: SLSA provenance.
+
+[source,console]
+----
+$ gh attestation verify metanorma-1.19.2-macos-arm64.cdx.json \
+    --repo tebako-packages/metanorma
+----
+
+The command exits 0 on success (it is quiet when stdout is not a terminal) and fails closed otherwise. With a terminal or `--format json`, it reports the predicate type (`https://slsa.dev/provenance/v1`), the workflow that emitted it, and the subject digest, which must equal the value in the `.sha256` sidecar (or the image digest in the registry row). A missing or malformed attestation fails the lookup instead of passing.
+
+=== Offline: digest sidecar and detached signature.
+
+[source,console]
+----
+$ shasum -a 256 -c metanorma-1.19.2-macos-arm64.tfs.sha256
+metanorma-1.19.2-macos-arm64.tfs: OK
+----
+
+Then verify the detached signature against the tamatebako root:
+
+[source,console]
+----
+$ tebako-pkg verify metanorma-1.19.2-macos-arm64.tfs
+metanorma-1.19.2-macos-arm64.tfs: trusted
+----
+
+`tebako-pkg verify` reads the `.asc` beside the artifact and compares the signer against the root keys in `~/.tebako/trust`. Install the root keys from link:/.well-known/tebako-key.asc[tebako-key.asc] once, as shown on the link:/docs/reference/trust-anchor/[trust anchor] page. `gpg --verify <artifact>.asc <artifact>` and `rnp --keyfile <key> --verify <artifact>.asc --source <artifact>` verify the same signature with standard tooling. A modified artifact fails with `INVALID SIGNATURE` (exit 71); a signer outside the trusted set exits 72.
+
+== Step 3: scan the SBOM for known vulnerabilities.
+
+The SBOM is a standard CycloneDX 1.6 document, so any CVE scanner that accepts CycloneDX can consume it. With `osv-scanner` 2.7.1:
+
+[source,console]
+----
+$ osv-scanner scan source -L metanorma-1.19.2-macos-arm64.cdx.json
+Starting filesystem walk for root: /
+Scanned /tmp/metanorma-1.19.2-macos-arm64.cdx.json file and found 236 packages
+End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 1.011709ms elapsed, 1.012ms wall time
+
+No issues found
+----
+
+The exit status is 0 when the scan is clean and non-zero when an advisory matches. Use `--format json` (or `--format sarif`) for automated review records; each result names the OSV identifier, the affected package and version, and the fixed version where one exists. Run the scan against both the payload SBOM and the runtime SBOMs (executable and environment image) listed in the registry row's runtime pin so the closure is covered end to end.
+
+[NOTE]
+====
+A clean scan is a statement about the SBOM at scan time against the OSV database at that time. Record the scan date and tool version in your compliance file, and re-run on your advisories cadence; a new advisory can match bytes that scanned clean earlier.
+====
+
+== Step 4: cite the record.
+
+A compliance file needs the identity of the bytes, the build claim, the vulnerability picture, and the continuity record. For the continuity record, check whether the registry publishes a transparency log:
+
+[source,console]
+----
+$ tebako registry log verify tpkg-registry.log --registry tpkg-registry.yaml
+log verify: sound
+$ tebako registry log prove tpkg-registry.log --registry tpkg-registry.yaml --row metanorma@1.19.2
+----
+
+The log is an append-only Merkle history of the registry's canonical rows with a signed head per snapshot (`seq`, `ts`, `root`, `rows`, `prev`). `verify` checks every head's signature and chain and the row count against the registry document; `prove` prints the inclusion proof for one row. An integrity finding, including a row-count drop that was not a declared withdrawal, exits 80; a forged head or witness seal exits 71. Where a head carries a second-organization countersignature (`wkey`/`wsig`), the log reports the checkpoint as witnessed; where it does not, `verify` names it as a single-signature checkpoint rather than silently downgrading it.
+
+Where the registry does not publish a log (the metanorma feedstock's own registry does not today), the row's `release.ref` plus the registry repository's git history and the release assets are the record. Cite the release tag, the artifact digests, the attestation verification output, the scan report, and the registry commit.
+
+For byte-identity claims, cite the link:/reproducibility/[reproducibility record]: the runtime factory's twin-run proof for each platform leg, with the workflow dispatch that re-proves a leg on the release tag's own pipeline.
+
+== What this proves, and what it does not.
+
+The artifacts let a consumer assemble an evidence file without asking the vendor for a private dossier. Each piece has a bounded claim:
+
+[cols="1,2"]
+|===
+| Evidence | What it establishes
+
+| `.sha256` sidecar + registry row digest
+| The bytes you hold are the bytes the registry names.
+
+| `.asc` / `.pqc.asc` signature
+| A key in the tamatebako root chain signed these exact bytes (classical and, where present, post-quantum).
+
+| SLSA provenance attestation
+| The named workflow in the named repository, at the named ref, built the artifact whose digest it names.
+
+| CycloneDX SBOM
+| The component inventory the producer recorded for these bytes; scanning it against OSV is the consumer's independent check.
+
+| Reproducibility record
+| Where a leg is proven, two independent builds of the same tree produced byte-identical artifacts before signing.
+
+| Registry transparency log
+| The registry's published rows form a verifiable append-only history (where a registry publishes one).
+|===
+
+tebako supplies the mechanism and the evidence; it does not declare a product compliant on the vendor's behalf. Under the EU Cyber Resilience Act the product vendor stays responsible for the vulnerability handling process, incident reporting within the required deadlines, a software bill of materials and a support period, and a per-product vulnerability statement (VEX). Under US Executive Order 14028 the attestation and SBOM expectations are satisfied by the SLSA provenance and CycloneDX evidence above, while the agency's own risk review remains the consumer's. State both sides clearly in your compliance file: what the artifact proves, and which obligations the vendor retained and will operate for the declared support window.
+
+See also: link:/docs/reference/trust-anchor/[Trust anchor] ·
+link:/docs/guides/verify/[Verify integrity] ·
+link:/docs/guides/publish/[Publish to your own registry] ·
+link:/reproducibility/[The reproducibility record].
