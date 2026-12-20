@@ -83,6 +83,7 @@ export const DOCS_SECTIONS: DocsSection[] = [
       { label: "Run code you don't trust", href: '/docs/guides/untrusted-code/', status: 'live' },
       { label: 'Verify integrity', href: '/docs/guides/verify/', status: 'live' },
       { label: 'CRA compliance evidence', href: '/docs/guides/compliance/', status: 'live' },
+      { label: 'Community governance', href: '/docs/guides/community-governance/', status: 'live' },
       { label: 'Debug & logging', href: '/docs/guides/debug/', status: 'live' },
       { label: 'info & inspect', href: '/docs/guides/info-inspect/', status: 'live' },
       { label: 'Trace a packaged app', href: '/docs/guides/trace/', status: 'live' },

@@ -1,0 +1,51 @@
+---
+title: Community governance
+heading: Rules for the curated commons.
+lede: >-
+  The tebako commons is a curated federation: anyone may self-host a
+  registry, while the official catalog is reviewed by people. This page
+  records the review expectation, how to report abuse, how a payload is
+  quarantined or withdrawn, and the service levels behind those actions.
+description: >-
+  The community governance policy for the official tebako catalog: human
+  review of every submission, the abuse-reporting channels, the
+  withdrawn-row quarantine and takedown mechanism, the takedown service
+  levels, the conduct expectation, and the appeals process.
+---
+
+== The review expectation.
+
+Every community submission is reviewed by a human maintainer before merge. The intake workflow's verdict is report-only: it posts schema, reachability, digest, signature, and monotonicity evidence as a pull-request comment, and it never auto-merges. Automation gates the mechanical properties; the maintainer gates everything automation cannot see, including naming, license posture, upstream provenance, and a key that appeared out of nowhere. A submission with a green verdict and no human review stays unmerged by design.
+
+== Reporting abuse.
+
+A payload in the catalog is malware, abusive, infringing, or its feedstock has gone rogue (re-signed rows under a new key, rewritten tags, unpinned fetches). Report it as a public issue on the catalog repository (`tebako-packages/index`) titled `[abuse] <payload>`, stating what happened, where, and the evidence. For a sensitive report (an actively exploited payload), use the repository's private vulnerability reporting channel.
+
+A maintainer acknowledges an abuse report within three business days and states the outcome class: no action, quarantine, or takedown.
+
+== Quarantine and takedown.
+
+Withdrawal is a registry row state, never a deletion. The feedstock's own `tpkg-registry.yaml` marks the affected version row `status: withdrawn` with a one-line reason and date; the row stays for the record. The aggregate flows the withdrawn state verbatim on its next regeneration. A resolver that understands the field refuses the row with a named error, while older readers ignore the unknown field and the row stays inert metadata. Installed machines keep their verified bytes and sidecars; a withdrawal never breaks an existing install.
+
+Two grades share one mechanism:
+
+- *Quarantine* marks the row withdrawn pending triage. Re-publishing a fixed version clears the posture; the withdrawn row remains in the history.
+- *Takedown* applies to confirmed-malicious or legally required removal: the row is withdrawn, the catalog row is removed by a governance pull request, and release assets are deleted or kept as evidence case by case, with legal holds first.
+
+Row removal happens only through this process. The intake lane refuses row removals: nobody deletes a published row by opening a pull request.
+
+== Service levels.
+
+A confirmed-malicious payload is withdrawn — the `status: withdrawn` row merged into the feedstock's registry and the catalog row pulled — within 24 hours of confirmation. Propagation to the aggregate follows its next scheduled regeneration (six-hour cadence, or immediately by dispatch), so the public catalog reflects the withdrawal within 30 hours. A suspected payload can be quarantined ahead of confirmation at the maintainer's discretion.
+
+== Conduct.
+
+One expectation covers the commons: honest submissions, no malware, no naming squatting, no harassment in the review lane, and no pressure on maintainers to skip the gates. Violations are enforced proportionally with a declined pull request, a quarantined payload, a feedstock removed from the catalog, or a report to the hosting platform.
+
+== Appeals.
+
+An outcome can be appealed by replying on the same issue or pull request; a second maintainer reviews. Governance decisions are recorded in public, and the issue, the pull request, and the registry rows are the record.
+
+See also: link:/docs/guides/registries/[Run your own registries] ·
+link:/docs/guides/publish/[Publish to your own registry] ·
+link:/catalog/[The payload catalog].
