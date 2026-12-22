@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T00:39:47.315Z",
+  "generated_at": "2026-12-22T08:10:30.895Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 31,
   "payloads": [
@@ -374,16 +374,16 @@
           "triplets": {
             "aarch64-macos": {
               "artifact": "fontist-3.0.10-aarch64-macos.tfs",
-              "size_bytes": 30604480
+              "size_bytes": 31238480
             },
             "x86_64-windows-ucrt": {
               "artifact": "fontist-3.0.10-x86_64-windows-ucrt.tfs",
-              "size_bytes": 31898670
+              "size_bytes": 32358861
             }
           }
         },
-        "release_ref": "tfs:github:tebako-packages/fontist:3.0.10-2",
-        "release_url": "https://github.com/tebako-packages/fontist/releases/tag/3.0.10-2",
+        "release_ref": "tfs:github:tebako-packages/fontist:3.0.10-3",
+        "release_url": "https://github.com/tebako-packages/fontist/releases/tag/3.0.10-3",
         "signed": true,
         "entrypoints": [
           "fontist"
@@ -807,49 +807,49 @@
       "name": "bun",
       "kind": "runtime",
       "engine": "bun",
-      "default_version": "1.4.5-2.8.103",
-      "version_count": 10,
+      "default_version": "1.5.0-2.8.106",
+      "version_count": 11,
       "latest": {
-        "version": "1.4.5-2.8.103",
+        "version": "1.5.0-2.8.106",
         "platforms": {
           "universal": false,
           "triplets": {
             "aarch64-linux-gnu": {
-              "artifact": "tebako-runtime-2.8.103-bun-1.4.5-linux-gnu-arm64.tfs",
-              "size_bytes": 92205805
+              "artifact": "tebako-runtime-2.8.106-bun-1.5.0-linux-gnu-arm64.tfs",
+              "size_bytes": 114638984
             },
             "aarch64-linux-musl": {
-              "artifact": "tebako-runtime-2.8.103-bun-1.4.5-linux-musl-arm64.tfs",
-              "size_bytes": 91441936
+              "artifact": "tebako-runtime-2.8.106-bun-1.5.0-linux-musl-arm64.tfs",
+              "size_bytes": 106272827
             },
             "aarch64-macos": {
-              "artifact": "tebako-runtime-2.8.103-bun-1.4.5-macos-arm64.tfs",
-              "size_bytes": 77439383
+              "artifact": "tebako-runtime-2.8.106-bun-1.5.0-macos-arm64.tfs",
+              "size_bytes": 98168957
             },
             "aarch64-windows-ucrt": {
-              "artifact": "tebako-runtime-2.8.103-bun-1.4.5-windows-ucrt-arm64.tfs",
-              "size_bytes": 82481492
+              "artifact": "tebako-runtime-2.8.106-bun-1.5.0-windows-ucrt-arm64.tfs",
+              "size_bytes": 104369555
             },
             "x86_64-linux-gnu": {
-              "artifact": "tebako-runtime-2.8.103-bun-1.4.5-linux-gnu-x86_64.tfs",
-              "size_bytes": 89283283
+              "artifact": "tebako-runtime-2.8.106-bun-1.5.0-linux-gnu-x86_64.tfs",
+              "size_bytes": 124747651
             },
             "x86_64-linux-musl": {
-              "artifact": "tebako-runtime-2.8.103-bun-1.4.5-linux-musl-x86_64.tfs",
-              "size_bytes": 82962997
+              "artifact": "tebako-runtime-2.8.106-bun-1.5.0-linux-musl-x86_64.tfs",
+              "size_bytes": 110794323
             },
             "x86_64-macos": {
-              "artifact": "tebako-runtime-2.8.103-bun-1.4.5-macos-x86_64.tfs",
-              "size_bytes": 67238710
+              "artifact": "tebako-runtime-2.8.106-bun-1.5.0-macos-x86_64.tfs",
+              "size_bytes": 105614891
             },
             "x86_64-windows-ucrt": {
-              "artifact": "tebako-runtime-2.8.103-bun-1.4.5-windows-ucrt64.tfs",
-              "size_bytes": 75791087
+              "artifact": "tebako-runtime-2.8.106-bun-1.5.0-windows-ucrt64.tfs",
+              "size_bytes": 110259064
             }
           }
         },
-        "release_ref": "tfs:github:tamatebako/tebako-runtime-bun:v2.8.103",
-        "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.103",
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-bun:v2.8.106",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.106",
         "signed": false,
         "entrypoints": [],
         "runtime_requirement": null
