@@ -112,6 +112,7 @@ contract's own variables follow:
 | VARIABLE | MEANING
 
 | `TEBAKO_RUNTIME_IMAGE` | The absolute path of the runtime's own env .tfs, mounted whole at the runtime root first, before any payload triple.
+| `TEBAKO_PACKAGE_PATH` | The absolute canonical path of the pressed package executable the user launched — the file a self-updater replaces. The driver derives it from the handoff (never from inherited env), resolves symlinks, emits an ordinary drive or UNC spelling on windows, and sets it empty for managed, bare-image, and standalone boots. It survives the credential scrub, is inherited by children, and a nested package boot overrides it.
 | `TEBAKO_TFS_MOUNTS` | The image:mount,… list; it is the mount table a spawned child re-establishes through the preload shim (the spawn-hook path).
 | `TEBAKO_JAIL` | The jail policy in env form; it is enforced by the driver and installed after the mounts, and a malformed policy is exit 73.
 | `TEBAKO_TRACE` / `--tebako-trace` | The trace bus channel (JSONL), armed at boot before any mount; the argument wins when both are set, and it is never policy-gated.
