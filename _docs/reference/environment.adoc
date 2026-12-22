@@ -171,6 +171,13 @@ Channels: the loader (bootstrap/shim) or the driver sets these for the runtime p
 | The variable carries the env image, mounted whole at the runtime root — stdlib, gems, everything the load paths expect.
 | When unset, the cost is a loud stderr note and a bare boot with an empty runtime root (a handoff bug unless deliberate).
 
+| `TEBAKO_PACKAGE_PATH`
+| payload code (reads) · driver (sets)
+| absolute canonical path of the pressed package executable — ordinary drive or UNC spelling on windows
+| empty or absent outside package boots
+| The variable names the installed package executable the user launched, so a self-updater can replace the right file instead of the shared runtime. It is derived from the boot handoff (never an inherited value), symlinks are resolved to the real file, child processes inherit it, and a nested package boot overrides it. Managed `tebako run` or shim dispatch, bare-image checks, and standalone runtime boots set it to the empty string.
+| n/a — driver-set.
+
 | `TEBAKO_MOUNT_ROOT`
 | driver
 | absolute path — /… or drive-qualified X:/…; no trailing slash, no ..
@@ -516,7 +523,7 @@ See also: link:/docs/architecture/dispatch/[Dispatch] · link:/docs/architecture
 
 // cites — The store and the fetch: TEBAKO_HOME · TEBAKO_OFFLINE · TEBAKO_RUNTIME_MIRROR · TEBAKO_TLS_PLATFORM_ROOTS · TEBAKO_REQUIRE_SIGNED · TEBAKO_TRUSTED_ROOT · TEBAKO_NO_PROGRESS · TEBAKO_GITHUB_TOKEN (tebako-cli/src/publish.rs)
 // cites — Policy and dispatch: TEBAKO_JAIL · TEBAKO_JAIL_SOURCE · TEBAKO_JAIL_JOURNAL · TEBAKO_<TOOL>_VERSION · TEBAKO_RUNTIME_LAZY (tpkg settings registry) · TEBAKO_OVERLAYS · TEBAKO_DECRYPT
-// cites — The handoff: TEBAKO_RUNTIME_IMAGE · TEBAKO_MOUNT_ROOT · TEBAKO_TFS_MOUNTS · TEBAKO_EXEC_CACHE · TEBAKO_RUNTIME_DLL · TEBAKO_PRELOAD_SHIM · TEBAKO_MOUNT_<SLUG> · TEBAKO_TRACE · TEBAKO_CONTRACT_VERSION
+// cites — The handoff: TEBAKO_RUNTIME_IMAGE · TEBAKO_PACKAGE_PATH · TEBAKO_MOUNT_ROOT · TEBAKO_TFS_MOUNTS · TEBAKO_EXEC_CACHE · TEBAKO_RUNTIME_DLL · TEBAKO_PRELOAD_SHIM · TEBAKO_MOUNT_<SLUG> · TEBAKO_TRACE · TEBAKO_CONTRACT_VERSION
 // cites — Packaging time: TEBAKO_BOOTSTRAP · TEBAKO_BOOTSTRAP_MIRROR · TEBAKO_PREFIX (tebako-cli/src/options.rs) · TEBAKO_SDK_SRC_RELEASE (tebako-cli/src/sdk.rs) · TEBAKO_SDK_SRC_MIRROR (tebako-cli/src/sdk.rs) · TEBAKO_SHIM_BINARY (tebako-cli/src/install.rs) · TEBAKO_TFS_PRELOAD (tfs-cli/src/lib.rs) · TEBAKO_DEPLOY_BINDIR (tebako-cli/src/deploy.rs) · TEBAKO_SIGN · TEBAKO_QUIET_NOTICES (tpkg settings registry)
 // cites — Diagnostics: TEBAKO_DEBUG · TEBAKO_DEBUG_TFS · TEBAKO_DEBUG_FILE · TEBAKO_DEBUG_COMPONENTS
 // cites — Internal — never set these: TEBAKO_LOADER_INTERPOSED · TEBAKO_SPAWN_LOCK
