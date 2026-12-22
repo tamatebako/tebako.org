@@ -1,0 +1,54 @@
+---
+layout: post
+title:  "Ruby 4.1 on day one: the runtime pair, the payload line, and what changed under the interpreter"
+date:   2026-12-25 12:00:00 +0800
+categories:
+  - tebako
+  - release
+  - ruby
+author:
+  name: The Tebako team
+  email: open.source@ribose.com
+  social_links:
+    - https://github.com/tamatebako
+excerpt: >-
+  Ruby 4.1.0 ships today, and tebako supports it from release hour: the
+  runtime factory publishes the 4.1 interpreter and env image for every
+  supported platform, payloads press against the 4.1 line directly, and
+  the patch series that adapts upstream ruby to the tebako loader was
+  refreshed ahead of the release.
+---
+
+Ruby 4.1.0 is released today. Tebako supports it on release day: the ruby runtime factory publishes the 4.1 runtime pair — the interpreter executable and its environment image — for every supported platform, and payloads can be pressed against the 4.1 line as soon as the release is out.
+
+== What a runtime line is
+
+A tebako ruby runtime is two artifacts. The interpreter executable is the process entry point of a pressed package. The environment image is a `.tfs` archive holding the standard library and gems the interpreter expects; it is mounted inside the process and never extracted to disk. Both are downloaded once per machine, checked against their published sha256 digests, and cached in the shared store, so every payload that resolves the same interpreter line reuses the same pair.
+
+Supporting a new ruby line therefore means building the interpreter from the patched upstream source, packaging the environment image, and validating that the pair boots and runs on every supported platform. That is what the 4.1 release delivers.
+
+== What tebako changes in upstream ruby
+
+The patched-interpreter layer adapts ruby to the loader, and ruby 4.1 moved three parts of that surface. The 4.1 patch series handles each one:
+
+* The directory reader patch now sits after the internal includes, following a header reorganization in ruby 4.1.
+* The IO patch follows the reworked scheduler funnel that ruby 4.1 uses for blocking waits.
+* The prism compiler integration uses the new source API for memory-backed files.
+* A digest linkage patch from earlier lines is gone, because upstream ruby 4.1 already carries equivalent handling.
+
+The series was prepared against the 4.1 preview releases and re-verified against the final tarball on release day, including compile checks on the macOS and Windows toolchains.
+
+Ruby 4.1 also enables YJIT and ZJIT by default when a Rust toolchain is available. The runtime factory's capability table matches that split: the POSIX platforms ship the JIT tiers and Windows ships without them, the same arrangement as the 4.0 line.
+
+== Using Ruby 4.1
+
+Press a payload against the 4.1 line with the ruby selector:
+
+[source,console]
+----
+$ tebako press -R 4.1.0 --root . -p myapp
+----
+
+Payloads that resolve their runtime by requirement continue to work without changes: a pure-ruby payload declaring a range that includes 4.1 resolves the newest compatible cached runtime, or downloads and verifies the 4.1 pair on first run. Payloads with native extensions bind to the interpreter's ABI line, so they are pressed per line; the variant suffix on the payload version keeps both lines of the same application installable side by side, and the install pin chooses which interpreter runs.
+
+The [runtime docs](/docs/architecture/factories/) describe the factory chain, and the [CLI reference](/docs/reference/cli-tebako/) lists the selector in `press` and `run`.
