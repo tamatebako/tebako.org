@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T06:05:12.241Z",
+  "generated_at": "2026-12-23T07:23:30.405Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 31,
   "payloads": [
@@ -1027,29 +1027,29 @@
       "name": "truffleruby",
       "kind": "runtime",
       "engine": null,
-      "default_version": "34.0.1",
+      "default_version": "40.1.1",
       "version_count": 1,
       "latest": {
-        "version": "34.0.1",
+        "version": "40.1.1",
         "platforms": {
           "universal": false,
           "triplets": {
             "aarch64-linux-gnu": {
-              "artifact": "tebako-runtime-2.8.103-truffleruby-34.0.1-linux-gnu-arm64.tfs",
-              "size_bytes": 162692003
+              "artifact": "tebako-runtime-2.8.109-truffleruby-40.1.1-linux-gnu-arm64.tfs",
+              "size_bytes": 126108961
             },
             "aarch64-macos": {
-              "artifact": "tebako-runtime-2.8.103-truffleruby-34.0.1-macos-arm64.tfs",
-              "size_bytes": 147173318
+              "artifact": "tebako-runtime-2.8.109-truffleruby-40.1.1-macos-arm64.tfs",
+              "size_bytes": 110095895
             },
             "x86_64-linux-gnu": {
-              "artifact": "tebako-runtime-2.8.103-truffleruby-34.0.1-linux-gnu-x86_64.tfs",
-              "size_bytes": 170539306
+              "artifact": "tebako-runtime-2.8.109-truffleruby-40.1.1-linux-gnu-x86_64.tfs",
+              "size_bytes": 132117073
             }
           }
         },
-        "release_ref": "tfs:github:tamatebako/tebako-runtime-truffleruby:v2.8.103",
-        "release_url": "https://github.com/tamatebako/tebako-runtime-truffleruby/releases/tag/v2.8.103",
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-truffleruby:v2.8.109",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-truffleruby/releases/tag/v2.8.109",
         "signed": false,
         "entrypoints": [],
         "runtime_requirement": null
