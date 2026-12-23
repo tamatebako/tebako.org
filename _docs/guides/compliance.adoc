@@ -163,6 +163,19 @@ The artifacts let a consumer assemble an evidence file without asking the vendor
 | The registry's published rows form a verifiable append-only history (where a registry publishes one).
 |===
 
+== What the producer operates: vulnerability handling.
+
+The evidence above answers what the bytes are and who built them. A compliance file also asks how security reports are handled after release. The tamatebako and tebako-packages organizations publish their vulnerability-handling statement in the organization community-health repository:
+
+* link:https://github.com/tamatebako/.github/blob/main/SECURITY.md[Vulnerability-handling statement (tamatebako organization)] — private vulnerability reporting, acknowledgement and triage windows, coordinated disclosure, the EU Cyber Resilience Act 24-hour early-warning and 72-hour notification timeline for actively exploited vulnerabilities, and supply-chain evidence per release.
+* link:https://github.com/tebako-packages/.github/blob/main/SECURITY.md[Vulnerability-handling statement (tebako-packages organization)] — the same process for the payload feedstocks and the aggregate registry.
+* link:https://github.com/tamatebako/tebako/blob/main/docs/vulnerability-process.md[The vulnerability process] — how SBOMs of record are scanned against OSV, how findings roll up into per-feedstock issues, and how advisories and overrides are recorded.
+* link:https://github.com/tebako-packages/index/blob/main/vulnscan/osv-scanner.toml[fleet ignore policy] and the weekly vulnerability scan — each feedstock's SBOM of record is scanned with a pinned scanner and findings are kept on one rolling issue per repository.
+
+The statements are referenced from the repositories they govern; this page and the registries point to them so a consumer or auditor can reach the disclosure channel from any artifact or row.
+
+== What the vendor still owns.
+
 tebako supplies the mechanism and the evidence; it does not declare a product compliant on the vendor's behalf. Under the EU Cyber Resilience Act the product vendor stays responsible for the vulnerability handling process, incident reporting within the required deadlines, a software bill of materials and a support period, and a per-product vulnerability statement (VEX). Under US Executive Order 14028 the attestation and SBOM expectations are satisfied by the SLSA provenance and CycloneDX evidence above, while the agency's own risk review remains the consumer's. State both sides clearly in your compliance file: what the artifact proves, and which obligations the vendor retained and will operate for the declared support window.
 
 See also: link:/docs/reference/trust-anchor/[Trust anchor] ·
