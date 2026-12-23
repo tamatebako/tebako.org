@@ -196,6 +196,60 @@ exit "$status"
 
 The workdir is created fresh per call, granted read-write at its own path, and reviewed by the harness after exit — nothing the tool wrote can land anywhere else, and anything it reached for beyond the grant is a journal line with the path and the operation. A nonzero verdict is data, not a crash: the loop reads the status and the journal, reports the bound that fired to the agent, and decides whether to retry with a wider declaration or to abandon the call.
 
+== Reference integration: Aider.
+
+The profile above is exercised by a real agent framework, Aider, whose hook tool calls run through the same jail and resource bounds. The configuration and hook are checked in with the adversarial fixture:
+
+[source,yaml]
+----
+# .aider.conf.yml (from tests/agent-matrix/reference/aider.conf.yml)
+lint-cmd: "bash tests/agent-matrix/reference/aider-tool.sh lint"
+test-cmd: "bash tests/agent-matrix/reference/aider-tool.sh test"
+----
+
+Both hooks go through `tests/agent-matrix/profile-run.sh`, which applies the profile line:
+
+[source,text]
+----
+TEBAKO_JAIL="deny;<workdir>:<workdir>:rw;resources:cpu_seconds=60,memory=512M,processes=64,wall_seconds=300"
+----
+
+The `lint` hook reads a changed file with the untrusted fixture tool inside the granted workdir; the `test` hook runs the full adversarial fixture matrix and the four resource bounds. On macOS the `memory=512M` term is omitted, because the kernel refuses the declaration at boot with exit 73.
+
+The recorded transcript (see link:https://github.com/tamatebako/tebako/blob/main/docs/agent-sandbox-reference.md[the reference integration document]):
+
+[source,console]
+----
+$ cargo build -p libtfs-preload -p tebako-runtime-launcher
+$ bash tests/agent-matrix/reference/aider-tool.sh lint
+CHECK:OK bytes=22
+$ bash tests/agent-matrix/reference/aider-tool.sh test
+== agent-matrix: jail attack fixture
+   open probe               reads the host secret (probe live)
+   fs/mount/env vectors     17/17 refused EACCES
+   audit journal            26 denial line(s), source=agent-matrix
+== agent-matrix: resource bounds
+   wall_seconds             held — SIGKILL (137), named line + journal
+   cpu_seconds              held — SIGXCPU (152)
+   processes (fork bomb)    held — BOUND:processes children=0 (EAGAIN)
+   memory (macOS refusal)   held — exit 73, the kernel's RLIMIT_AS floor
+   control (under bounds)   held — byte-identical to the deny arm
+== verdict
+   CONFORMANT: every vector refused with its named errno + journal line, and the resource axis held
+----
+
+A third party can reproduce it from a clean checkout with no network and no published runtime pair:
+
+[source,sh]
+----
+git clone https://github.com/tamatebako/tebako.git
+cd tebako
+cargo build -p libtfs-preload -p tebako-runtime-launcher
+bash tests/agent-matrix/smoke.sh
+----
+
+The same matrix runs in continuous integration through `crates/libtfs-preload/tests/agent_matrix.rs` (the injected shim), `crates/tebako-driver/tests/agent_matrix.rs` (the driver boot path on every platform that ships the jail), and the resource-axis tests in `crates/tebako-driver/src/resources.rs` (wall watchdog, `SIGXCPU`, fork-bomb `EAGAIN`, Linux memory ceiling, macOS named refusal). The release-gate proof against a published runtime pair remains `ci/jail-conformance.sh`. On Windows the driver jail ships without the preload injection tier; the driver matrix test covers the shared policy path there.
+
 == The evidence.
 
 The claims on this page are backed by a conformance suite, not by assertion. The jail's attack matrix — every filesystem, network, environment, and resource vector either blocked by a named test or named out of scope with the reason — lives in link:https://github.com/tamatebako/tebako/blob/main/docs/spec/08-jails.md[the jails specification], and the suite that executes the end-to-end arms against a published runtime pair is link:https://github.com/tamatebako/tebako/blob/main/ci/jail-conformance.sh[`ci/jail-conformance.sh`], which runs on every pull request that touches the jail and per release, on the Windows and macOS legs. The resource axis landed in three pull requests, each with its continuous-integration (CI) evidence:
