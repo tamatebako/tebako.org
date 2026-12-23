@@ -50,6 +50,50 @@ v24.22.0
 
 The claims live in `~/.tebako/shims/.runtime-own.yaml`, a map from each registered name to the engine and the entry token it boots. `tebako-shim list` reports them beside the payload shims and marks them `[runtime-own]`. When a payload provides a name that a runtime-own claim also carries, the payload's name wins on every dispatch, and a later payload claim displaces the runtime-own one loudly.
 
+== One primary name, secondaries under it.
+
+A multi-command slice has one primary name and any number of secondary commands. The metanorma slice is the example: its primary is `metanorma`, and it also ships `fontist`. Exposing `fontist` as a bare command on PATH would collide with a fontist the user installed themselves, so secondary commands do not take bare names.
+
+*Default exposure is namespaced.* Every declared secondary is exposed once, under the primary's name with a dot separator: `metanorma.fontist`. The primary is the only bare name the slice claims, and a primary name must be dot-free, so one payload can never own another payload's namespace. A payload whose primary entrypoint name contains a dot is refused at press time with a named error, and the registry conformance check asserts the alphabet over every visible payload.
+
+[source,console]
+----
+$ tebako install metanorma
+$ metanorma.fontist --version      # the slice's secondary entrypoint
+$ metanorma --version              # the primary
+----
+
+A namespaced invocation resolves through the primary's version chain (the same environment pin, project file, default, and registry default the primary uses) and selects the secondary entrypoint. When the slice is not installed, or the entrypoint is not declared on it, the dispatcher fails with a named error rather than falling back to the first entrypoint.
+
+*Changing what is linked, at install time.* The author declares the complete inventory and the default-active set; the installer decides what lands in `~/.tebako/shims`. `--no-shims` claims nothing on PATH, `--only-shims` narrows the set, and `tebako run <payload>` dispatch works for every declared command either way. A linked command can be freed later with `tebako-shim hide`, which unlinks the shim and leaves the claim dispatchable through `tebako run`; `tebako-shim expose` relinks it.
+
+[source,console]
+----
+$ tebako install metanorma --only-shims metanorma
+$ tebako-shim hide metanorma.fontist
+$ tebako-shim expose metanorma.fontist
+----
+
+*Routing names yourself.* For a bare name the user actually wants, bind a user-tier alias or opt into the bare secondary. Both run the same bare-namespace check and refuse to overwrite a standing claim:
+
+[source,console]
+----
+$ tebako-shim alias fontist metanorma.fontist   # my own bare convenience name
+$ tebako-shim alias --list
+$ tebako-shim alias --unset fontist
+$ tebako-shim enable fontist --from metanorma   # installer opt-in: bare secondary
+----
+
+`--from` binds the bare name to the payload's secondary only when the bare namespace is free, warns when another executable on PATH is shadowed (the check runs `command -v` over PATH excluding the shim directory), and journals the exposure. The alias form is preferred because it keeps the ownership visible and survives payload upgrades.
+
+*When two slices claim one bare name.* Two payloads whose primary shims both claim `pandoc` never resolve silently: the second install refuses by name, identifying both payloads and versions, and offers three verbs:
+
+* `--keep` keeps the standing shim and records the newcomer's claim without linking it.
+* `--replace` hands the bare name to the incoming payload and journals the change.
+* `--as <name>` exposes the incoming payload under a user-chosen name.
+
+Each outcome is recorded in the store journal (`event=shim-conflict-keep`, `shim-conflict-replace`, `shim-conflict-rename`), so an installer can audit which payload answers a bare name. Namespaced shims cannot conflict this way, because each primary owns its dot prefix. When an executable outside the shim directory would be shadowed by a shim earlier on PATH, the install prints a host-shadow note naming the existing executable, and `tebako-shim install-shell --position append` moves the shim directory behind the local tools for good.
+
 == The version chain: four levels, first hit wins.
 
 Every invocation re-evaluates the chain. The environment beats the project, the project beats the config, and the config beats the publisher's default.
