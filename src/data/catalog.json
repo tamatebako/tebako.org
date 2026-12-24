@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-24T10:55:47.211Z",
+  "generated_at": "2026-12-24T13:58:08.547Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 31,
   "payloads": [
@@ -626,20 +626,48 @@
       "kind": "runtime",
       "engine": "ruby",
       "default_version": "4.0.10-0.17.26",
-      "version_count": 277,
+      "version_count": 281,
       "latest": {
         "version": "4.0.10-0.17.26",
         "platforms": {
           "universal": false,
           "triplets": {
+            "aarch64-linux-gnu": {
+              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-linux-gnu-arm64",
+              "size_bytes": null
+            },
+            "aarch64-linux-musl": {
+              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-linux-musl-arm64",
+              "size_bytes": 77273248
+            },
             "aarch64-macos": {
               "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-macos-arm64",
+              "size_bytes": null
+            },
+            "aarch64-windows-ucrt": {
+              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-windows-ucrt-arm64",
+              "size_bytes": null
+            },
+            "x86_64-linux-gnu": {
+              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-linux-gnu-x86_64",
+              "size_bytes": null
+            },
+            "x86_64-linux-musl": {
+              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-linux-musl-x86_64",
+              "size_bytes": 79967728
+            },
+            "x86_64-macos": {
+              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-macos-x86_64",
+              "size_bytes": null
+            },
+            "x86_64-windows-ucrt": {
+              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-windows-ucrt64",
               "size_bytes": null
             }
           }
         },
-        "release_ref": "tfs:github:tamatebako/tebako-runtime-ruby:v0.17.26",
-        "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.17.26",
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-ruby:v0.17.26-ruby4.0-linux-musl",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.17.26-ruby4.0-linux-musl",
         "signed": false,
         "entrypoints": [],
         "runtime_requirement": null
