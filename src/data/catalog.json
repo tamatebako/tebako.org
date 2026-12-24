@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T23:00:10.704Z",
+  "generated_at": "2026-12-24T06:11:05.243Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 31,
   "payloads": [
@@ -625,49 +625,21 @@
       "name": "ruby",
       "kind": "runtime",
       "engine": "ruby",
-      "default_version": "4.0.10-0.17.25",
-      "version_count": 276,
+      "default_version": "4.0.10-0.17.26",
+      "version_count": 277,
       "latest": {
-        "version": "4.0.10-0.17.25",
+        "version": "4.0.10-0.17.26",
         "platforms": {
           "universal": false,
           "triplets": {
-            "aarch64-linux-gnu": {
-              "artifact": "tebako-runtime-0.17.25-ruby-4.0.10-linux-gnu-arm64",
-              "size_bytes": null
-            },
-            "aarch64-linux-musl": {
-              "artifact": "tebako-runtime-0.17.25-ruby-4.0.10-linux-musl-arm64",
-              "size_bytes": null
-            },
             "aarch64-macos": {
-              "artifact": "tebako-runtime-0.17.25-ruby-4.0.10-macos-arm64",
-              "size_bytes": 51843792
-            },
-            "aarch64-windows-ucrt": {
-              "artifact": "tebako-runtime-0.17.25-ruby-4.0.10-windows-ucrt-arm64",
-              "size_bytes": null
-            },
-            "x86_64-linux-gnu": {
-              "artifact": "tebako-runtime-0.17.25-ruby-4.0.10-linux-gnu-x86_64",
-              "size_bytes": null
-            },
-            "x86_64-linux-musl": {
-              "artifact": "tebako-runtime-0.17.25-ruby-4.0.10-linux-musl-x86_64",
-              "size_bytes": null
-            },
-            "x86_64-macos": {
-              "artifact": "tebako-runtime-0.17.25-ruby-4.0.10-macos-x86_64",
-              "size_bytes": 56372192
-            },
-            "x86_64-windows-ucrt": {
-              "artifact": "tebako-runtime-0.17.25-ruby-4.0.10-windows-ucrt64",
-              "size_bytes": null
+              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-macos-arm64",
+              "size_bytes": 52358080
             }
           }
         },
-        "release_ref": "tfs:github:tamatebako/tebako-runtime-ruby:v0.17.25-ruby4.0-macos",
-        "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.17.25-ruby4.0-macos",
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-ruby:v0.17.26",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.17.26",
         "signed": false,
         "entrypoints": [],
         "runtime_requirement": null
