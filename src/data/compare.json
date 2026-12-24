@@ -1,0 +1,33 @@
+{
+  "source": {
+    "repo": "tebako-packages/pydata",
+    "readme": "https://github.com/tebako-packages/pydata/blob/main/README.md#install-ux-measured-tebako-vs-pipvenv-vs-conda"
+  },
+  "envelope": "One host, one script — tools/compare_install prints the paste-ready table; re-run it to reproduce every number. Measured 2026-11-22 on an arm64 Apple M1 Max (macOS 14.1.1) with homebrew python 3.14.6, tebako 2.8.60, micromamba 2.10.0. The tebako row is the pydata feedstock's 0.1.0 aarch64-macos image on the factory's v0.3.5 runtime pair; the pip/conda rows install the same member pins (numpy 2.5.5 / pandas 3.1.1 / matplotlib 3.11.2).",
+  "rows": [
+    {
+      "metric": "install wall time",
+      "tebako": "0.11 s (store copy; + 175.2 MB download — 81.6 MB payload per package, 93.6 MB runtime pair once per machine)",
+      "pip": "12.54 s",
+      "conda": "15.52 s"
+    },
+    {
+      "metric": "bytes on disk after install",
+      "tebako": "175.2 MB (payload 81.6 MB + runtime pair 93.6 MB, the runtime shared)",
+      "pip": "205.3 MB",
+      "conda": "427.7 MB"
+    },
+    {
+      "metric": "first command (cold)",
+      "tebako": "29.61 s",
+      "pip": "10.18 s",
+      "conda": "15.77 s"
+    },
+    {
+      "metric": "same command (warm, median of 5)",
+      "tebako": "4.17 s",
+      "pip": "0.36 s",
+      "conda": "0.39 s"
+    }
+  ]
+}

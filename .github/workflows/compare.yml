@@ -1,0 +1,61 @@
+name: compare
+
+# Regenerate src/data/compare.json, the measured install comparison the
+# /compare/ page renders, from the pydata feedstock README's measured
+# section. The page renders the checked-in file, so a new measurement
+# lands here as a data-only drift PR; merging it triggers build_deploy.
+#
+# Triggers: the feedstock's poke when its measured section moves
+# (pydata-updated), a weekly backstop, and manual runs.
+
+on:
+  repository_dispatch:
+    types:
+    - pydata-updated
+  schedule:
+  - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Regenerate the compare data
+        run: npm run compare
+
+      - name: Open the drift pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.TEBAKO_CI_PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: compare/drift
+          add-paths: src/data/compare.json
+          title: "compare: regenerate from the pydata feedstock README"
+          commit-message: "compare: regenerate from the pydata feedstock README"
+          body: |
+            Automated compare-data regeneration: the drift from the measured install table in tebako-packages/pydata's README. Auto-merges when checks go green. The compare page renders only this checked-in file.
+
+      - name: Auto-merge the drift PR
+        env:
+          GH_TOKEN: ${{ secrets.TEBAKO_CI_PAT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge --auto --squash compare/drift || gh pr merge --squash compare/drift || true
