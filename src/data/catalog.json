@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-25T11:28:09.529Z",
+  "generated_at": "2026-12-25T11:48:13.313Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 34,
   "payloads": [
@@ -807,49 +807,49 @@
       "name": "bun",
       "kind": "runtime",
       "engine": "bun",
-      "default_version": "1.5.0-2.8.109",
-      "version_count": 12,
+      "default_version": "1.5.0-2.8.110",
+      "version_count": 13,
       "latest": {
-        "version": "1.5.0-2.8.109",
+        "version": "1.5.0-2.8.110",
         "platforms": {
           "universal": false,
           "triplets": {
             "aarch64-linux-gnu": {
-              "artifact": "tebako-runtime-2.8.109-bun-1.5.0-linux-gnu-arm64.tfs",
-              "size_bytes": 114465607
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-linux-gnu-arm64.tfs",
+              "size_bytes": 114472726
             },
             "aarch64-linux-musl": {
-              "artifact": "tebako-runtime-2.8.109-bun-1.5.0-linux-musl-arm64.tfs",
-              "size_bytes": 106113922
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-linux-musl-arm64.tfs",
+              "size_bytes": 106121396
             },
             "aarch64-macos": {
-              "artifact": "tebako-runtime-2.8.109-bun-1.5.0-macos-arm64.tfs",
-              "size_bytes": 98001225
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-macos-arm64.tfs",
+              "size_bytes": 98007589
             },
             "aarch64-windows-ucrt": {
-              "artifact": "tebako-runtime-2.8.109-bun-1.5.0-windows-ucrt-arm64.tfs",
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-windows-ucrt-arm64.tfs",
               "size_bytes": 104167036
             },
             "x86_64-linux-gnu": {
-              "artifact": "tebako-runtime-2.8.109-bun-1.5.0-linux-gnu-x86_64.tfs",
-              "size_bytes": 124485679
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-linux-gnu-x86_64.tfs",
+              "size_bytes": 124489564
             },
             "x86_64-linux-musl": {
-              "artifact": "tebako-runtime-2.8.109-bun-1.5.0-linux-musl-x86_64.tfs",
-              "size_bytes": 110565020
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-linux-musl-x86_64.tfs",
+              "size_bytes": 110565638
             },
             "x86_64-macos": {
-              "artifact": "tebako-runtime-2.8.109-bun-1.5.0-macos-x86_64.tfs",
-              "size_bytes": 105398366
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-macos-x86_64.tfs",
+              "size_bytes": 105405616
             },
             "x86_64-windows-ucrt": {
-              "artifact": "tebako-runtime-2.8.109-bun-1.5.0-windows-ucrt64.tfs",
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-windows-ucrt64.tfs",
               "size_bytes": 110034442
             }
           }
         },
-        "release_ref": "tfs:github:tamatebako/tebako-runtime-bun:v2.8.109",
-        "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.109",
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-bun:v2.8.110",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.110",
         "signed": false,
         "entrypoints": [],
         "runtime_requirement": null
@@ -1382,36 +1382,32 @@
       "name": "dotnet",
       "kind": "runtime",
       "engine": "dotnet",
-      "default_version": "10.0.404-2.8.86",
-      "version_count": 2,
+      "default_version": "11.0.101-2.8.86",
+      "version_count": 4,
       "latest": {
-        "version": "10.0.404-2.8.86",
+        "version": "11.0.101-2.8.86",
         "platforms": {
           "universal": false,
           "triplets": {
-            "aarch64-macos": {
-              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.404-macos-arm64.tfs",
-              "size_bytes": 248785332
-            },
             "aarch64-windows-ucrt": {
-              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.404-windows-ucrt-arm64.tfs",
-              "size_bytes": 308240140
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-windows-ucrt-arm64.tfs",
+              "size_bytes": 332238045
             },
             "x86_64-linux-gnu": {
-              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.404-linux-gnu-x86_64.tfs",
-              "size_bytes": 258886931
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-linux-gnu-x86_64.tfs",
+              "size_bytes": 281291360
             },
             "x86_64-linux-musl": {
-              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.404-linux-musl-x86_64.tfs",
-              "size_bytes": 258662866
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-linux-musl-x86_64.tfs",
+              "size_bytes": 268009787
             },
             "x86_64-macos": {
-              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.404-macos-x86_64.tfs",
-              "size_bytes": 252751303
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-macos-x86_64.tfs",
+              "size_bytes": 274762563
             },
             "x86_64-windows-ucrt": {
-              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.404-windows-ucrt64.tfs",
-              "size_bytes": 312621309
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-windows-ucrt64.tfs",
+              "size_bytes": 336433818
             }
           }
         },
