@@ -23,6 +23,15 @@ excerpt: >-
 
 Ruby 4.1.0 is released today, and tebako supports it on release day. The ruby runtime factory publishes the 4.1 runtime pair — the interpreter executable and its environment image — for every supported platform under the new 0.18.0 runtime line, and payloads can press against 4.1 as soon as the release is out. The 0.18.0 line also carries the accumulated fixes and features of the v2.8.104 through v2.8.110 release train, from dual post-quantum release signatures to self-locating packaged applications.
 
+== Highlights
+
+* **Ruby 4.1.0 on release day.** The 0.18.0 runtime line ships the interpreter pair for all eight platform triplets, with YJIT and ZJIT on POSIX and the same capability split as the 4.0 line on Windows.
+* **Dual classical and post-quantum signatures.** Every released part carries an OpenPGP signature and a composite ML-DSA-65 + Ed25519 arm, verified together and failing closed when either arm is missing.
+* **Self-locating packages.** `TEBAKO_PACKAGE_PATH` gives a packaged application the resolved path of its own package file, child processes inherit it, and atomic replacement works on every platform.
+* **Nested packages and confined runs.** A pressed payload can spawn another pressed package without its runtime namespace leaking, and deny-by-default jails boot preload-shim runtimes again.
+* **Namespaced shims.** A slice declares its primary command and optional secondary commands; the installer chooses which land on `PATH`, with names such as `metanorma.fontist` and a documented collision matrix.
+* **A wider runtime family.** Python, Node.js, Bun, Java on OpenJDK and GraalVM, JRuby, TruffleRuby, PHP, Julia, R, and .NET join Ruby in the same signed runtime model, all visible in the runtime coverage matrix.
+
 == What a runtime line is
 
 A tebako ruby runtime is two artifacts. The interpreter executable is the process entry point of a pressed package. The environment image is a `.tfs` archive holding the standard library and gems the interpreter expects; it is mounted inside the process and never extracted to disk. Both are downloaded once per machine, checked against their published sha256 digests and signed metadata, and cached in the shared store, so every payload that resolves the same interpreter line reuses the same pair.
@@ -83,6 +92,24 @@ To the people who opened pull requests and contributed changes directly, thank y
 
 We want to single out https://github.com/Ikuyu[@Ikuyu] for the careful packaged-application reports and testing that shaped the `TEBAKO_PACKAGE_PATH` contract and the nested-package fix, and https://github.com/kwkwan[@kwkwan] and https://github.com/HassanAkbar[@HassanAkbar] for their sustained contributions across the factories and packaging lines. To all of you, and to everyone who reported through the feedstock and packaged builds: thank you, sincerely. Tebako is a community project, and every issue, every reproduction, and every patch makes it better for every user.
 
-== Using 0.18.0
+== Get the release
 
-The runtime is fetched automatically when a payload resolves it by requirement, or you can pre-stage it with `tebako install ruby`. The [runtime docs](/docs/architecture/factories/) describe the factory chain, and the [CLI reference](/docs/reference/cli-tebako/) lists the selector in `press` and `run`.
+The 4.1.0 runtime pair ships in the runtime release, built from the 4.1.0 patched source release on the v2.8.110 product link unit:
+
+* Source release: https://github.com/tamatebako/ruby/releases/tag/v0.2.45
+* Runtime release: https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0
+* Product release: https://github.com/tamatebako/tebako/releases/tag/v2.8.110
+
+Press a payload against the 4.1 line with the ruby selector, or let a payload that declares a range including 4.1 resolve the newest compatible runtime on its first run. Pre-staging works too:
+
+[source,console]
+----
+$ tebako press -R 4.1.0 --root . -p myapp
+$ tebako install ruby
+----
+
+The runtime is fetched and verified automatically when a payload resolves it by requirement. The [runtime docs](/docs/architecture/factories/) describe the factory chain, the [runtime guide](/docs/guides/choose-runtime/) shows how to run, pin, and package against each runtime, and the [CLI reference](/docs/reference/cli-tebako/) lists the selector in `press` and `run`.
+
+== What comes next
+
+The 4.1 line stays available alongside 4.0 while the ecosystem settles; patch releases land on the 0.18.x line, and the default interpreter line moves once the 4.1 line has a release cycle behind it. Native-extension payloads are pressed per ABI line, so both lines remain installable side by side and the install pin chooses which interpreter runs. The [runtime coverage matrix](/docs/reference/runtime-coverage/) is the authoritative record of every published line and platform.
