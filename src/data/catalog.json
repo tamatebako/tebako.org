@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-25T00:37:39.405Z",
+  "generated_at": "2026-12-25T00:57:54.085Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
-  "payload_count": 31,
+  "payload_count": 34,
   "payloads": [
     {
       "name": "hello",
@@ -1307,6 +1307,126 @@
         "entrypoints": [
           "yq"
         ],
+        "runtime_requirement": null
+      }
+    },
+    {
+      "name": "julia",
+      "kind": "runtime",
+      "engine": "julia",
+      "default_version": "1.13.5-0.1.1",
+      "version_count": 2,
+      "latest": {
+        "version": "1.13.5-0.1.1",
+        "platforms": {
+          "universal": false,
+          "triplets": {
+            "aarch64-macos": {
+              "artifact": "tebako-runtime-0.1.1-julia-1.13.5-macos-arm64.tfs",
+              "size_bytes": 335320260
+            },
+            "x86_64-linux-gnu": {
+              "artifact": "tebako-runtime-0.1.1-julia-1.13.5-linux-gnu-x86_64.tfs",
+              "size_bytes": 463699327
+            },
+            "x86_64-macos": {
+              "artifact": "tebako-runtime-0.1.1-julia-1.13.5-macos-x86_64.tfs",
+              "size_bytes": 410324342
+            },
+            "x86_64-windows-ucrt": {
+              "artifact": "tebako-runtime-0.1.1-julia-1.13.5-windows-ucrt64.tfs",
+              "size_bytes": 433991638
+            }
+          }
+        },
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-julia:v0.1.1",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-julia/releases/tag/v0.1.1",
+        "signed": false,
+        "entrypoints": [],
+        "runtime_requirement": null
+      }
+    },
+    {
+      "name": "r",
+      "kind": "runtime",
+      "engine": "r",
+      "default_version": "4.6.2-0.1.1",
+      "version_count": 2,
+      "latest": {
+        "version": "4.6.2-0.1.1",
+        "platforms": {
+          "universal": false,
+          "triplets": {
+            "aarch64-linux-musl": {
+              "artifact": "tebako-runtime-0.1.1-r-4.6.2-linux-musl-arm64.tfs",
+              "size_bytes": 48820738
+            },
+            "aarch64-macos": {
+              "artifact": "tebako-runtime-0.1.1-r-4.6.2-macos-arm64.tfs",
+              "size_bytes": 35318058
+            },
+            "x86_64-linux-gnu": {
+              "artifact": "tebako-runtime-0.1.1-r-4.6.2-linux-gnu-x86_64.tfs",
+              "size_bytes": 47466580
+            },
+            "x86_64-linux-musl": {
+              "artifact": "tebako-runtime-0.1.1-r-4.6.2-linux-musl-x86_64.tfs",
+              "size_bytes": 47265485
+            },
+            "x86_64-macos": {
+              "artifact": "tebako-runtime-0.1.1-r-4.6.2-macos-x86_64.tfs",
+              "size_bytes": 35070182
+            }
+          }
+        },
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-r:v0.1.1",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-r/releases/tag/v0.1.1",
+        "signed": false,
+        "entrypoints": [],
+        "runtime_requirement": null
+      }
+    },
+    {
+      "name": "dotnet",
+      "kind": "runtime",
+      "engine": "dotnet",
+      "default_version": "10.0.404-2.8.86",
+      "version_count": 2,
+      "latest": {
+        "version": "10.0.404-2.8.86",
+        "platforms": {
+          "universal": false,
+          "triplets": {
+            "aarch64-macos": {
+              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.404-macos-arm64.tfs",
+              "size_bytes": 248785332
+            },
+            "aarch64-windows-ucrt": {
+              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.404-windows-ucrt-arm64.tfs",
+              "size_bytes": 308240140
+            },
+            "x86_64-linux-gnu": {
+              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.404-linux-gnu-x86_64.tfs",
+              "size_bytes": 258886931
+            },
+            "x86_64-linux-musl": {
+              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.404-linux-musl-x86_64.tfs",
+              "size_bytes": 258662866
+            },
+            "x86_64-macos": {
+              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.404-macos-x86_64.tfs",
+              "size_bytes": 252751303
+            },
+            "x86_64-windows-ucrt": {
+              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.404-windows-ucrt64.tfs",
+              "size_bytes": 312621309
+            }
+          }
+        },
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-dotnet:v2.8.86",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/tag/v2.8.86",
+        "signed": false,
+        "entrypoints": [],
         "runtime_requirement": null
       }
     }
