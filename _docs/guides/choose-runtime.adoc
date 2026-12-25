@@ -116,7 +116,7 @@ The link:/docs/reference/runtime-coverage/[runtime coverage matrix] is the autho
 
 The runtime-own surface resolves an engine through the same version chain the shims use, in this order:
 
-. `TEBAKO_<ENGINE>_VERSION` in the environment, for example `TEBAKO_PYTHON_VERSION=3.14`.
+. `TEBAKO_<ENGINE>_VERSION` in the environment, for example `TEBAKO_PYTHON_VERSION=3.14.7`.
 . The nearest `.tebako-tools.yaml` walking up from the working directory.
 . The `defaults:` block of `~/.tebako/config.yaml`.
 . The registry's newest published row for the engine.
@@ -124,10 +124,10 @@ The runtime-own surface resolves an engine through the same version chain the sh
 [source,yaml]
 ----
 # .tebako-tools.yaml, at the project root
-python: "3.14"
+python: "3.14.7"
 ----
 
-A pin is a version or a range constraint, and a pin that matches no published row fails by name rather than falling back to another line. The chain's full grammar, including how a payload pin and a runtime pin interact, is in link:/docs/guides/shims/[Shims & versions].
+A pin is one full version (`3.14.7`), a range (`>= 3.14, < 3.15`), or a pessimistic range (`~> 3.14.0`), and a pin that matches no published row fails by name rather than falling back to another line. The chain's full grammar, including how a payload pin and a runtime pin interact, is in link:/docs/guides/shims/[Shims & versions].
 
 == Before you commit to a platform.
 
