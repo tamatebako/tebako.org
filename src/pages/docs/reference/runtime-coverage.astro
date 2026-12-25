@@ -3,7 +3,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
 
 // Runtime coverage, generated at build time from the aggregate registry
 // (tebako-packages/registry's tpkg-registry.yaml — the CI-generated roll-up
-// of the seven runtime factories' own registries). A ✓ cell links to the
+// of every runtime factory's own registry). A ✓ cell links to the
 // release whose tag the registry row names — the evidence, one hop away.
 // The site rebuilds daily, so the matrix is never older than a day; the
 // page it replaced was verified by hand on a date and aged from the moment
@@ -50,6 +50,10 @@ const RUNTIMES: RuntimeSpec[] = [
   { payload: 'jruby', label: 'JRuby' },
   { payload: 'truffleruby', label: 'TruffleRuby (native)' },
   { payload: 'truffleruby-jvm', label: 'TruffleRuby (JVM)' },
+  { payload: 'php', label: 'PHP' },
+  { payload: 'julia', label: 'Julia' },
+  { payload: 'r', label: 'R' },
+  { payload: 'dotnet', label: '.NET' },
 ]
 
 // The platform axis: canonical triplet → the release-asset suffix → the
@@ -246,9 +250,11 @@ const toc = [
       release — and links to it. An em dash means the cell is unpublished,
       and the reason is stated in the next section. The matrix is generated
       at site build time from the aggregate registry
-      (<code>tebako-packages/registry</code>, the CI-generated roll-up of the
-      seven runtime factories' own registries) and the site rebuilds daily —
-      it is never older than a day.
+      (<code>tebako-packages/registry</code>, the CI-generated roll-up of
+      every runtime factory's own registry) and the site rebuilds daily —
+      it is never older than a day. Once the cell you need is known,
+      <a href="/docs/guides/choose-runtime/">Choose and use a runtime</a>
+      shows how to run, pin, and package against it.
     </p>
     {
       groups === null ? (
@@ -316,6 +322,33 @@ const toc = [
         oracle/truffleruby#4456) are closed-fixed on their side and the
         factory adopts them on their next release
         (tamatebako/tebako-runtime-truffleruby#5 tracks it).
+      </li>
+      <li>
+        <strong>PHP on Windows and Linux arm64</strong> — the factory publishes
+        five POSIX legs (Linux glibc and musl x86-64, Linux musl arm64, macOS
+        arm64 and x86-64). The Windows leg waits on the runtime's file-IO
+        family materialize tier in the environment image, and the Linux arm64
+        (glibc) leg is not in the factory's matrix yet.
+      </li>
+      <li>
+        <strong>Julia on Linux arm64, Linux musl, and Windows arm64</strong> —
+        upstream publishes no musl Julia (1.11 and later) and no Windows arm64
+        archive, so those cells cannot exist for a repack factory. The Linux
+        arm64 (glibc) leg is the factory's next increment; upstream publishes
+        that archive.
+      </li>
+      <li>
+        <strong>R on Linux arm64 and Windows</strong> — the factory's
+        published census is the five POSIX legs. The Windows port is a
+        deferred, materially different build: R on Windows compiles through
+        the hand-maintained gnuwin32 Makefiles rather than autotools, which
+        needs a second build driver. The Linux arm64 (glibc) leg is not in
+        the published matrix yet.
+      </li>
+      <li>
+        <strong>.NET on Linux arm64</strong> — the factory publishes six legs
+        (Linux glibc and musl x86-64, macOS arm64 and x86-64, Windows x64 and
+        arm64); the two Linux arm64 legs are not in its published census yet.
       </li>
       <li>
         <strong>FreeBSD and illumos</strong> — declared out of scope until an

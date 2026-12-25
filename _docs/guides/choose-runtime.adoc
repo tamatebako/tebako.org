@@ -1,0 +1,140 @@
+---
+title: Choose and use a runtime
+heading: Choose and use a runtime.
+lede: >-
+  A runtime is a prebuilt language toolchain published per language version
+  and platform: an interpreter executable and an environment image. This
+  guide maps the three ways a runtime reaches you to the commands and the
+  configuration each one needs.
+description: >-
+  Choose how you consume a tebako runtime — automatically through a pressed
+  package, directly through tebako run and tebako install, or as the target
+  of a payload you press — and learn how to pick a line, pin a version, and
+  check platform coverage before you commit.
+---
+
+== Three ways a runtime reaches you.
+
+=== 1. You run a pressed package.
+
+A pressed package carries its own loader and declares the runtime it needs as a requirement, so the person running it installs no language and no toolchain. On the first run the loader resolves the requirement, downloads the matching runtime pair once, verifies it, and caches it in the shared store under `~/.tebako`. Every later package that accepts the same line reuses the cached copy.
+
+[source,console]
+----
+$ ./metanorma-1.18.6-macos-arm64 --version
+runtime ruby-4.0.10 (cached)
+----
+
+Nothing in this path asks the reader to choose a runtime, because the package's requirement already names the engine and the compatible range. The execution forms are in link:/docs/guides/run/[Run a packaged app].
+
+=== 2. You want the language itself.
+
+When the runtime is the point, for example a CI job that needs Python without a base-image package manager or a laptop where you want Julia without installing it system-wide, address the engine directly:
+
+[source,console]
+----
+$ tebako run python --version
+$ tebako run python:pip --version
+$ tebako run julia --version
+$ tebako run dotnet --info
+$ tebako run php --version
+$ tebako run r -e 'cat(R.version.string, "\n")'
+----
+
+The bare form runs the engine's default interpreter. The colon form runs one of the commands the runtime declares in its own environment image, such as `npm` beside `node` or `pip` beside `python`, and every argument after the reference reaches the command verbatim. A command the runtime does not declare is refused by name, with the declared set in the message.
+
+Installing the reference instead of running it once pre-stages the runtime and registers a shim on PATH:
+
+[source,console]
+----
+$ tebako install python
+$ python --version
+$ tebako install node:npm
+$ npm --version
+----
+
+The shim route is the link:/docs/guides/shims/[Shims & versions] guide, and the declared commands per engine are in link:/docs/guides/runtimes/[A runtime's own commands].
+
+=== 3. You package an application.
+
+A payload declares the runtime it requires, and the packager resolves that requirement at press time against the published runtime lines. The lean form carries a reference and resolves the cached runtime at run time; the fat form embeds the runtime pair in the package file. link:/docs/guides/package-ruby/[Package a Ruby app] and link:/docs/guides/publish/[Publish to your own registry] walk the steps.
+
+== Which runtimes are published.
+
+The link:/docs/reference/runtime-coverage/[runtime coverage matrix] is the authoritative grid: every runtime family, every published version line, and all eight platform triplets. Each published cell links to the release that proves it, and every unpublished cell is named with its reason.
+
+[cols="2,2,3"]
+|===
+| Language | Reference | What the row carries
+
+| Ruby (MRI)
+| `ruby`
+| The first runtime family, and the line the product's defaults name when no pin is set.
+
+| Python
+| `python`
+| The interpreter plus the console scripts the build staged, `pip` and `pip3` among them.
+
+| Node.js
+| `node`
+| `node`, `npm`, `npx`, and `corepack`; the package-manager commands are not declared on Windows.
+
+| Bun
+| `bun`
+| `bun` and `bunx` in one environment image.
+
+| Java
+| `java`
+| Two distributions share the engine: Temurin covers all eight platforms, and GraalVM adds the JDK tool set and `native-image` on the platforms its upstream publishes.
+
+| JRuby
+| `ruby` (ruby family)
+| A ruby-family runtime that composes with a Java runtime.
+
+| TruffleRuby
+| `ruby` (ruby family)
+| A native distribution and a JVM-mode sibling.
+
+| PHP
+| `php`
+| The CLI interpreter, built from the php.net release tarballs.
+
+| Julia
+| `julia`
+| Repacked from the official julialang.org prebuilt archive.
+
+| R
+| `r`
+| An `Rscript`-semantics runner built from CRAN source for headless pipelines.
+
+| .NET
+| `dotnet`
+| The SDK muxer, repacked from Microsoft's per-RID SDK builds.
+|===
+
+== Pick a line, then pin it.
+
+The runtime-own surface resolves an engine through the same version chain the shims use, in this order:
+
+. `TEBAKO_<ENGINE>_VERSION` in the environment, for example `TEBAKO_PYTHON_VERSION=3.14`.
+. The nearest `.tebako-tools.yaml` walking up from the working directory.
+. The `defaults:` block of `~/.tebako/config.yaml`.
+. The registry's newest published row for the engine.
+
+[source,yaml]
+----
+# .tebako-tools.yaml, at the project root
+python: "3.14"
+----
+
+A pin is a version or a range constraint, and a pin that matches no published row fails by name rather than falling back to another line. The chain's full grammar, including how a payload pin and a runtime pin interact, is in link:/docs/guides/shims/[Shims & versions].
+
+== Before you commit to a platform.
+
+Check the link:/docs/reference/runtime-coverage/[coverage matrix] cell for the engine, version line, and platform triplet you intend to ship to. A missing cell has a stated reason in the named gaps section: an upstream that does not build the platform, a leg the factory has not published yet, or an application binary interface line that only covers some platforms. Designing against a cell that does not exist is the most common packaging rework, and the matrix answers it in one table.
+
+For a requirement written as a range, the same rule applies to the whole range: pick a range that includes the lines published for every platform you ship to, or ship one package per line.
+
+== Related reading.
+
+The dispatch chain is described in link:/docs/architecture/dispatch/[Dispatch], and the factory model in link:/docs/architecture/factories/[Runtime factories].
