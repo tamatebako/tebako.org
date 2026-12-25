@@ -73,7 +73,7 @@ Release artifacts carry CycloneDX SBOMs and are monitored for advisories: the re
 
 == A wider runtime family
 
-Ruby remains the first runtime instance, and the same model now covers Python, Node.js, Bun, OpenJDK, JRuby, TruffleRuby, PHP, Julia, and R. Each language runtime is published per platform as a signed interpreter and environment image with its own registry rows, while payloads continue to resolve runtimes by requirement and share the machine-wide cache.
+Ruby remains the first runtime instance, and the same model now covers Python, Node.js, Bun, Java on OpenJDK and GraalVM, JRuby, TruffleRuby, PHP, Julia, R, and .NET. Each language runtime is published per platform as a signed interpreter and environment image with its own registry rows, while payloads continue to resolve runtimes by requirement and share the machine-wide cache. The [runtime coverage matrix](/docs/reference/runtime-coverage/) lists every published version line against every platform, and the [runtime guide](/docs/guides/choose-runtime/) shows how to run, pin, and package against each one.
 
 == Thank you
 
