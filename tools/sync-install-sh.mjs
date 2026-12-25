@@ -17,8 +17,14 @@ if (!res.ok) {
   process.exit(1);
 }
 const upstream = await res.text();
-if (!upstream.startsWith("#!/bin/sh") || !upstream.includes("SHA256SUMS")) {
-  console.error("sync-install-sh: the fetched file fails the shape check (no shebang / no SHA256SUMS) — refusing");
+if (
+  !upstream.startsWith("#!/bin/sh") ||
+  !upstream.includes("SHA256SUMS") ||
+  !upstream.includes(".sha256")
+) {
+  console.error(
+    "sync-install-sh: the fetched file fails the shape check (no shebang / no sidecar verifier) — refusing",
+  );
   process.exit(1);
 }
 

@@ -29,7 +29,7 @@ $ shasum -a 256 acme-fonts-2.1.0.tfs    # macOS
 $ sha256sum acme-fonts-2.1.0.tfs          # Linux
 ----
 
-The digest is compared against the value the publisher printed at publish time; that value is mirrored into the registry index and into the `SHA256SUMS` file on the release.
+The digest is compared against the value the publisher printed at publish time; that value is mirrored into the registry index and into the asset's own `.sha256` sidecar on the release (older releases carry a legacy `SHA256SUMS` file instead).
 
 == Re-verification with tebako inspect.
 

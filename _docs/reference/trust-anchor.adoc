@@ -55,8 +55,10 @@ Releases published from the signing go-live onward carry detached OpenPGP signat
 * one `<artifact>.pqc.asc` beside it, made by the anchor's PQC arm, as
   the dual-signature rollout reaches each repository's publish workflow —
   the current state is stated in the verification walk below;
-* `SHA256SUMS.asc` and `manifest.json.asc` over the release index
-  files, so the digest list itself is authenticated;
+* one `<artifact>.sha256.asc` over every per-asset `.sha256` sidecar
+  (plus its `.pqc.asc` on the armed line), so the digest anchor itself is
+  authenticated — the release index is the published asset set plus its
+  signed sidecars, with no aggregate `SHA256SUMS` or `manifest.json` file;
 * per-artifact signatures on registry-published payloads, pinned in the
   registry entry that names the payload (one pin per arm, each naming
   the primary of the key that made it).
