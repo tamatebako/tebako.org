@@ -65,6 +65,12 @@ Releases published from the signing go-live onward carry detached OpenPGP signat
 
 Releases older than the go-live carry no `.asc` files. The following command on such an artifact verifies its integrity instead, through the per-asset digest sidecar described in link:/docs/guides/verify/[Verify integrity]. Unsigned artifacts stay first-class everywhere: they install and run with a warning, while verification of anything signed is always strict — a bad signature is a refusal, never a warning.
 
+== How the release signatures are made.
+
+Releases are signed by the tamatebako project's release signing subkey; the root's certifying primary stays offline. The project's signing posture is keyless: the signing instrument lives in the project's own signing authority, not in CI, and a signing-enabled release job proves its short-lived GitHub Actions OIDC identity per request to receive the detached signature. The signature is an ordinary OpenPGP signature from the same root-certified key described above, so verification is unchanged — a consumer verifies key against the published root and never contacts the signing authority.
+
+The keyless path rolls out per repository; until a repository's publish workflow moves to it, that repository's releases are signed from the armored signing-key export the project keeps, which is also the documented fallback whenever the authority is unavailable. Its use is announced in the release log.
+
 == Verifying what you downloaded.
 
 Every released asset is covered by three independent proofs — the digest sidecar and the detached signature beside the asset, and the build-provenance attestation in the GitHub attestation store — and each proof answers a different question, with a named failure rather than a silent fallback when it does not hold. The walk below runs all three against one real asset, the `tebako-2.8.102-macos-arm64` tool binary from the product repository's https://github.com/tamatebako/tebako/releases/tag/v2.8.102[v2.8.102 release]; the outputs quoted are the ones these commands print against that asset. The first step fetches the asset together with its sidecar and its signature:

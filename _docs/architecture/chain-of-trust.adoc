@@ -159,8 +159,13 @@ This link is shipped.
 
 `tebako-pkg sign` emits a detached .asc per artifact plus a signed
 SHA256SUMS, and `tebako-pkg verify` classifies each artifact as Trusted,
-Untrusted, or Invalid. Factory release flows sign in CI from secret-held key
-material, and the private key never leaves CI secrets or hardware.
+Untrusted, or Invalid. Factory release flows sign in CI through the project's
+own signing authority: the job proves its GitHub Actions OIDC identity per
+request, no long-lived private key lives in CI, and the root-certified
+signing instrument stays in the authority's key store. The armored
+signing-key export remains the documented fallback, used when the authority
+is unavailable or before a repository's rollout; the private key never
+leaves the authority's key store, the secret store, or hardware.
 
 === 5. Bundle-time signing: opt-in
 
@@ -251,8 +256,9 @@ in the product repository; it produces, in order:
   a year-three key.
 
 The private keys move to hardware tokens from two vendors and to two offline
-backups, and the factories sign with a subkey held in CI secrets, never with
-the root primary. The only public outputs are the fingerprints and the
+backups, and the factories sign with a subkey under the project's control —
+held by the project's signing authority for keyless signing, with the armored
+signing-key export as the documented fallback — never with the root primary. The only public outputs are the fingerprints and the
 armored public keys, which are wired into `EMBEDDED_ROOT_FINGERPRINT` (filled
 when the ceremony minted the classical root on 2026-09-09),
 published on this site, and mirrored to the org's `.github` repository and
