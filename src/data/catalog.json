@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-24T15:52:17.110Z",
+  "generated_at": "2026-12-25T00:37:39.405Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 31,
   "payloads": [
@@ -1148,37 +1148,37 @@
       "name": "php",
       "kind": "runtime",
       "engine": "php",
-      "default_version": "8.4.28-0.1.1",
-      "version_count": 2,
+      "default_version": "8.6.1-0.1.2",
+      "version_count": 5,
       "latest": {
-        "version": "8.4.28-0.1.1",
+        "version": "8.6.1-0.1.2",
         "platforms": {
           "universal": false,
           "triplets": {
             "aarch64-linux-musl": {
-              "artifact": "tebako-runtime-0.1.1-php-8.4.28-linux-musl-arm64.tfs",
-              "size_bytes": 12595703
+              "artifact": "tebako-runtime-0.1.2-php-8.6.1-linux-musl-arm64.tfs",
+              "size_bytes": 11692921
             },
             "aarch64-macos": {
-              "artifact": "tebako-runtime-0.1.1-php-8.4.28-macos-arm64.tfs",
-              "size_bytes": 6866336
+              "artifact": "tebako-runtime-0.1.2-php-8.6.1-macos-arm64.tfs",
+              "size_bytes": 6431298
             },
             "x86_64-linux-gnu": {
-              "artifact": "tebako-runtime-0.1.1-php-8.4.28-linux-gnu-x86_64.tfs",
-              "size_bytes": 11812533
+              "artifact": "tebako-runtime-0.1.2-php-8.6.1-linux-gnu-x86_64.tfs",
+              "size_bytes": 17022150
             },
             "x86_64-linux-musl": {
-              "artifact": "tebako-runtime-0.1.1-php-8.4.28-linux-musl-x86_64.tfs",
-              "size_bytes": 11689205
+              "artifact": "tebako-runtime-0.1.2-php-8.6.1-linux-musl-x86_64.tfs",
+              "size_bytes": 11824348
             },
             "x86_64-macos": {
-              "artifact": "tebako-runtime-0.1.1-php-8.4.28-macos-x86_64.tfs",
-              "size_bytes": 6396221
+              "artifact": "tebako-runtime-0.1.2-php-8.6.1-macos-x86_64.tfs",
+              "size_bytes": 6526901
             }
           }
         },
-        "release_ref": "tfs:github:tamatebako/tebako-runtime-php:v0.1.1",
-        "release_url": "https://github.com/tamatebako/tebako-runtime-php/releases/tag/v0.1.1",
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-php:v0.1.2",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-php/releases/tag/v0.1.2",
         "signed": false,
         "entrypoints": [],
         "runtime_requirement": null
