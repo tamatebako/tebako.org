@@ -63,7 +63,21 @@ A runtime declares its commands in its own manifest, and an undeclared name is a
 
 | python
 | the interpreter plus the console scripts the build staged, `pip` and `pip3` among them
+
+| julia
+| `julia`
+
+| dotnet
+| `dotnet` (the SDK muxer)
+
+| php
+| none beyond the interpreter itself, which is the bare form
+
+| r
+| none beyond the interpreter itself, which is the bare form
 |===
+
+Choosing a runtime family, pinning a version, and reading the platform matrix is the subject of link:/docs/guides/choose-runtime/[Choose and use a runtime].
 
 === An engine name is a registry key, not a display name.
 

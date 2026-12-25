@@ -106,6 +106,22 @@ The declared command sets differ by engine and platform, because each factory pu
 | Ruby (MRI)
 | `gem`, `irb`, `rake`, `bundle`, `bundler`, `rdoc`, `ri`, `rdbg`, `rbs`, `racc`, `erb`, `syntax_suggest`, `typeprof`, `minitest`, `test-unit`
 | The gem toolchain the image carries, declared from the v0.17.2 line onward; the interpreter itself is the bare form.
+
+| Julia
+| `julia`
+| The official prebuilt distribution, repacked; the bare form is the interpreter.
+
+| .NET
+| `dotnet`
+| The SDK muxer; the SDK verbs (`build`, `run`, `test`) run through it.
+
+| PHP
+| (no extra entrypoints)
+| The interpreter is the bare form; the image declares no additional commands.
+
+| R
+| (no extra entrypoints)
+| An `Rscript`-semantics runner; the interpreter is the bare form.
 |===
 
 A command that the runtime does not declare is refused by name, never silently rerouted:
