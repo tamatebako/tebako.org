@@ -28,7 +28,7 @@ const features = [
 ]
 
 const stats = [
-  { value: '7', label: 'Platform triplets' },
+  { value: '8', label: 'Platform triplets' },
   { value: '<3 MB', label: 'Loader, size-gated in CI' },
   { value: '1', label: 'Shared cache per machine' },
 ]
@@ -62,7 +62,9 @@ const stats = [
           Tebako is a packaging and loading ecosystem: it takes any runtime,
           any platform, and any payload, stitches them into a single file,
           mounts the parts at run time, and shares them across the machine.
-          Ruby is the first runtime instance.
+          Ruby was the first runtime instance; the same model now covers
+          Python, Node.js, Bun, Java, JRuby, TruffleRuby, PHP, Julia, R,
+          and .NET.
         </p>
         <div class="tb-animate-rise tb-delay-3 flex flex-wrap gap-4">
           <a href={SITE.docs} class="tb-btn tb-btn-primary">
