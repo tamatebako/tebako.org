@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-25T00:57:54.085Z",
+  "generated_at": "2026-12-25T02:16:59.677Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 34,
   "payloads": [
@@ -1350,37 +1350,37 @@
       "name": "r",
       "kind": "runtime",
       "engine": "r",
-      "default_version": "4.6.2-0.1.1",
-      "version_count": 2,
+      "default_version": "4.6.2-0.1.2",
+      "version_count": 3,
       "latest": {
-        "version": "4.6.2-0.1.1",
+        "version": "4.6.2-0.1.2",
         "platforms": {
           "universal": false,
           "triplets": {
             "aarch64-linux-musl": {
-              "artifact": "tebako-runtime-0.1.1-r-4.6.2-linux-musl-arm64.tfs",
-              "size_bytes": 48820738
+              "artifact": "tebako-runtime-0.1.2-r-4.6.2-linux-musl-arm64.tfs",
+              "size_bytes": 47070384
             },
             "aarch64-macos": {
-              "artifact": "tebako-runtime-0.1.1-r-4.6.2-macos-arm64.tfs",
-              "size_bytes": 35318058
+              "artifact": "tebako-runtime-0.1.2-r-4.6.2-macos-arm64.tfs",
+              "size_bytes": 34462512
             },
             "x86_64-linux-gnu": {
-              "artifact": "tebako-runtime-0.1.1-r-4.6.2-linux-gnu-x86_64.tfs",
-              "size_bytes": 47466580
+              "artifact": "tebako-runtime-0.1.2-r-4.6.2-linux-gnu-x86_64.tfs",
+              "size_bytes": 52376210
             },
             "x86_64-linux-musl": {
-              "artifact": "tebako-runtime-0.1.1-r-4.6.2-linux-musl-x86_64.tfs",
-              "size_bytes": 47265485
+              "artifact": "tebako-runtime-0.1.2-r-4.6.2-linux-musl-x86_64.tfs",
+              "size_bytes": 47161996
             },
             "x86_64-macos": {
-              "artifact": "tebako-runtime-0.1.1-r-4.6.2-macos-x86_64.tfs",
-              "size_bytes": 35070182
+              "artifact": "tebako-runtime-0.1.2-r-4.6.2-macos-x86_64.tfs",
+              "size_bytes": 34868904
             }
           }
         },
-        "release_ref": "tfs:github:tamatebako/tebako-runtime-r:v0.1.1",
-        "release_url": "https://github.com/tamatebako/tebako-runtime-r/releases/tag/v0.1.1",
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-r:v0.1.2",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-r/releases/tag/v0.1.2",
         "signed": false,
         "entrypoints": [],
         "runtime_requirement": null
