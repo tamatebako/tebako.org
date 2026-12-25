@@ -1,10 +1,11 @@
 #!/bin/sh
 # tebako installer: detect platform → download the tebako
-# binaries + the preload shim library + SHA256SUMS from the
-# tamatebako/tebako release → verify sha256
+# binaries + the preload shim library + each asset's own .sha256
+# sidecar from the tamatebako/tebako release → verify sha256
 # BEFORE installing anything → install to ~/.local/bin (NEVER sudo) →
-# offer the managed PATH block. No dependencies beyond POSIX sh, curl,
-# and sha256sum/shasum.
+# offer the managed PATH block. Releases predating the sidecars carry a
+# legacy aggregate SHA256SUMS instead; that fallback verifies them.
+# No dependencies beyond POSIX sh, curl, and sha256sum/shasum.
 set -eu
 
 REPO="tamatebako/tebako"
@@ -50,8 +51,7 @@ vnum="${version#v}"
 echo "install.sh: tebako $version for $platform → $DEST"
 
 # ------------------------------------------------------------------------
-# 3. Download binaries + the preload shim library + SHA256SUMS into a
-#    temp dir
+# 3. Download binaries + the preload shim library into a temp dir
 # ------------------------------------------------------------------------
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -62,7 +62,6 @@ for b in $BINARIES; do
   curl -fsSL -o "$tmp/$b" "$base/$b-$vnum-$platform" \
     || die "download failed: $b-$vnum-$platform (does the release ship the $platform leg?)"
 done
-curl -fsSL -o "$tmp/SHA256SUMS" "$base/SHA256SUMS" || die "download failed: SHA256SUMS"
 
 # The preload shim library (tfs exec's interposition delivery) installs
 # beside the CLI, where the loader looks. It joined the release asset
@@ -99,20 +98,60 @@ elif command -v shasum >/dev/null 2>&1; then
 else
   die "need sha256sum or shasum for verification"
 fi
+
+# New releases publish one write-once <asset>.sha256 sidecar per asset and
+# no aggregate SHA256SUMS; older releases publish only SHA256SUMS. Prefer
+# the sidecars when every asset has one, otherwise fall back to the legacy
+# aggregate file (immutable history).
+verify_mode=sidecar
 for b in $BINARIES; do
-  want="$(awk -v f="$b-$vnum-$platform" '$2 == f {print $1}' "$tmp/SHA256SUMS")"
-  [ -n "$want" ] || die "no SHA256SUMS entry for $b-$vnum-$platform"
-  got="$(S256 "$tmp/$b")"
-  [ "$got" = "$want" ] || die "SHA256 MISMATCH for $b (want $want, got $got) — refusing to install"
+  asset="$b-$vnum-$platform"
+  if ! curl -fsSL -o "$tmp/$asset.sha256" "$base/$asset.sha256" 2>/dev/null; then
+    verify_mode=legacy
+    break
+  fi
 done
-if [ -f "$tmp/$libname" ]; then
-  want="$(awk -v f="$libasset" '$2 == f {print $1}' "$tmp/SHA256SUMS")"
-  [ -n "$want" ] || die "no SHA256SUMS entry for $libasset (the release carries the asset but not its row — refusing)"
-  got="$(S256 "$tmp/$libname")"
-  [ "$got" = "$want" ] || die "SHA256 MISMATCH for $libasset (want $want, got $got) — refusing to install"
-  echo "install.sh: sha256 verified for all five binaries + the preload shim"
+if [ "$verify_mode" = sidecar ] && [ -f "$tmp/$libname" ]; then
+  if ! curl -fsSL -o "$tmp/$libasset.sha256" "$base/$libasset.sha256" 2>/dev/null; then
+    verify_mode=legacy
+  fi
+fi
+
+if [ "$verify_mode" = sidecar ]; then
+  for b in $BINARIES; do
+    asset="$b-$vnum-$platform"
+    want="$(awk -v f="$asset" '$2 == f || $2 == "*" f {print $1}' "$tmp/$asset.sha256")"
+    [ -n "$want" ] || die "no sha256 entry for $asset in its sidecar"
+    got="$(S256 "$tmp/$b")"
+    [ "$got" = "$want" ] || die "SHA256 MISMATCH for $b (want $want, got $got) — refusing to install"
+  done
+  if [ -f "$tmp/$libname" ]; then
+    want="$(awk -v f="$libasset" '$2 == f || $2 == "*" f {print $1}' "$tmp/$libasset.sha256")"
+    [ -n "$want" ] || die "no sha256 entry for $libasset in its sidecar (the release carries the asset but not its pin — refusing)"
+    got="$(S256 "$tmp/$libname")"
+    [ "$got" = "$want" ] || die "SHA256 MISMATCH for $libasset (want $want, got $got) — refusing to install"
+    echo "install.sh: sha256 verified for all five binaries + the preload shim"
+  else
+    echo "install.sh: sha256 verified for all five binaries"
+  fi
 else
-  echo "install.sh: sha256 verified for all five binaries"
+  curl -fsSL -o "$tmp/SHA256SUMS" "$base/SHA256SUMS" \
+    || die "download failed: neither per-asset .sha256 sidecars nor legacy SHA256SUMS — cannot verify $version"
+  for b in $BINARIES; do
+    want="$(awk -v f="$b-$vnum-$platform" '$2 == f {print $1}' "$tmp/SHA256SUMS")"
+    [ -n "$want" ] || die "no SHA256SUMS entry for $b-$vnum-$platform"
+    got="$(S256 "$tmp/$b")"
+    [ "$got" = "$want" ] || die "SHA256 MISMATCH for $b (want $want, got $got) — refusing to install"
+  done
+  if [ -f "$tmp/$libname" ]; then
+    want="$(awk -v f="$libasset" '$2 == f {print $1}' "$tmp/SHA256SUMS")"
+    [ -n "$want" ] || die "no SHA256SUMS entry for $libasset (the release carries the asset but not its row — refusing)"
+    got="$(S256 "$tmp/$libname")"
+    [ "$got" = "$want" ] || die "SHA256 MISMATCH for $libasset (want $want, got $got) — refusing to install"
+    echo "install.sh: sha256 verified for all five binaries + the preload shim"
+  else
+    echo "install.sh: sha256 verified for all five binaries"
+  fi
 fi
 
 # ------------------------------------------------------------------------
