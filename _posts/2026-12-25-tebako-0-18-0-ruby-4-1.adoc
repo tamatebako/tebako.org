@@ -1,0 +1,115 @@
+---
+layout: post
+title:  "Tebako 0.18.0 and Ruby 4.1 on day one: dual PQC signatures, self-locating packages, and a hardened runtime line"
+date:   2026-12-25 12:00:00 +0800
+categories:
+  - tebako
+  - release
+  - ruby
+  - runtime
+author:
+  name: The Tebako team
+  email: open.source@ribose.com
+  social_links:
+    - https://github.com/tamatebako
+excerpt: >-
+  Ruby 4.1.0 ships today, and tebako supports it from release hour with
+  the 0.18.0 runtime line. The same release train brings dual classical
+  and post-quantum release signatures, the TEBAKO_PACKAGE_PATH contract
+  that lets a packaged application update itself safely, nested-package
+  boot repairs, namespaced shims, and a hardened jail and supply-chain
+  story across every published runtime.
+---
+
+Ruby 4.1.0 is released today, and tebako supports it on release day. The ruby runtime factory publishes the 4.1 runtime pair — the interpreter executable and its environment image — for every supported platform under the new 0.18.0 runtime line, and payloads can press against 4.1 as soon as the release is out. The 0.18.0 line also carries the accumulated fixes and features of the v2.8.104 through v2.8.110 release train, from dual post-quantum release signatures to self-locating packaged applications.
+
+== Highlights
+
+* **Ruby 4.1.0 on release day.** The 0.18.0 runtime line ships the interpreter pair for all eight platform triplets, with YJIT and ZJIT on POSIX and the same capability split as the 4.0 line on Windows.
+* **Dual classical and post-quantum signatures.** Every released part carries an OpenPGP signature and a composite ML-DSA-65 + Ed25519 arm, verified together and failing closed when either arm is missing.
+* **Self-locating packages.** `TEBAKO_PACKAGE_PATH` gives a packaged application the resolved path of its own package file, child processes inherit it, and atomic replacement works on every platform.
+* **Nested packages and confined runs.** A pressed payload can spawn another pressed package without its runtime namespace leaking, and deny-by-default jails boot preload-shim runtimes again.
+* **Namespaced shims.** A slice declares its primary command and optional secondary commands; the installer chooses which land on `PATH`, with names such as `metanorma.fontist` and a documented collision matrix.
+* **A wider runtime family.** Python, Node.js, Bun, Java on OpenJDK and GraalVM, JRuby, TruffleRuby, PHP, Julia, R, and .NET join Ruby in the same signed runtime model, all visible in the runtime coverage matrix.
+
+== What a runtime line is
+
+A tebako ruby runtime is two artifacts. The interpreter executable is the process entry point of a pressed package. The environment image is a `.tfs` archive holding the standard library and gems the interpreter expects; it is mounted inside the process and never extracted to disk. Both are downloaded once per machine, checked against their published sha256 digests and signed metadata, and cached in the shared store, so every payload that resolves the same interpreter line reuses the same pair.
+
+Supporting a new ruby line therefore means building the interpreter from the patched upstream source, packaging the environment image, and validating that the pair boots and runs on every supported platform. That is what the 0.18.0 release delivers.
+
+== What tebako changes in upstream ruby 4.1
+
+The patched-interpreter layer adapts ruby to the loader, and ruby 4.1 moved three parts of that surface. The 4.1 patch series handles each one:
+
+* The directory reader patch now sits after the internal includes, following a header reorganization in ruby 4.1.
+* The IO patch follows the reworked scheduler funnel that ruby 4.1 uses for blocking waits.
+* The prism compiler integration uses the new source API for memory-backed files.
+* A digest linkage patch from earlier lines is gone, because upstream ruby 4.1 already carries equivalent handling.
+
+The series was prepared against the 4.1 preview releases and re-verified against the final tarball on release day, including compile checks on the macOS and Windows toolchains. Ruby 4.1 also enables YJIT and ZJIT by default when a Rust toolchain is available; the runtime factory's capability table matches that split, with the JIT tiers on POSIX platforms and without them on Windows, as on the 4.0 line.
+
+== Using Ruby 4.1
+
+Press a payload against the 4.1 line with the ruby selector:
+
+[source,console]
+----
+$ tebako press -R 4.1.0 --root . -p myapp
+----
+
+Payloads that resolve their runtime by requirement continue to work without changes: a pure-ruby payload declaring a range that includes 4.1 resolves the newest compatible cached runtime, or downloads and verifies the 4.1 pair on first run. Payloads with native extensions bind to the interpreter's ABI line, so they are pressed per line; the variant suffix on the payload version keeps both lines of the same application installable side by side, and the install pin chooses which interpreter runs.
+
+== Dual classical and post-quantum release signatures
+
+Starting with tebako v2.8.110, every released part carries two detached signature arms: the classical OpenPGP signature and a composite ML-DSA-65 + Ed25519 signature, so an artifact's authenticity does not depend only on classical public-key hardness. Both arms are produced for the product release and for the runtime releases, and verification checks every declared arm, failing by name if either arm is invalid or missing. The key hierarchy and the successor ceremony are documented in the trust documentation, and existing classical verification continues to work unchanged for older releases.
+
+== Packages that can update themselves safely
+
+A packaged application needs to know which file on disk is its installed package if it is to replace itself cleanly. The runtime driver now exports `TEBAKO_PACKAGE_PATH`: the absolute, symlink-resolved path of the running package file on POSIX and its ordinary `C:\...` spelling on Windows. The value is inherited by child processes, is absent in managed or bare-image runs where no installed package exists, and lets an updater replace the package atomically while leaving the runtime and cache untouched. The 0.18.0 runtime line also closes the nested-package case, where a pressed payload spawns another pressed package and the outer runtime's namespace previously leaked into the inner runtime.
+
+== Namespaced shims and multi-line runtimes
+
+Shim exposure now follows an explicit namespace model: a slice can declare its primary command and optional secondary commands, and the installer decides which ones land on `PATH`. A secondary shim is exposed under a namespaced name such as `metanorma.fontist`, the primary command keeps its bare name, and collisions between a slice's secondary name and another provider's command are resolved by the documented collision matrix instead of one shim silently shadowing the other. The CLI and shim also understand the per-line release tags that multi-line runtime publishing uses, so resolution of a runtime line or payload version does not depend on a single shared index file.
+
+== Jails, agents, and hardened hosts
+
+Jailed runs of preload-shim runtimes now boot again under a deny-by-default jail, and the preload layer interposes the write-class filesystem calls so a confined payload cannot escape its declared grants through a path-mutating call. The release includes an adversarial jail acceptance matrix and a reference configuration for running coding agents in a confined payload, which documents the mount and grant list an agent sandbox needs.
+
+== Supply-chain evidence and reproducible audit
+
+Release artifacts carry CycloneDX SBOMs and are monitored for advisories: the registry can carry advisory rows for a payload, and the toolchain keeps a seen-CVE ledger so a newly published advisory is visible against the runtime line it affects. The audit journal can be anchored in an opt-in transparency log, checked against its anchor, and replayed deterministically from the recorded ledger alone. The conformance kit ships a registry, factory, and resolver check suite so independent implementations can test their behaviour against the same contracts.
+
+== A wider runtime family
+
+Ruby remains the first runtime instance, and the same model now covers Python, Node.js, Bun, Java on OpenJDK and GraalVM, JRuby, TruffleRuby, PHP, Julia, R, and .NET. Each language runtime is published for its supported platforms as a signed interpreter and environment image with its own registry rows, while payloads continue to resolve runtimes by requirement and share the machine-wide cache. The [runtime coverage matrix](/docs/reference/runtime-coverage/) lists every published version line against every platform, and the [runtime guide](/docs/guides/choose-runtime/) shows how to run, pin, and package against each one.
+
+== Thank you
+
+A release train this long is the work of many hands, and we are deeply grateful to every person who contributed. To everyone who took the time to open an issue, reproduce a failure, or test a fix on their own machine, thank you: https://github.com/maxirmx[@maxirmx], https://github.com/d4rky-pl[@d4rky-pl], https://github.com/cleeland[@cleeland], https://github.com/orklann[@orklann], https://github.com/bradgessler[@bradgessler], https://github.com/chip[@chip], https://github.com/laurent-martin[@laurent-martin], https://github.com/eggplants[@eggplants], https://github.com/LuoTat[@LuoTat], https://github.com/CAMOBAP[@CAMOBAP], https://github.com/michaelcinquin[@michaelcinquin], https://github.com/indigotechtutorials[@indigotechtutorials], https://github.com/Ikuyu[@Ikuyu], https://github.com/vivekvermaiit[@vivekvermaiit], https://github.com/trevor-e[@trevor-e], https://github.com/rubrical-worker[@rubrical-worker], https://github.com/nicolasbriere1[@nicolasbriere1], https://github.com/maedi[@maedi], https://github.com/konung[@konung], https://github.com/jneen[@jneen], https://github.com/jgresham[@jgresham], and https://github.com/jcouball[@jcouball]. Your reports are the reason the sharp edges get found and fixed.
+
+To the people who opened pull requests and contributed changes directly, thank you: https://github.com/kwkwan[@kwkwan] and https://github.com/HassanAkbar[@HassanAkbar]. The time you spent on patches and reviews made this release better.
+
+We want to single out https://github.com/Ikuyu[@Ikuyu] for the careful packaged-application reports and testing that shaped the `TEBAKO_PACKAGE_PATH` contract and the nested-package fix, and https://github.com/kwkwan[@kwkwan] and https://github.com/HassanAkbar[@HassanAkbar] for their sustained contributions across the factories and packaging lines. To all of you, and to everyone who reported through the feedstock and packaged builds: thank you, sincerely. Tebako is a community project, and every issue, every reproduction, and every patch makes it better for every user.
+
+== Get the release
+
+The 4.1.0 runtime pair ships in the runtime release, built from the 4.1.0 patched source release on the v2.8.110 product link unit:
+
+* Source release: https://github.com/tamatebako/ruby/releases/tag/v0.2.45
+* Runtime release: https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0
+* Product release: https://github.com/tamatebako/tebako/releases/tag/v2.8.110
+
+Press a payload against the 4.1 line with the ruby selector, or let a payload that declares a range including 4.1 resolve the newest compatible runtime on its first run. Pre-staging works too:
+
+[source,console]
+----
+$ tebako press -R 4.1.0 --root . -p myapp
+$ tebako install ruby
+----
+
+The runtime is fetched and verified automatically when a payload resolves it by requirement. The [runtime docs](/docs/architecture/factories/) describe the factory chain, the [runtime guide](/docs/guides/choose-runtime/) shows how to run, pin, and package against each runtime, and the [CLI reference](/docs/reference/cli-tebako/) lists the selector in `press` and `run`.
+
+== What comes next
+
+The 4.1 line stays available alongside 4.0 while the ecosystem settles; patch releases land on the 0.18.x line, and the default interpreter line moves once the 4.1 line has a release cycle behind it. Native-extension payloads are pressed per ABI line, so both lines remain installable side by side and the install pin chooses which interpreter runs. The [runtime coverage matrix](/docs/reference/runtime-coverage/) is the authoritative record of every published line and platform.
