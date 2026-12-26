@@ -1,0 +1,165 @@
+---
+layout: post
+title:  "tebako v2.8.111: Ruby's JIT on by default, a release index that is the release, and nested packages that boot cleanly"
+date:   2026-12-26 12:00:00 +0800
+categories:
+  - tebako
+  - release
+  - ruby
+  - runtime
+author:
+  name: The Tebako team
+  email: open.source@ribose.com
+  social_links:
+    - https://github.com/tamatebako
+excerpt: >-
+  v2.8.111 turns the matching Ruby JIT compiler on by default in every
+  loader: ZJIT on Ruby 4.1 and later, YJIT on Ruby 3.1 through 4.0,
+  with explicit settings always winning. The release also replaces the
+  aggregate SHA256SUMS and manifest.json files with signed per-asset
+  sidecars, cleans the runtime namespace for nested packages, and lands
+  the WASI, keyless-signing, and witness groundwork.
+---
+
+Release v2.8.111 is published. It makes the right Ruby JIT compiler the
+default when a package starts, replaces the aggregate release index with
+per-asset signed sidecars, and fixes the nested-package boot on Linux.
+The release also moves the default runtime line to 0.18.0 with Ruby
+4.1.0 and lands three pieces of supply-chain and platform groundwork.
+
+== Ruby's JIT compilers, on by default
+
+Upstream Ruby 4.1 compiles YJIT and ZJIT into the interpreter on POSIX
+platforms, but leaves both idle until you turn one on. Most people never
+pass the flag, so most packaged applications ran without the compiler
+that was already inside the interpreter. Starting with v2.8.111, every
+tebako loader — a pressed package, a managed shim, or `tebako run ruby` —
+selects the compiler that matches the interpreter line:
+
+[cols="1,1,1"]
+|===
+| Runtime line | Default | Handoff variable
+
+| Ruby 4.1 and later
+| ZJIT
+| `RUBY_ZJIT_ENABLE=1`
+
+| Ruby 3.1 through 4.0
+| YJIT
+| `RUBY_YJIT_ENABLE=1`
+
+| Ruby 3.0 and earlier, Windows, other languages
+| none
+| —
+|===
+
+Nothing compiles on your machine. Ruby's build only includes the JIT
+compilers when a Rust toolchain is present at compile time, and the
+runtime factory builds every runtime with its own pinned toolchain. The
+published runtime carries both compilers as ordinary interpreter code,
+and it needs no Rust, no compiler, and no download at run time.
+
+The default is a default, not a mandate. Explicit choices always win:
+
+[source,console]
+----
+$ RUBY_ZJIT_ENABLE=0 ./myapp                 # turn the JIT off
+$ RUBYOPT=--disable=jit ./myapp             # turn it off for either line
+$ RUBY_YJIT_ENABLE=1 ./myapp                # Ruby 4.1: choose YJIT instead
+$ tebako run ruby --disable=jit -e 'p 1'    # runtime-own surface: same switches
+----
+
+A payload author can set the same variables in the slice manifest's
+`interp_env` map, so a slice ships its intended default while the person
+running it keeps the final word. Nested packages do not conflict over the
+value: a loader-supplied default carries a marker, and an inner package
+replaces it with its own line's choice.
+
+One path keeps upstream's convention: launching a runtime executable
+directly, with `TEBAKO_RUNTIME_IMAGE` set and no loader in front, starts
+the interpreter the way upstream does. JIT stays off there until you ask
+for it. Use a pressed package, a shim, or `tebako run ruby` to get the
+default.
+
+The new [Ruby JIT guide](/docs/guides/ruby-jit/) explains every switch,
+what each line supports, and how to check what is active.
+
+== A release index that is the release itself
+
+Every tebako release through v2.8.110 published two aggregate files:
+`SHA256SUMS` and `manifest.json`. Both had to be composed after every
+platform finished, signed in one place, and uploaded last, and GitHub
+releases do not allow replacing an uploaded asset cleanly. A retry or a
+parallel publish could therefore leave a release whose index disagreed
+with its own assets.
+
+Starting with v2.8.111, the release index is the published asset set. Each
+asset carries its own `<asset>.sha256` sidecar, written once, alongside
+its `.asc` and `.pqc.asc` signatures, and every consumer resolves an
+asset through that sidecar. The aggregate `SHA256SUMS` and `manifest.json`
+files are retired, and a release-time guard fails any release that puts
+one back or ships an asset without its sidecar. The same rule applies to
+the runtime and tool releases that follow.
+
+== Nested packages boot cleanly on every platform
+
+A pressed package spawned from inside another pressed package inherited
+the outer runtime's mount table and preload shim through the environment.
+On Linux the inner interpreter booted on top of the outer mounts and
+crashed before its own code ran. The bootstrap now removes the outer
+runtime's namespace before applying its own handoff, keeping only
+`TEBAKO_HOME` and `TEBAKO_OFFLINE`. The acceptance fixture that
+reproduces the sequence ships in the same release
+(https://github.com/tamatebako/tebako/issues/1304[tebako#1304]).
+
+== Default runtime 0.18.0 and Ruby 4.1.0
+
+The product resolves the 0.18.0 runtime line by default, with Ruby 4.1.0
+as the current interpreter. Press a payload against the line with the
+ruby selector, or let a requirement resolve it:
+
+[source,console]
+----
+$ tebako press -R 4.1.0 --root . -p myapp
+$ tebako install ruby
+----
+
+== Groundwork in the same release
+
+* **WASI foundation.** The `wasm32-wasi` platform axis, a LimniFS-only
+  `tfs` build for `wasm32-wasip1`, explicit caller open-flag translation
+  at the VFS boundary, and the wasm bootstrap contract layer
+  (https://github.com/tamatebako/tebako/issues/1309[tebako#1309]).
+* **Keyless CI signing design.** The OIDC-backed signing exchange: a
+  self-operated authority verifies each job's GitHub Actions token and
+  returns the same detached signatures the verifier already trusts,
+  leaving the verifier and the bootstrap untouched
+  (https://github.com/tamatebako/tebako/issues/1276[tebako#1276]).
+* **Witness verification hardening.** The registry ledger gains the
+  leading-gap law, empty-tree consistency rules, and a public-log
+  evidence runbook (https://github.com/tamatebako/tebako/issues/1272[tebako#1272],
+  https://github.com/tamatebako/tebako/issues/1295[tebako#1295]).
+
+== Upgrading
+
+The runtime pair does not change: this release moves the CLI, the
+loaders, and the release pipeline. Upgrade the CLI, then re-press
+payloads to pick up the JIT default and the nested-package fix, because
+a pressed package embeds its bootstrap at press time.
+
+[source,console]
+----
+$ tebako --version
+$ tebako press -R 4.1.0 --root . -p myapp
+----
+
+The [CLI reference](/docs/reference/cli-tebako/) lists every selector,
+and the [runtime guide](/docs/guides/choose-runtime/) shows how to pin a
+runtime line and verify what a payload resolves.
+
+== Get the release
+
+* Product release: https://github.com/tamatebako/tebako/releases/tag/v2.8.111
+* Runtime release: https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0
+* Source release: https://github.com/tamatebako/ruby/releases/tag/v0.2.45
+* Ruby JIT guide: https://www.tebako.org/docs/guides/ruby-jit/
