@@ -112,6 +112,8 @@ The link:/docs/reference/runtime-coverage/[runtime coverage matrix] is the autho
 | The SDK muxer, repacked from Microsoft's per-RID SDK builds.
 |===
 
+For Ruby runtimes, the loader also picks the JIT compiler for the line: ZJIT on Ruby 4.1 and newer, YJIT on Ruby 3.1 through 4.0, unless the environment or the payload says otherwise. See link:/docs/guides/ruby-jit/[Ruby JIT (YJIT and ZJIT)].
+
 == Pick a line, then pin it.
 
 The runtime-own surface resolves an engine through the same version chain the shims use, in this order:

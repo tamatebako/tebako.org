@@ -1,0 +1,163 @@
+---
+title: Ruby JIT (YJIT and ZJIT)
+heading: Ruby JIT, on by default.
+lede: >-
+  tebako switches the Ruby runtime's JIT on for you — ZJIT on Ruby 4.1 and
+  newer, YJIT on Ruby 3.1 through 4.0 — and leaves every explicit choice
+  alone. Nothing needs to be compiled on your machine.
+description: >-
+  Which Ruby lines get which JIT by default, how to check that it is on,
+  how to opt out for a packaged app or a managed run, how a slice owner
+  sets a default in the payload manifest, and what direct runtime-exe
+  invocation does not do.
+---
+
+// normative: spec 17 §2.2a (the loader's default interpreter JIT policy).
+// The Ruby-side mechanisms are upstream: RUBY_ZJIT_ENABLE / RUBY_YJIT_ENABLE,
+// the --zjit / --yjit options, and RubyVM::ZJIT.enable / RubyVM::YJIT.enable.
+
+== The short version.
+
+A tebako Ruby runtime ships with the JIT compiler compiled in — ZJIT from
+Ruby 4.1, YJIT from Ruby 3.1 — but upstream Ruby leaves both JITs
+switched off unless an environment variable or a command-line option asks
+for one. tebako's loaders make that choice for you at launch:
+
+[cols="2,1,2"]
+|===
+| Runtime language version | Default JIT | What the loader exports
+
+| Ruby 4.1 and newer
+| ZJIT
+| `RUBY_ZJIT_ENABLE=1`
+
+| Ruby 3.1 through 4.0
+| YJIT
+| `RUBY_YJIT_ENABLE=1`
+
+| Ruby before 3.1, non-Ruby engines, Windows
+| none
+| —
+|===
+
+Windows runtimes carry neither JIT: upstream Ruby's JIT support list has
+no Windows arm, and the published runtime manifest advertises no `yjit`
+or `zjit` capability there. The same manifest on macOS and Linux lists
+`capabilities: [yjit, zjit]` for Ruby 4.x, so tooling can inspect a
+runtime before running it.
+
+No Rust toolchain is involved at run time. The JIT's compiler is built
+into the interpreter executable by the runtime factory, where the Rust
+toolchain is present and pinned; the downloaded runtime is
+self-contained.
+
+== Seeing it is on.
+
+Ask Ruby directly:
+
+[source,console]
+----
+$ tebako run ruby -e 'puts RUBY_DESCRIPTION; p RubyVM::ZJIT.enabled?'
+ruby 4.1.0 (2026-12-26 revision 747f8fedc5) +ZJIT +PRISM [arm64-darwin23]
+true
+----
+
+The `+ZJIT` (`+YJIT` on older lines) marker in `RUBY_DESCRIPTION` or
+`ruby -v` appears exactly when the JIT is enabled. `RubyVM::ZJIT.enabled?`
+and `RubyVM::YJIT.enabled?` answer the same question from inside the
+process. Only one JIT can run at a time; asking for both makes Ruby exit
+with a warning.
+
+== Turning it off (or choosing the other JIT).
+
+Every explicit choice wins over the default. For a packaged application,
+set the standard Ruby variable in the environment you launch it with:
+
+[source,console]
+----
+$ RUBY_ZJIT_ENABLE=0 ./myapp                # Ruby 4.1+: disable ZJIT
+$ RUBY_YJIT_ENABLE=0 ./myapp                # Ruby 3.1–4.0: disable YJIT
+$ RUBYOPT=--disable=jit ./myapp             # disable the JIT for either line
+$ RUBY_YJIT_ENABLE=1 ./myapp                # Ruby 4.1: choose YJIT instead
+----
+
+Ruby reads `1`, `true` and `yes` as enabling a JIT; any other value is
+falsey and disables it. `RUBYOPT` and command-line options accept the
+usual Ruby JIT switches: `--yjit`, `--zjit`, `--disable=jit`,
+`--disable=zjit`, `--disable=yjit`, `--zjit-disable`, and `--yjit-disable`.
+On the runtime-own surface, pass those options on the command line:
+
+[source,console]
+----
+$ tebako run ruby --disable=jit -e 'puts RUBY_DESCRIPTION'
+$ tebako run ruby --yjit -e 'puts RUBY_DESCRIPTION'
+----
+
+A falsey setting for the *other* JIT does not suppress the line's default
+(for example, `RUBY_YJIT_ENABLE=0` on Ruby 4.1 leaves ZJIT on). Set the
+line's own variable, or `RUBYOPT=--disable=jit`, to turn the JIT off.
+
+== Slice owners: a per-payload default.
+
+A payload author can declare the JIT default for the slices they ship,
+through the payload manifest's `interp_env` map:
+
+[source,yaml]
+----
+# __tpkg__/manifest.yaml
+interp_env:
+  RUBY_ZJIT_ENABLE: "1"     # or "0" to keep this payload off the JIT
+----
+
+The loader exports the declared value unless the local user already has
+the same variable set, so a slice ships its intended default while the
+person running it keeps the final word. The same channel works for
+`RUBY_YJIT_ENABLE` and for other interpreter option defaults such as
+`PYTHON_JIT` and `JAVA_TOOL_OPTIONS`. Declaring either JIT variable —
+even as `"0"` — replaces the loader's built-in default for that run.
+
+== In code, or without the loader.
+
+Ruby's own API works unchanged: `RubyVM::ZJIT.enable` (Ruby 4.1+) and
+`RubyVM::YJIT.enable` switch the JIT on from inside the program. The
+`--zjit` and `--yjit` command-line options work when you invoke the
+interpreter executable yourself.
+
+One path does not receive the loader's default: **running the runtime
+executable directly**, with no tebako loader in front of it. A tebako
+runtime is two files — the interpreter executable and the environment
+image (`.tfs`) — and a manual invocation such as:
+
+[source,console]
+----
+$ TEBAKO_RUNTIME_IMAGE=/path/lib.tfs \
+    ~/.tebako/runtimes/ruby-4.1.0-0.18.0-linux-gnu-x86_64/tebako-runtime-0.18.0-ruby-4.1.0-linux-gnu-x86_64 -e 'p 1'
+----
+
+starts the interpreter directly. The driver inside it mounts the image
+and rewrites the arguments, but by design it does not choose interpreter
+options for you. That invocation behaves like stock
+upstream Ruby: JIT off until you ask for it with `RUBY_ZJIT_ENABLE=1`,
+`--zjit`, or the equivalent. For the default-on behaviour, launch the
+runtime through a pressed package, a shim, or `tebako run ruby`.
+
+== A note on performance.
+
+YJIT is the mature compiler and remains the default on Ruby 3.1–4.0;
+ZJIT is Ruby 4.1's compiler and is the default there. JIT benefit depends
+on the workload: long-running and hot-loop-heavy processes gain the most,
+while short one-shot commands may not amortise compilation. Our measured
+comparisons are in the
+link:/blog/2026-09-09-tebako-v2-runtime-variants-benchmarks/[runtime
+variants benchmark] and the
+link:/blog/2026-09-10-tebako-v2-python-jit-benchmarks/[JIT benchmark]
+posts; if a workload measures better with the other compiler, pick it
+explicitly with `RUBY_YJIT_ENABLE=1` (on Ruby 4.1) or `RUBY_ZJIT_ENABLE=1`
+(on Ruby 4.0).
+
+== Related reading.
+
+The dispatch chain is described in
+link:/docs/architecture/dispatch/[Dispatch], the handoff environment in
+link:/docs/reference/environment/[Environment variables], and runtime
+selection in link:/docs/guides/choose-runtime/[Choose and use a runtime].

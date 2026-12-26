@@ -71,6 +71,7 @@ export const DOCS_SECTIONS: DocsSection[] = [
       { label: 'Run a packaged app', href: '/docs/guides/run/', status: 'live' },
       { label: "A runtime's own commands", href: '/docs/guides/runtimes/', status: 'live' },
       { label: 'Choose and use a runtime', href: '/docs/guides/choose-runtime/', status: 'live' },
+      { label: 'Ruby JIT (YJIT and ZJIT)', href: '/docs/guides/ruby-jit/', status: 'live' },
       { label: 'Package a Ruby app', href: '/docs/guides/package-ruby/', status: 'live' },
       { label: 'Package a Rails app', href: '/docs/guides/package-rails/', status: 'live' },
       { label: 'Create a data payload', href: '/docs/guides/data-payload/', status: 'live' },
