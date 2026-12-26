@@ -18,8 +18,8 @@ description: >-
 
 == The short version.
 
-A tebako Ruby runtime ships with the JIT compiler compiled in — ZJIT from
-Ruby 4.1, YJIT from Ruby 3.1 — but upstream Ruby leaves both JITs
+A tebako Ruby runtime ships with its JIT compiler compiled in — YJIT on
+Ruby 3.1 and newer, ZJIT on Ruby 4.x — but upstream Ruby leaves both JITs
 switched off unless an environment variable or a command-line option asks
 for one. tebako's loaders make that choice for you at launch:
 
