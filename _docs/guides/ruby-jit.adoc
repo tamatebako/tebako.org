@@ -166,9 +166,12 @@ publishes it as a sibling runtime line with a `-jit` suffix:
 keys. Those lines build CPython with `--enable-experimental-jit`, which
 compiles the JIT in and switches it on by default; choosing a `-jit` line
 is the opt-in, and the plain line is the same source built without the
-JIT. Turn it off with `PYTHON_JIT=0`. Python 3.14 and newer answer from
-inside the process; 3.13 has no in-process introspection, so read the
-configure flag from `sysconfig`.
+JIT. Turn it off with `PYTHON_JIT=0`. Name the jit line exactly in a
+requirement or pin (`= 3.14.7-jit`, or `python: "3.14.7-jit"`), because a
+plain range such as `~> 3.14.0` resolves the plain line — the plain twin
+ranks above its flavor. Python 3.14 and newer answer from inside the
+process; 3.13 has no in-process introspection, so read the configure flag
+from `sysconfig`.
 
 [source,console]
 ----
