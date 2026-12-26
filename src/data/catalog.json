@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-25T22:59:11.283Z",
+  "generated_at": "2026-12-26T00:56:41.336Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 34,
   "payloads": [
@@ -625,49 +625,45 @@
       "name": "ruby",
       "kind": "runtime",
       "engine": "ruby",
-      "default_version": "4.0.10-0.17.26",
-      "version_count": 281,
+      "default_version": "4.1.0-0.18.0",
+      "version_count": 282,
       "latest": {
-        "version": "4.0.10-0.17.26",
+        "version": "4.1.0-0.18.0",
         "platforms": {
           "universal": false,
           "triplets": {
             "aarch64-linux-gnu": {
-              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-linux-gnu-arm64",
-              "size_bytes": null
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-gnu-arm64",
+              "size_bytes": 109044936
             },
             "aarch64-linux-musl": {
-              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-linux-musl-arm64",
-              "size_bytes": null
-            },
-            "aarch64-macos": {
-              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-macos-arm64",
-              "size_bytes": 52358080
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-musl-arm64",
+              "size_bytes": 78240008
             },
             "aarch64-windows-ucrt": {
-              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-windows-ucrt-arm64",
-              "size_bytes": null
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-windows-ucrt-arm64",
+              "size_bytes": 61240
             },
             "x86_64-linux-gnu": {
-              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-linux-gnu-x86_64",
-              "size_bytes": null
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-gnu-x86_64",
+              "size_bytes": 111214120
             },
             "x86_64-linux-musl": {
-              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-linux-musl-x86_64",
-              "size_bytes": null
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-musl-x86_64",
+              "size_bytes": 81152072
             },
             "x86_64-macos": {
-              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-macos-x86_64",
-              "size_bytes": 56948064
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-macos-x86_64",
+              "size_bytes": 57852960
             },
             "x86_64-windows-ucrt": {
-              "artifact": "tebako-runtime-0.17.26-ruby-4.0.10-windows-ucrt64",
-              "size_bytes": null
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-windows-ucrt64",
+              "size_bytes": 97040
             }
           }
         },
-        "release_ref": "tfs:github:tamatebako/tebako-runtime-ruby:v0.17.26-ruby4.0-macos",
-        "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.17.26-ruby4.0-macos",
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-ruby:v0.18.0",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0",
         "signed": false,
         "entrypoints": [],
         "runtime_requirement": null
