@@ -25,7 +25,7 @@ Ruby 4.1.0 is released today, and tebako supports it on release day. The ruby ru
 
 == Highlights
 
-* **Ruby 4.1.0 on release day.** The 0.18.0 runtime line ships the interpreter pair for all eight platform triplets, with YJIT and ZJIT on POSIX and the same capability split as the 4.0 line on Windows.
+* **Ruby 4.1.0 on release day.** The 0.18.0 runtime line ships the interpreter pair for all eight platform triplets, with YJIT and ZJIT compiled in on POSIX; Windows carries the interpreter without the JIT compilers, as on the 4.0 line.
 * **Dual classical and post-quantum signatures.** Every released part carries an OpenPGP signature and a composite ML-DSA-65 + Ed25519 arm, verified together and failing closed when either arm is missing.
 * **Self-locating packages.** `TEBAKO_PACKAGE_PATH` gives a packaged application the resolved path of its own package file, child processes inherit it, and atomic replacement works on every platform.
 * **Nested packages and confined runs.** A pressed payload can spawn another pressed package without its runtime namespace leaking, and deny-by-default jails boot preload-shim runtimes again.
@@ -47,7 +47,7 @@ The patched-interpreter layer adapts ruby to the loader, and ruby 4.1 moved thre
 * The prism compiler integration uses the new source API for memory-backed files.
 * A digest linkage patch from earlier lines is gone, because upstream ruby 4.1 already carries equivalent handling.
 
-The series was prepared against the 4.1 preview releases and re-verified against the final tarball on release day, including compile checks on the macOS and Windows toolchains. Ruby 4.1 also enables YJIT and ZJIT by default when a Rust toolchain is available; the runtime factory's capability table matches that split, with the JIT tiers on POSIX platforms and without them on Windows, as on the 4.0 line.
+The series was prepared against the 4.1 preview releases and re-verified against the final tarball on release day, including compile checks on the macOS and Windows toolchains. Upstream Ruby 4.1 builds YJIT and ZJIT into the interpreter only when a Rust toolchain is present at compile time, so the runtime factory pins its own Rust toolchain during the build. Every POSIX 4.1 runtime therefore carries both compilers, and nothing on your machine compiles or needs Rust at run time.
 
 == Using Ruby 4.1
 
@@ -59,6 +59,12 @@ $ tebako press -R 4.1.0 --root . -p myapp
 ----
 
 Payloads that resolve their runtime by requirement continue to work without changes: a pure-ruby payload declaring a range that includes 4.1 resolves the newest compatible cached runtime, or downloads and verifies the 4.1 pair on first run. Payloads with native extensions bind to the interpreter's ABI line, so they are pressed per line; the variant suffix on the payload version keeps both lines of the same application installable side by side, and the install pin chooses which interpreter runs.
+
+== JIT on by default
+
+Upstream Ruby leaves its JIT compilers opted in: YJIT and ZJIT are compiled into the interpreter but stay idle until a flag or an environment variable turns them on. Starting with tebako v2.8.111, every loader — pressed packages, managed shims, and `tebako run ruby` — enables the right compiler by default: ZJIT on Ruby 4.1 and later, YJIT on Ruby 3.1 through 4.0. That is the configuration the benchmarks below used, and it travels with the launch, so there is nothing to configure. The v2.8.110 product linked in this post predates the default; set `RUBY_ZJIT_ENABLE=1` on Ruby 4.1 or `RUBY_YJIT_ENABLE=1` on the 3.x and 4.0 lines to turn a compiler on there.
+
+The default is a default, not a mandate. `RUBY_ZJIT_ENABLE=0`, `RUBY_YJIT_ENABLE=0`, or `RUBYOPT=--disable=jit` turns the JIT off; `--yjit` or `--zjit` chooses a compiler explicitly; and a payload author can declare the same variables in the slice manifest's `interp_env`. Explicit settings always win, nested packages do not fight over the value, and Windows runtimes carry no JIT compiler to enable. Running a runtime executable directly, with no loader in front, also stays with upstream's off-by-default behaviour. The [Ruby JIT guide](/docs/guides/ruby-jit/) walks through every switch and what each Ruby line supports.
 
 == Dual classical and post-quantum release signatures
 
