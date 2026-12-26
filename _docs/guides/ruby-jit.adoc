@@ -155,6 +155,43 @@ posts; if a workload measures better with the other compiler, pick it
 explicitly with `RUBY_YJIT_ENABLE=1` (on Ruby 4.1) or `RUBY_ZJIT_ENABLE=1`
 (on Ruby 4.0).
 
+== Python and the other runtimes.
+
+The loader default is Ruby-specific because the other runtimes either
+choose at build time or leave their JIT on by default.
+
+*Python.* CPython 3.13 added a copy-and-patch JIT (PEP 744), and tebako
+publishes it as a sibling runtime line with a `-jit` suffix:
+`3.13.15-jit` and `3.14.7-jit`, on the four linux-gnu and macOS platform
+keys. Those lines build CPython with `--enable-experimental-jit`, which
+compiles the JIT in and switches it on by default; choosing a `-jit` line
+is the opt-in, and the plain line is the same source built without the
+JIT. Turn it off with `PYTHON_JIT=0`. Python 3.14 and newer answer from
+inside the process; 3.13 has no in-process introspection, so read the
+configure flag from `sysconfig`.
+
+[source,console]
+----
+$ TEBAKO_PYTHON_VERSION=3.14.7-jit tebako run python -c 'import sys; print(sys._jit.is_enabled())'
+True
+$ PYTHON_JIT=0 TEBAKO_PYTHON_VERSION=3.14.7-jit tebako run python -c 'import sys; print(sys._jit.is_enabled())'
+False
+----
+
+There is no `-jit` line on Windows or musl: CPython's JIT target
+whitelist does not build there. Free-threaded Python builds are not
+published yet.
+
+*Always-on JITs.* Node.js and Bun (V8 and JavaScriptCore), Java on
+HotSpot and GraalVM, JRuby and TruffleRuby (the JVM and Graal), Julia
+(LLVM), and .NET (CoreCLR) have their JIT on by default in the
+interpreter itself. tebako does not change that, and the opt-out switch
+is the interpreter's own (`--jitless`, `-Xint`, and so on).
+
+*No JIT yet.* The PHP runtime builds the CLI without OPcache, so there is
+no PHP JIT to configure. R ships its bytecode compiler with no tracing
+JIT upstream, and Go, Rust, and Zig payloads are compiled ahead of time.
+
 == Related reading.
 
 The dispatch chain is described in
