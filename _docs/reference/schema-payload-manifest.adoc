@@ -74,7 +74,7 @@ The self-description every payload carries at +/__tpkg__/manifest.yaml:+ IDENTIT
 | The payload's own acceptance contracts, declared in-image: "given my declared needs, I do my one real thing". Any kind may declare checks (exec checks on executable/runtime slices — the latter with entry: self — structural checks on data slices).
 
 | `interp_env`
-| INTERPRETER-OPTION defaults owned by the slice author (RUBY_YJIT_ENABLE, PYTHON_JIT, JAVA_TOOL_OPTIONS, …): values the dispatcher exports into the runtime process at dispatch so the interpreter reads them at its own boot.
+| INTERPRETER-OPTION defaults owned by the slice author (RUBY_ZJIT_ENABLE, RUBY_YJIT_ENABLE, PYTHON_JIT, JAVA_TOOL_OPTIONS, …): values the dispatcher exports into the runtime process at dispatch so the interpreter reads them at its own boot.
 
 | `min_runtime_tebako`
 | The minimum tebako tooling version of the runtime this payload runs on.
@@ -520,7 +520,7 @@ grammar:
     key: "[A-Z_][A-Z0-9_]* — the shell-safe env-name grammar; a key outside it is a named manifest error at press/`tfs validate` (exit 65)"
     notes: >-
       tebako#559 (IMPLEMENTED 2026-10-07) — INTERPRETER-OPTION defaults owned by the
-      slice author (RUBY_YJIT_ENABLE, PYTHON_JIT, JAVA_TOOL_OPTIONS, …):
+      slice author (RUBY_ZJIT_ENABLE, RUBY_YJIT_ENABLE, PYTHON_JIT, JAVA_TOOL_OPTIONS, …):
       values the dispatcher exports into the runtime process at dispatch
       so the interpreter reads them at its own boot. MECE against
       provides' `env:` (the runtime kind's composed process-env

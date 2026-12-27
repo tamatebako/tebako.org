@@ -152,6 +152,7 @@ The image is not a sandbox by itself. Host paths remain reachable unless a polic
 
 The manifest model, field by field, is the link:/docs/reference/manifest/[manifest reference]. An application with a build step and a writable state directory — a Rails application, for example — is described in link:/docs/guides/package-rails/[Package a Rails app].
 
-See also: link:/docs/guides/data-payload/[Create a data payload] ·
+See also: link:/docs/guides/ruby-jit/[Ruby JIT (YJIT and ZJIT)] ·
+link:/docs/guides/data-payload/[Create a data payload] ·
 link:/docs/guides/publish/[Publish to your own registry] ·
 link:/docs/architecture/anatomy/[Anatomy of a package].
