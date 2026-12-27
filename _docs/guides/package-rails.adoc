@@ -18,7 +18,7 @@ description: >-
 
 [NOTE]
 ====
-This guide is the reference for a production application. The tutorial in link:/blog/2026-09-05-basic-payloads-rails-sinatra/[Package a Rails or Sinatra application] walks the same path with a sample application and shows the output of every step.
+This guide is the reference for a production application. The link:/blog/2026-09-05-basic-payloads/[Basic payloads] tutorial chapter on Rails and Sinatra walks the same path with a sample application and shows the output of every step.
 ====
 
 == Why a Rails application needs more than a script

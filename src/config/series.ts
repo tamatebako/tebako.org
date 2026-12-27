@@ -11,48 +11,51 @@ export interface Series {
   entries: SeriesEntry[]
 }
 
-// The single source of truth for blog series: which posts belong to a
-// series, in what order, and how each entry is labelled. Posts declare
-// membership in their frontmatter (series + series_post); the adoc
-// loader renders the series box from this registry at build time.
+// The single source of truth for blog series: which chapters belong to a
+// series, in what order, and how each entry is labelled. A series is a
+// reading order over chapters; the three tutorials below each carry their
+// five chapters as anchored sections of one article (the per-chapter posts
+// were consolidated on 2026-12-28, and their URLs redirect to these
+// anchors). A post that still declares membership in its frontmatter
+// (series + series_post) gets the series box rendered by the adoc loader.
 export const SERIES: Record<string, Series> = {
   'tebako-v2-architecture': {
     id: 'tebako-v2-architecture',
     name: 'Tebako v2 architecture',
-    blurb: 'The v2 design in five parts: the three-part package, the runtime as an image, composition, the host boundary, and the trust behind every release.',
+    blurb: 'The v2 design in five chapters: the three-part package, the runtime as an image, composition, the host boundary, and the trust behind every release.',
     label: 'Architecture',
     entries: [
-      { title: 'The three-part package', href: '/blog/2026-09-05-architecture-three-part-package/' },
-      { title: 'The runtime as an image', href: '/blog/2026-09-05-architecture-runtime-as-image/' },
-      { title: 'Composition', href: '/blog/2026-09-05-architecture-composition/' },
-      { title: 'The host boundary', href: '/blog/2026-09-05-architecture-host-boundary/' },
-      { title: 'Trust and the release chain', href: '/blog/2026-09-05-architecture-trust-release-chain/' },
+      { title: 'The three-part package', href: '/blog/2026-09-05-tebako-v2-architecture/#architecture-three-part-package' },
+      { title: 'The runtime as an image', href: '/blog/2026-09-05-tebako-v2-architecture/#architecture-runtime-as-image' },
+      { title: 'Composition', href: '/blog/2026-09-05-tebako-v2-architecture/#architecture-composition' },
+      { title: 'The host boundary', href: '/blog/2026-09-05-tebako-v2-architecture/#architecture-host-boundary' },
+      { title: 'Trust and the release chain', href: '/blog/2026-09-05-tebako-v2-architecture/#architecture-trust-release-chain' },
     ],
   },
   'basic-payloads': {
     id: 'basic-payloads',
     name: 'Basic payloads',
-    blurb: 'The hands-on path: run your first package, build a data payload, package Ruby and Rails applications, and publish to your users.',
+    blurb: 'The hands-on path in five chapters: run your first package, build a data payload, package Ruby and Rails applications, and publish to your users.',
     label: 'Basic payloads',
     entries: [
-      { title: 'Run your first package', href: '/blog/2026-09-05-basic-payloads-run-first-package/' },
-      { title: 'Data payloads: make one, read one', href: '/blog/2026-09-05-basic-payloads-data-payload/' },
-      { title: 'Package a Ruby application', href: '/blog/2026-09-05-basic-payloads-ruby-application/' },
-      { title: 'Package a Rails or Sinatra application', href: '/blog/2026-09-05-basic-payloads-rails-sinatra/' },
-      { title: 'Publish to your users', href: '/blog/2026-09-05-basic-payloads-publish/' },
+      { title: 'Run your first package', href: '/blog/2026-09-05-basic-payloads/#basic-run' },
+      { title: 'Data payloads: make one, read one', href: '/blog/2026-09-05-basic-payloads/#basic-data-payload' },
+      { title: 'Package a Ruby application', href: '/blog/2026-09-05-basic-payloads/#basic-ruby-application' },
+      { title: 'Package a Rails or Sinatra application', href: '/blog/2026-09-05-basic-payloads/#basic-rails-sinatra' },
+      { title: 'Publish to your users', href: '/blog/2026-09-05-basic-payloads/#basic-publish' },
     ],
   },
   'advanced-payloads': {
     id: 'advanced-payloads',
     name: 'Advanced payloads',
-    blurb: 'The deeper toolkit: tracing what a payload touches, jailing it, the image toolbox, native code, and a complete packaging of Metanorma.',
+    blurb: 'The deeper toolkit in five chapters: tracing what a payload touches, jailing it, the image toolbox, native code, and a complete packaging of Metanorma.',
     label: 'Advanced payloads',
     entries: [
-      { title: 'Trace: see what your payload touches', href: '/blog/2026-09-05-advanced-payloads-trace/' },
-      { title: 'Jails and profiles: decide what it may touch', href: '/blog/2026-09-05-advanced-payloads-jails-profiles/' },
-      { title: 'The image toolbox', href: '/blog/2026-09-05-advanced-payloads-image-toolbox/' },
-      { title: 'Runtimes and native code', href: '/blog/2026-09-05-advanced-payloads-runtimes-native/' },
-      { title: 'packed-mn: one download, any document', href: '/blog/2026-09-05-advanced-payloads-packed-mn/' },
+      { title: 'Trace: see what your payload touches', href: '/blog/2026-09-05-advanced-payloads/#advanced-trace' },
+      { title: 'Jails and profiles: decide what it may touch', href: '/blog/2026-09-05-advanced-payloads/#advanced-jails' },
+      { title: 'The image toolbox', href: '/blog/2026-09-05-advanced-payloads/#advanced-image-toolbox' },
+      { title: 'Runtimes and native code', href: '/blog/2026-09-05-advanced-payloads/#advanced-runtimes-native' },
+      { title: 'packed-mn: one download, any document', href: '/blog/2026-09-05-advanced-payloads/#advanced-packed-mn' },
     ],
   },
 }

@@ -22,8 +22,8 @@ excerpt: >-
 
 = The trust chain is live: signed releases, signed payloads, zero-setup verification
 
-The link:/blog/2026-09-05-architecture-trust-release-chain/[architecture
-series] ended with the trust model as a design: verification at install
+The link:/blog/2026-09-05-tebako-v2-architecture/#architecture-trust-release-chain[architecture
+tutorial] ended with the trust model as a design: verification at install
 and never per run, unsigned as a first-class case, and fail-closed as an
 option. As of tebako v2.6.0, that design has shipped as a demonstrated
 feature set. This post is the announcement, with the evidence.
@@ -213,6 +213,6 @@ The following is *not* done, and it is named here plainly:
 Verify the tebako download against the
 link:/docs/reference/trust-anchor/[trust anchor], flip
 `TEBAKO_REQUIRE_SIGNED=1` on, and install something signed. The concept
-posts are in the
-link:/blog/2026-09-05-architecture-trust-release-chain/[architecture
-series]; as of v2.6.0, the concept is enforced.
+chapters are in the
+link:/blog/2026-09-05-tebako-v2-architecture/#architecture-trust-release-chain[architecture
+tutorial]; as of v2.6.0, the concept is enforced.

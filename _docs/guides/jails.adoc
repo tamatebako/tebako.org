@@ -18,7 +18,7 @@ description: >-
 
 [NOTE]
 ====
-This guide is part 2 of the link:/blog/2026-09-05-advanced-payloads-jails-profiles/[Advanced payloads] tutorial. The blog chapter derives a jail from a failing run.
+This guide is the reference for the jails and profiles chapter of the link:/blog/2026-09-05-advanced-payloads/[Advanced payloads] tutorial, which derives a jail from a failing run.
 ====
 
 == What a jail is not.

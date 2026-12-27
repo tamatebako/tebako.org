@@ -1,0 +1,583 @@
+---
+layout: post
+title:  "Advanced payloads: trace, jails, the image toolbox, native code, and packed-mn"
+date:   2026-09-05 04:00:00 +0800
+categories:
+  - tebako
+  - packaging
+  - tutorial
+author:
+  name: The Tebako team
+  email: open.source@ribose.com
+  social_links:
+    - https://github.com/tamatebako
+excerpt: >-
+  The advanced payloads tutorial in one article: what a payload touches
+  and how to see it, the jail that decides what it may touch, the image
+  formats and the mount machinery, runtimes and native code, and
+  packed-mn — the payload that exercises every part of the model at once.
+---
+
+The advanced tutorial picks up where the
+link:/blog/2026-09-05-basic-payloads/[basic payloads tutorial] ended. Its
+five chapters answer the questions a packaged application raises once it
+runs: what it touches on the machine, who decides what it may touch, how
+its bytes are stored and mounted, which runtime executes it, and what the
+whole model looks like on a payload that uses every part of it.
+
+The chapters run in order and each hands the next its subject:
+
+. link:#advanced-trace[Trace: see what your payload touches]
+. link:#advanced-jails[Jails and profiles: decide what it may touch]
+. link:#advanced-image-toolbox[The image toolbox]
+. link:#advanced-runtimes-native[Runtimes and native code]
+. link:#advanced-packed-mn[packed-mn: one download, any document]
+
+[[advanced-trace]]
+== Trace: see what your payload touches
+
+[NOTE]
+====
+Reference guide: link:/docs/guides/trace/[Trace a packaged app].
+====
+
+The first subject is the question every packaged application eventually
+raises: what the payload actually touches on the machine. The `tebako
+trace` commands answer it with evidence rather than guesses.
+
+++++
+<figure role="img" aria-label="Two diagrams: how trace cover subtracts an outside capture from the inside stream, and how payload checks run">
+<svg viewBox="0 0 840 350" style="width:100%;height:auto;font-family:var(--font-mono,monospace);" xmlns="http://www.w3.org/2000/svg">
+  <title>trace cover and payload checks</title>
+  <defs>
+    <marker id="t3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-text-3,#96abb8)"/>
+    </marker>
+    <marker id="t3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-accent,#c36242)"/>
+    </marker>
+  </defs>
+  <rect x="10" y="18" width="400" height="314" rx="12" style="fill:var(--tb-c-bg-soft,#fdf9e8);stroke:var(--tb-c-divider,#ddd);stroke-width:1"/>
+  <text x="30" y="44" style="font-size:12px;fill:var(--tb-c-text-3,#7a8b94)">tebako trace cover — what escaped the mounts</text>
+  <rect x="30" y="62" width="170" height="56" rx="8" style="fill:none;stroke:var(--tb-c-text-3,#96abb8);stroke-width:1.5"/>
+  <text x="115" y="84" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">inside stream</text>
+  <text x="115" y="100" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">TEBAKO_TRACE=*.jsonl</text>
+  <rect x="30" y="168" width="170" height="56" rx="8" style="fill:none;stroke:var(--tb-c-text-3,#96abb8);stroke-width:1.5"/>
+  <text x="115" y="190" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">outside capture</text>
+  <text x="115" y="206" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">retrace / procmon</text>
+  <line x1="200" y1="90" x2="238" y2="124" style="stroke:var(--tb-c-text-3,#96abb8);stroke-width:1.5" marker-end="url(#t3a)"/>
+  <line x1="200" y1="196" x2="238" y2="162" style="stroke:var(--tb-c-text-3,#96abb8);stroke-width:1.5" marker-end="url(#t3a)"/>
+  <rect x="240" y="112" width="150" height="62" rx="10" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:1.8"/>
+  <text x="315" y="138" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">tebako trace cover</text>
+  <text x="315" y="154" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">outside minus inside</text>
+  <line x1="315" y1="174" x2="315" y2="206" style="stroke:var(--tb-c-accent,#c36242);stroke-width:1.5" marker-end="url(#t3b)"/>
+  <rect x="220" y="208" width="190" height="66" rx="8" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:1.5;stroke-dasharray:5 4"/>
+  <text x="315" y="230" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-accent,#c36242)">escapes: files touched</text>
+  <text x="315" y="246" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-accent,#c36242)">below the mounts,</text>
+  <text x="315" y="262" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-accent,#c36242)">straight on the host</text>
+  <text x="210" y="308" style="font-size:10px;fill:var(--tb-c-text-3,#7a8b94)">exit 0 = no escapes · exit 1 = the list</text>
+  <rect x="430" y="18" width="400" height="314" rx="12" style="fill:var(--tb-c-bg-soft,#fdf9e8);stroke:var(--tb-c-divider,#ddd);stroke-width:1"/>
+  <text x="450" y="44" style="font-size:12px;fill:var(--tb-c-text-3,#7a8b94)">tebako check — does the payload work</text>
+  <rect x="450" y="62" width="170" height="56" rx="8" style="fill:none;stroke:var(--tb-c-text-3,#96abb8);stroke-width:1.5"/>
+  <text x="535" y="84" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">the manifest declares</text>
+  <text x="535" y="100" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">checks: entry, fixtures, expect</text>
+  <line x1="620" y1="90" x2="658" y2="90" style="stroke:var(--tb-c-text-3,#96abb8);stroke-width:1.5" marker-end="url(#t3a)"/>
+  <rect x="660" y="62" width="150" height="56" rx="10" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:1.8"/>
+  <text x="735" y="84" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">tebako check</text>
+  <text x="735" y="100" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">runs the real entrypoint</text>
+  <line x1="735" y1="118" x2="735" y2="146" style="stroke:var(--tb-c-accent,#c36242);stroke-width:1.5" marker-end="url(#t3b)"/>
+  <rect x="450" y="148" width="110" height="44" rx="8" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:1.5"/>
+  <text x="505" y="166" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-accent,#c36242)">PASS</text>
+  <text x="505" y="182" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-2,#4a5b66)">behavior is right</text>
+  <rect x="575" y="148" width="110" height="44" rx="8" style="fill:none;stroke:var(--color-gold,#f8b883);stroke-width:1.5"/>
+  <text x="630" y="166" text-anchor="middle" style="font-size:11px;fill:var(--color-gold,#f8b883)">SKIP</text>
+  <text x="630" y="182" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-2,#4a5b66)">prerequisite missing</text>
+  <rect x="700" y="148" width="110" height="44" rx="8" style="fill:none;stroke:var(--tb-c-accent-hover,#b4473c);stroke-width:1.5"/>
+  <text x="755" y="166" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-accent-hover,#b4473c)">FAIL</text>
+  <text x="755" y="182" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-2,#4a5b66)">exit 79, reason named</text>
+  <text x="630" y="230" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-3,#7a8b94)">a check fails only when its prerequisites</text>
+  <text x="630" y="246" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-3,#7a8b94)">are present and its behavior is wrong</text>
+  <text x="630" y="286" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-3,#7a8b94)">verification proves the bytes —</text>
+  <text x="630" y="302" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-3,#7a8b94)">a check proves the payload works</text>
+</svg>
+</figure>
+++++
+
+_Figure 1 — Trace cover compares an outside capture with the inside stream, and a payload check declares its own acceptance test (covered in the publish chapter of the basics tutorial)._
+
+=== Arm the stream
+
+One environment variable records every decision the runtime makes —
+each mount, open, dlopen, exec, and jail verdict — as structured JSON,
+identically on Linux, macOS, and Windows:
+
+[source,console]
+----
+$ TEBAKO_TRACE=/tmp/capture.jsonl ./myapp build
+----
+
+Tracing can never change how an application runs: if the capture
+channel fails, tebako prints a warning and nothing else happens.
+
+=== Draft a policy from a real run
+
+`tebako trace run` records a run and drafts the manifest fragment —
+the host paths touched, the files read through raw descriptors, the
+libraries loaded:
+
+[source,console]
+----
+$ tebako trace run ./myapp --capture run.jsonl --out draft.yaml -- build
+$ cat draft.yaml
+needs:
+  host:
+    - path: $HOME/.fontist
+      access: rw
+      why: ""
+----
+
+The draft is commented YAML. The operator reviews it, adjusts read and
+write access, and fills in every `why` — exactly the grant grammar that
+the next chapter binds.
+
+=== Name the failing step
+
+When a run misbehaves, `tebako trace explain` replays the capture
+through the chain of steps a file access passes — mount, manifest
+read, resolve, materialize, OS bind — and names the first step that
+failed. Exit 0 is a clean chain; exit 1 names the step.
+
+This chapter has shown what a payload touches, drafted its policy from a
+real run, and diagnosed a failure to a named step. The next chapter binds
+that policy.
+
+[[advanced-jails]]
+== Jails and profiles: decide what it may touch
+
+[NOTE]
+====
+Reference guide: link:/docs/guides/jails/[Set a jail policy].
+====
+
+The observe half of the boundary was the previous chapter. This chapter
+is the constrain half: profiles and jails — how the policy drafted above
+becomes the policy that runs, and what is enforced where.
+
+++++
+<figure role="img" aria-label="Diagram: profiles select a policy; the run binds it; record mode drafts grants">
+<svg viewBox="0 0 840 300" style="width:100%;height:auto;font-family:var(--font-mono,monospace);" xmlns="http://www.w3.org/2000/svg">
+  <title>Jails and profiles</title>
+  <defs>
+    <marker id="ja2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-text-3,#7a8b94)"/></marker>
+    <marker id="ja2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-accent,#c36242)"/></marker>
+  </defs>
+  <rect x="20" y="20" width="380" height="260" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="40" y="46" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">one payload, three profiles</text>
+  <rect x="40" y="70" width="160" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="120" y="88" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">profile: strict</text>
+  <text x="120" y="101" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">deny, nothing granted</text>
+  <rect x="40" y="130" width="160" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="120" y="148" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">profile: standard</text>
+  <text x="120" y="161" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">deny + declared needs</text>
+  <rect x="40" y="190" width="160" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="120" y="208" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">profile: open</text>
+  <text x="120" y="221" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">legacy escape hatch</text>
+  <line x1="200" y1="150" x2="250" y2="150" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#ja2)"/>
+  <rect x="252" y="110" width="130" height="80" rx="9" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:2.2"/>
+  <text x="317" y="142" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">one jail</text>
+  <text x="317" y="160" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">grammar</text>
+  <line x1="382" y1="150" x2="420" y2="150" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#ja2)"/>
+  <rect x="422" y="20" width="400" height="260" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="442" y="46" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">the run binds</text>
+  <rect x="442" y="70" width="360" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="622" y="88" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-1,#1a2b34)">TEBAKO_JAIL=deny · --jail deny:arg · jail.yaml</text>
+  <text x="622" y="101" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">env, flag, or baked manifest — precedence is fixed</text>
+  <rect x="442" y="150" width="360" height="80" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="622" y="174" text-anchor="middle" style="font-size:10.5px;fill:var(--tb-c-text-2,#4a5b66)">record mode drafts the grants:</text>
+  <text x="622" y="192" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-1,#1a2b34)">TEBAKO_JAIL=record tebako run ./myapp -- build</text>
+  <text x="622" y="210" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-1,#1a2b34)">tfs needs --from-journal ~/.tebako/journal.log</text>
+</svg>
+</figure>
+++++
+
+_Figure 2 — Profiles select a policy, the run binds it from env, flag, or manifest, and record mode drafts the grants from a real run._
+
+=== The grammar
+
+A jail policy has one setting and a list of grants:
+
+[source,yaml]
+----
+jail:
+  default: deny        # or open
+  mounts:
+    - path: $HOME/.fontist
+      access: rw
+      when: [macos]
+      why: "fontist caches and resolves fonts here"
+----
+
+Everything not granted is invisible to the process. The `why` is
+mandatory: a declaration that cannot explain itself does not parse.
+
+=== Binding, three ways
+
+The same policy binds from an environment variable, a command flag, or
+the manifest itself — `TEBAKO_JAIL=deny`, `--jail deny:arg`, or a
+baked `jail.yaml` — with a fixed precedence. Per-invocation flags win,
+so an operator can tighten any payload for one run without modifying
+the payload:
+
+[source,console]
+----
+$ tebako run ./myapp --jail deny -- --help
+$ tebako run ./myapp --mount "$HOME/sources:/work:ro" -- build /work
+----
+
+=== Draft, don't guess
+
+Record mode — the bridge from the previous chapter — turns a real run
+into the draft policy:
+
+[source,console]
+----
+$ TEBAKO_JAIL=record tebako run ./myapp -- build
+$ tfs needs --from-journal ~/.tebako/journal.log
+----
+
+=== One declaration, every platform
+
+The declaration is identical everywhere. On Linux and macOS the choke
+point sits in the filesystem layer; on Windows, enforcement moves to
+the spawn tier — executables materialize into a cache and start under
+the same policy computed from the same declarations.
+
+This chapter has decided, precisely and reviewably, what a payload may
+touch — on every platform tebako ships. The next chapter opens the
+images themselves.
+
+[[advanced-image-toolbox]]
+== The image toolbox
+
+Payloads are files, and files have formats. This chapter's subject is
+the image toolbox: the file formats a payload can take, and the mount
+machinery — multiple images and stacked mounts — that turns them into
+one filesystem for a process.
+
+++++
+<figure role="img" aria-label="Diagram: formats for the file, mounts for the process">
+<svg viewBox="0 0 840 350" style="width:100%;height:auto;font-family:var(--font-mono,monospace);" xmlns="http://www.w3.org/2000/svg">
+  <title>The image toolbox</title>
+  <defs>
+    <marker id="ja3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-text-3,#7a8b94)"/></marker>
+    <marker id="ja3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-accent,#c36242)"/></marker>
+  </defs>
+  <rect x="20" y="20" width="800" height="130" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="40" y="46" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">one payload — your choice of file format</text>
+  <rect x="40" y="60" width="180" height="60" rx="9" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:2.2"/>
+  <text x="130" y="84" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">limnifs</text>
+  <text x="130" y="102" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">the default write format</text>
+  <rect x="240" y="60" width="180" height="60" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="330" y="84" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">dwarfs</text>
+  <text x="330" y="102" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">high-density read format</text>
+  <rect x="440" y="60" width="180" height="60" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="530" y="84" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">zip</text>
+  <text x="530" y="102" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">the ubiquitous one</text>
+  <rect x="640" y="60" width="160" height="60" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5" stroke-dasharray="5 4"/>
+  <text x="720" y="84" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">auto</text>
+  <text x="720" y="102" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">detected by magic bytes</text>
+  <rect x="20" y="180" width="390" height="150" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="40" y="206" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">multi-mount</text>
+  <rect x="40" y="240" width="350" height="60" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="215" y="262" text-anchor="middle" style="font-size:10.5px;fill:var(--tb-c-text-2,#4a5b66)">several images, one process,</text>
+  <text x="215" y="280" text-anchor="middle" style="font-size:10.5px;fill:var(--tb-c-text-2,#4a5b66)">each at its declared path</text>
+  <rect x="430" y="180" width="390" height="150" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="450" y="206" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">stacked mounts</text>
+  <rect x="450" y="226" width="350" height="30" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="625" y="245" text-anchor="middle" style="font-size:10.5px;fill:var(--tb-c-text-1,#1a2b34)">base image /</text>
+  <rect x="470" y="260" width="310" height="30" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="625" y="279" text-anchor="middle" style="font-size:10.5px;fill:var(--tb-c-text-1,#1a2b34)">overlay at /opt/tool</text>
+  <rect x="490" y="294" width="270" height="30" rx="9" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:1.5"/>
+  <text x="625" y="313" text-anchor="middle" style="font-size:10.5px;fill:var(--tb-c-text-1,#1a2b34)">a writable seal on top</text>
+</svg>
+</figure>
+++++
+
+_Figure 3 — Formats choose how the bytes are stored; multi-mount brings several images into one process; stacked mounts layer them, longest prefix wins._
+
+=== The formats
+
+* *LimniFS* — the default write format. It balances density and mount
+  speed, and `tfs mkimage` writes it unless another format is named.
+* *DwarFS* — the high-density read format. It suits large, rarely
+  changing payloads where size matters most.
+* *Zip* — the widely supported format. It is slightly larger, mounts
+  anywhere, and opens with ordinary tools when tebako is not present.
+
+A payload names its format in its manifest, and readers detect it from
+the file's magic bytes, so no reader configuration is ever needed.
+What a payload *is* never depends on the format: the format answers
+exactly one question, namely how to read these bytes.
+
+=== Multi-mount
+
+A process mounts as many images as its composition declares, each at
+its own path — the application at `/`, the fonts at
+`/usr/share/fonts/acme`, a toolkit at `/opt/inkscape`. Mounts nest, and
+dispatch is by longest prefix, so a mounted toolkit can itself contain
+mounted images.
+
+=== Stacked mounts
+
+Any mount can carry an overlay — a writable seal declared at press
+time. Reads fall through to the base image; writes land in the seal
+and vanish when the process exits, unless the seal is committed. That
+is how a read-only payload supports a workload that must write, without
+ever mutating the base bytes.
+
+=== The verbs
+
+Everything is inspectable with the `tfs` commands introduced in the
+basics: `info`, `ls`, `cat`, `extract` — plus `mkimage` to create,
+`exec` to run a program inside an image, `needs` to draft policy from a
+journal, and `mount` to mount an image by hand.
+
+This chapter has chosen formats for what each does well, brought many
+images into one process, and placed writable work on a declared seal.
+The next chapter is about what runs inside: runtimes and native code.
+
+[[advanced-runtimes-native]]
+== Runtimes and native code
+
+The basics treated the runtime as the thing that resolves and mounts.
+This chapter treats it as a choice: which runtime engine to declare, and
+what happens when a payload contains compiled code. The second question
+is the reason tebako exists: *users never compile a gem.*
+
+++++
+<figure role="img" aria-label="Diagram: runtime engines are declarative choices; native gems compile once at press and ship per platform">
+<svg viewBox="0 0 840 340" style="width:100%;height:auto;font-family:var(--font-mono,monospace);" xmlns="http://www.w3.org/2000/svg">
+  <title>Runtimes and native code</title>
+  <defs>
+    <marker id="ja4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-text-3,#7a8b94)"/></marker>
+    <marker id="ja4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-accent,#c36242)"/></marker>
+  </defs>
+  <rect x="20" y="20" width="380" height="300" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="40" y="46" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">the runtime is a choice</text>
+  <rect x="40" y="66" width="340" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="210" y="84" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">engine: ruby (MRI)</text>
+  <text x="210" y="97" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">the default, ABI-line pinned</text>
+  <rect x="40" y="122" width="340" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="210" y="140" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">engine: jruby</text>
+  <text x="210" y="153" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">a JVM runtime, same two artifacts</text>
+  <text x="210" y="190" text-anchor="middle" style="font-size:10.5px;fill:var(--tb-c-text-2,#4a5b66)">one constraint grammar covers both;</text>
+  <text x="210" y="206" text-anchor="middle" style="font-size:10.5px;fill:var(--tb-c-text-2,#4a5b66)">the payload declares, tebako resolves</text>
+  <line x1="400" y1="160" x2="450" y2="160" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#ja4)"/>
+  <rect x="452" y="20" width="370" height="300" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="472" y="46" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">native gems, compiled once</text>
+  <rect x="472" y="56" width="330" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="637" y="74" text-anchor="middle" style="font-size:10.5px;fill:var(--tb-c-text-1,#1a2b34)">your gem with C extensions</text>
+  <line x1="637" y1="96" x2="637" y2="126" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#ja4a)"/>
+  <rect x="472" y="128" width="330" height="40" rx="9" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:2.2"/>
+  <text x="637" y="146" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">compiled at press, on your CI</text>
+  <text x="637" y="160" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">users never compile anything</text>
+  <line x1="637" y1="168" x2="637" y2="196" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#ja4a)"/>
+  <rect x="472" y="198" width="150" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="547" y="222" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-1,#1a2b34)">macos-arm64</text>
+  <rect x="642" y="198" width="150" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="717" y="222" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-1,#1a2b34)">macos-x86_64</text>
+  <rect x="472" y="246" width="150" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="547" y="270" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-1,#1a2b34)">linux-gnu / musl</text>
+  <rect x="642" y="246" width="150" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="717" y="270" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-1,#1a2b34)">windows-ucrt</text>
+  <text x="637" y="308" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-3,#7a8b94)">one file per triplet — prebuilt, verified, mounted</text>
+</svg>
+</figure>
+++++
+
+_Figure 4 — Runtime engines are declared, not configured; native gems compile once at press time and ship as prebuilt, verified files per platform._
+
+=== Runtime engines
+
+The manifest declares the engine; tebako resolves it:
+
+[source,yaml]
+----
+requires:
+  - kind: language
+    engine: ruby          # or jruby
+    constraint: "~> 3.3.0"
+----
+
+An MRI (Matz's Ruby Interpreter) runtime and a JRuby runtime are the
+same two artifacts — an interpreter executable and an environment
+image — under the same constraint grammar. A payload with native
+extensions pins an ABI line (`~> 3.3.0`) so that a runtime from the
+wrong line is a named error at startup, never a runtime crash.
+
+=== Native code, compiled once
+
+Gems with C extensions are the classic packaging problem: without
+help, every user needs a compiler toolchain, matching headers, and
+good fortune. Tebako moves the compilation to press time, on the
+packager's machine or CI:
+
+[source,console]
+----
+$ tebako press -r ./myapp -e bin/myapp -o dist/myapp \
+    --target macos-arm64 --target macos-x86_64 \
+    --target linux-gnu-x86_64 --target windows-ucrt-x86_64
+----
+
+Each target produces one file with its native gems compiled for that
+triplet. What users download is a prebuilt, SHA-256-verified binary
+that needs no compiler, no headers, and no toolchain. For payloads
+with no native code at all, one `universal` file covers every
+platform.
+
+This is the distribution model in one sentence: *the people who build
+a package compile it; the people who use it never do.*
+
+This chapter has chosen a runtime engine declaratively, pinned ABI lines
+for native payloads, and shipped compiled gems as binaries per
+platform. The last chapter shows all of it working at once, on a payload
+that exercises every part of the model.
+
+[[advanced-packed-mn]]
+== packed-mn: one download, any document
+
+The last subject in the tutorial is the whole stack at once: packed-mn,
+the single-executable Metanorma distribution — a Ruby application that
+drives a JVM, mounts Inkscape, and uses a declared Python tool from the
+host. Every concept from all three tutorials appears in this one
+package.
+
+++++
+<figure role="img" aria-label="Diagram: one Ruby process reaching Java, Inkscape, and Python through three declared mechanisms">
+<svg viewBox="0 0 840 330" style="width:100%;height:auto;font-family:var(--font-mono,monospace);" xmlns="http://www.w3.org/2000/svg">
+  <title>Ruby calls Java calls Python</title>
+  <defs>
+    <marker id="f3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-text-3,#96abb8)"/></marker>
+    <marker id="f3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-accent,#c36242)"/></marker>
+  </defs>
+  <rect x="40" y="108" width="230" height="96" rx="9" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:1.5;stroke-width:2"/>
+  <text x="155" y="146" text-anchor="middle" style="font-size:13px;fill:var(--tb-c-text-1,#1a2b34)">your packaged</text>
+  <text x="155" y="164" text-anchor="middle" style="font-size:13px;fill:var(--tb-c-text-1,#1a2b34)">Ruby process</text>
+  <text x="155" y="186" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-3,#7a8b94)">metanorma compile</text>
+  <line x1="270" y1="156" x2="324" y2="60" style="stroke:var(--tb-c-accent,#c36242);stroke-width:1.5" marker-end="url(#f3a)"/>
+  <rect x="330" y="26" width="470" height="66" rx="9" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:1.5"/>
+  <text x="565" y="50" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">Java — a spawned runtime</text>
+  <text x="565" y="67" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">the JVM exe + its env image are materialized</text>
+  <text x="565" y="81" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">and started under the same mounts</text>
+  <line x1="270" y1="156" x2="324" y2="156" style="stroke:var(--tb-c-accent,#c36242);stroke-width:1.5" marker-end="url(#f3a)"/>
+  <rect x="330" y="122" width="470" height="66" rx="9" style="fill:none;stroke:var(--tb-c-text-3,#96abb8);stroke-width:1.5"/>
+  <text x="565" y="146" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">Inkscape — a mounted payload</text>
+  <text x="565" y="163" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">one .tfs image mounted at /opt/inkscape,</text>
+  <text x="565" y="177" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">its files read through the VFS like local ones</text>
+  <line x1="270" y1="156" x2="324" y2="252" style="stroke:f3;stroke-width:1.5" marker-end="url(#f3a)"/>
+  <rect x="330" y="218" width="470" height="66" rx="9" style="fill:none;stroke:var(--tb-c-text-3,#96abb8);stroke-width:1.5" stroke-dasharray="5 4"/>
+  <text x="565" y="242" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">Python — a host tool</text>
+  <text x="565" y="259" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">the honest route: declared in the manifest as a need,</text>
+  <text x="565" y="273" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">used from the host, visible in the trace</text>
+  <text x="420" y="316" text-anchor="middle" style="font-size:10.5px;fill:var(--tb-c-text-3,#7a8b94)">three mechanisms, one rule: everything the process uses is declared</text>
+</svg>
+</figure>
+++++
+
+_Figure 5 — Three routes out of one packaged process: a spawned runtime, a mounted payload, and a declared host tool._
+
+=== The compile
+
+The following command compiles an OIML Recommendation written in
+Metanorma and outputs all four kinds of format:
+
+[source,console]
+----
+$ metanorma compile sources/r060/1/document.adoc
+# → document.xml  (191 KB)   the semantic XML
+# → document.html (225 KB)   the HTML rendering
+# → document.rxl  (11 KB)    the Relaton bibliographic extract
+# → document.pdf  (751 KB)   the print-ready PDF
+----
+
+=== How it maps
+
+The packed-mn executable is one tebako package; the table maps every
+piece of it to the tebako part it is and to where the piece lives at
+run time:
+
+[cols="2,3,3",options="header"]
+|===
+|What the user meets |Which tebako part it is |Where it lives
+
+|The executable the user downloads
+|The bootstrap, the stitched payload slots, and the trailer
+|One file — that is the whole download
+
+|Metanorma 1.16.9, with its 260 gems
+|Payload slice 1.16.9-8
+|Stitched into a slot inside the executable
+
+|Ruby 3.3
+|The runtime 0.16.21, named in the trailer
+|Downloaded once to `~/.tebako`, verified, shared by every package
+
+|OpenJDK 21 (Temurin 21.0.12), for mn2pdf and jing
+|Spawned runtime 2.1.5
+|Resolved from the registry into the store on first use
+
+|Inkscape, for figure rasterization
+|A mounted payload slice, declared as a dependency
+|Mounted at `/opt/inkscape` at run time
+
+|xml2rfc, for the IETF flavors
+|A declared *host tool* — used only if the host machine provides it
+|The host machine, stated openly in the manifest
+|===
+
+The manifest that declares it is the `requires:` grammar from the
+link:/blog/2026-09-05-tebako-v2-architecture/#architecture-composition[composition
+chapter of the architecture tutorial]; the JVM arrives by the
+spawned-runtime route, and Inkscape by the mounted-payload route,
+exactly as drawn above.
+
+=== The numbers
+
+The v2 composition is compared against the one-file executable it
+replaces, on the compile above:
+
+[cols="<4,>3,>3,>2", options="header"]
+|===
+| warm workload (n=5, median wall) | packed-mn v1.16.9 exe | tebako v2 managed + shim | v2 vs v1
+
+| `compile document.adoc -x html` | 51.9 s | 52.5 s | 1.01×
+| `compile document.adoc -x pdf` | 61.0 s | 67.1 s | 1.10×
+| `metanorma version` boot | 4.70 s | 4.06 s | 0.86×
+|===
+
+Peak RSS decreases on every row: html 1.38 → 1.22 GiB, pdf
+1.35 → 1.29 GiB, boot 0.99 → 0.76 GiB.
+
+[cols="<4,>3,>3", options="header"]
+|===
+| cold (fresh store, single run) | packed-mn v1.16.9 exe | tebako v2 managed
+
+| html compile | 119.1 s | 88.0 s
+| pdf compile | 145.4 s | 98.0 s
+| first `metanorma version` | (runtime baked at install) | 57.2 s
+|===
+
+The measurements used a MacBookPro18,2 (Apple M1 Max, 64 GB, macOS
+14.1.1), measured while idle; the document is mn-samples-oiml's OIML
+r060 (`ba74c74`), and outputs were verified as regenerated in every
+cell.
+
+=== Where the three tutorials end
+
+The link:/blog/2026-09-05-tebako-v2-architecture/[architecture
+tutorial] explains the model, the
+link:/blog/2026-09-05-basic-payloads/[basic payloads tutorial]
+reproduces it step by step, and this chapter has pushed the same model
+through its most demanding workload. Builders of equally demanding
+payloads are invited to report the experience in the
+https://github.com/tamatebako/tebako/issues[issue tracker].

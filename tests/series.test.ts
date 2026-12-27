@@ -19,15 +19,24 @@ function postFrontmatter(file: string): Record<string, unknown> {
 }
 
 describe('series registry (src/config/series.ts)', () => {
-  it('every entry resolves to a post file that declares matching membership', () => {
+  it('every entry resolves to a chapter in a post file', () => {
     const problems: string[] = []
     for (const series of Object.values(SERIES)) {
       series.entries.forEach((entry, i) => {
         const n = i + 1
-        const slug = entry.href.replace('/blog/', '').replace(/\/$/, '')
+        // An entry is either a whole post (`/blog/<slug>/`) or an anchored
+        // chapter inside one (`/blog/<slug>/#<anchor>`).
+        const [path, anchor] = entry.href.split('#')
+        const slug = path.replace('/blog/', '').replace(/\/$/, '')
         const file = join(ROOT, '_posts', `${slug}.adoc`)
         if (!existsSync(file)) {
           problems.push(`${series.id} #${n}: no post file at _posts/${slug}.adoc`)
+          return
+        }
+        if (anchor) {
+          if (!readFileSync(file, 'utf-8').includes(`[[${anchor}]]`)) {
+            problems.push(`${series.id} #${n}: no [[${anchor}]] anchor in _posts/${slug}.adoc`)
+          }
           return
         }
         const fm = postFrontmatter(file)

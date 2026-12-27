@@ -17,7 +17,7 @@ description: >-
 
 [NOTE]
 ====
-This guide is part 2 of the link:/blog/2026-09-05-basic-payloads-data-payload/[Basic payloads] tutorial. The blog chapter builds the fonts example step by step.
+This guide is the reference for the data payload chapter of the link:/blog/2026-09-05-basic-payloads/[Basic payloads] tutorial, which builds the fonts example step by step.
 ====
 
 == The directory layout.
