@@ -18,7 +18,9 @@ excerpt: >-
   library carries that line onto every host the project serves. The same
   span repaired the reader that fetches the registry listing the lines,
   the boot path under a deny jail, and the bun line that reaches every
-  POSIX host.
+  POSIX host — and this digest carries the per-version record of the
+  releases between, from the composition spectrum of v2.8.28 to the shim
+  claim of v2.8.78.
 ---
 
 = tebako v2.8.9 to v2.8.103: the interpreter line becomes the unit of a tebako release
@@ -31,7 +33,11 @@ onto every host the project serves. The same span repaired the two places
 where the line's machinery met the host — the reader that fetches the
 registry listing the lines, and the boot path taken under a deny jail.
 
-The per-version detail stays where it belongs: the
+The releases in between are recorded version by version further down:
+v2.8.28's composition spectrum, the entrypoint and syscall repairs of
+v2.8.62 through v2.8.64, the offline bundle of v2.8.74, the launch-time
+scan of v2.8.76, the helper directory of v2.8.79, and the shim claim of
+v2.8.78. Around them the
 https://github.com/tamatebako/tebako/releases[release list] lists every
 version, the
 https://github.com/tamatebako/tebako/compare/v2.8.9...v2.8.103[compare
@@ -203,6 +209,453 @@ engine, published with 484 assets and 242 signatures. Every one of these
 lines carries the same engine as v2.8.103 itself, so a runtime that
 declares a preload shim no longer dies under a deny jail at boot.
 
+== The rest of the line, version by version
+
+Eight releases between v2.8.28 and v2.8.79 each carry one subject worth
+recording in full, and the records below are where those subjects now
+live. Each is anchored at the version it names, so a link to any of the
+folded per-version posts lands on its own record.
+
+[[v2-8-28]]
+=== v2.8.28: one composition spectrum — fat, lean, and everything between
+
+A package format decides early how much it carries, and the decision is
+usually permanent: a self-contained package ships its runtime inside its
+own bytes and pays the size on every machine, while a runtime-resolving
+package ships small and pays a download on first run. v2.8.28 removes the
+permanence of that choice. The two shapes become two positions of one
+dial, and the dial has intermediate positions that name exactly which
+payload slices travel inside the package and which resolve at run time.
+
+The spectrum is one pipeline. The press writes a single package whose
+trailer carries a manifest of its parts, and `--embed` selects which
+parts are embedded as trailer slots: `--embed=all` is the
+self-contained shape, `--embed=metanorma,iso-codes` is a named middle
+position, and `--embed=none` is the fully resolved shape. The two names
+the tool has always accepted, fat and lean, remain as the ends of the
+same dial.
+
+What a package does not embed, it resolves at run time under a locked
+digest. The press records each shared slice's registry row and its
+SHA-256 pin in the package manifest; the loader fetches the slice by that
+pin on first run, verifies the bytes against the pin before they enter
+the store, and treats a mismatch as a trust failure rather than a
+download to be retried. A machine that is offline, or is run with
+`TEBAKO_OFFLINE=1`, answers from the cache or refuses with a named error,
+and never substitutes a different version for the locked one. The same
+lock governs the seeding direction: a package that carries a slice also
+seeds the machine-wide cache from its own bytes, so the second package
+that needs the slice finds it already present and verified.
+
+The factories were held to the same standard. The ruby runtime factory's
+registry renders each platform row with the release reference of the
+shard tag its bytes were published from, which is what lets a catalog
+larger than one release object's asset ceiling remain one logical
+registry — the live catalog's shard tags carry between 18 and 28 assets
+each against the platform limit of 1000. From this release the factory's
+publish pipeline validates every accumulated registry render with the
+product's own `tebako registry validate` reader before the registry
+update is proposed, so a render the product cannot parse stops the
+pipeline rather than reaching the catalog.
+
+The wave that completes the spectrum also emptied the project's issue
+tracker: thirty-five planned work items and every tracked defect across
+the product and its factories were dispositioned in the release line that
+v2.8.28 closes. Two of the closed items were feature requests whose
+premises had expired — the v1 gem's gemspec press path and the POSIX-only
+spawn limitation on Windows — and each was closed with the evidence of
+where the v2 architecture answers it. Run-time resolution fetches what the
+lock names and nothing else, so a package that must run without any
+network is still built with `--embed=all`, which remains the default for
+the project's own distributions.
+
+[[v2-8-62]]
+=== v2.8.62: an entrypoint that links to the interpreter is the interpreter
+
+v2.8.62 settles two shapes of one question — when a declared command is
+the interpreter and when it is a program the interpreter runs — and both
+defects were found by pressing a real runtime against a real entrypoint.
+
+`bunx --version` under a published bun runtime printed bun's own
+executable header (`1 | \x7fELF\x02\x01\x01\x02>…`) on five of the eight
+platform legs of the bun factory's roll. The wrapper chooses one of two
+forms for a declared name: the direct form, which is right when the
+entrypoint is the interpreter itself, and the composed form, which is
+right for everything else. The gate that chose between them compared the
+declared path with the interpreter's path literally, and `bunx` is a
+symbolic link to `bun`, so the two spellings differed, the direct form
+was refused, and bun was handed its own binary as source. The gate now
+asks the engine for identity instead of comparing spellings: both paths
+resolve through the link resolution the engine already owns — the chain
+follows through the mount router and stops with `ELOOP` at 32 hops — and
+the direct form follows when the canonical paths agree. The neighbouring
+case keeps its behaviour, because node's `bin/npm` is a link to a shebang
+script and still composes through the interpreter.
+
+Under preload, a link entry keeps its virtual spelling. The node factory's
+macOS smoke had answered `cannot materialize the entrypoint
+'/+__tfs__+/bin/npm' for the preloaded interpreter: Is a directory`. The
+preload mechanism bridges an entry token to a host twin so that an
+interpreter's exec heuristics see plain data at a plain path, which is
+right for a script and wrong for a link: a twin carries the target's
+bytes at a temporary host path, so `npm`'s own `require('../lib/cli.js')`
+resolved outside the image, where the directory it needed does not exist.
+The armed shim now serves the virtual spelling, and `realpath` answers the
+canonical target — exactly the surface node's module resolution asks for.
+
+The wrapper's suite gains both shapes: a fixture whose `bin/bunx` is a
+real symbolic link to the interpreter, asserting that the program is the
+interpreter's bytes and that the entrypoint is never an argument in the
+vector; and the preload-plus-link shape beside the exec-cache case. The
+end-to-end proof is the next runtime publish on each line — the node
+factory's `npm --version` smoke and the bun factory's `bunx --version`
+smoke are the two legs that failed. A package pressed against an earlier
+release on this line picks the change up through the runtime pair, so no
+payload needs rebuilding.
+
+[[v2-8-63]]
+=== v2.8.63: an entry is read where it lives
+
+Two defects sat on one surface — how the wrapper hands an entry to its
+interpreter — and both were found by a factory smoke rather than by a
+test of ours.
+
+The node factory's `npm` smoke failed on every official platform leg, and
+bun's six legs failed with the mirror-image error, because the wrapper
+materialized the entry to a host file whatever the entry was. A copy
+sitting alone in a temporary directory cannot satisfy the relative
+includes its program makes: node's `bin/npm` is fifty-four bytes whose
+entire body is `require('../lib/cli.js')`. A copy exists for the opposite
+case — a runtime whose file-runner spawn-execs its entry, where the
+spawned shebang would otherwise resolve through the kernel's `PATH` and
+the host decides which interpreter runs — and that is a property of the
+runtime and never of the file, because every entry inside an image is
+plain data with no execute bit. The runtime now declares the answer in
+its image layout: an entry is read through the mount, a runtime that
+needs a copy asks for one, and a value outside the grammar is refused by
+name with the exit code that names the image and the value.
+
+With the entry reaching the mount, node died one layer deeper:
+
+[source,console]
+----
+Assertion failed: (0) == (uv_fs_close(nullptr, &req, file, nullptr))
+----
+
+The interposition had replaced `close`, and on arm64 the C library's
+`close` is exactly that spelling, while the spelling the runtime's file
+operations actually use is a different one. Those calls went to the kernel
+with a descriptor the kernel had never issued and came back `EBADF`; on
+x86_64 the split runs the other way and was already covered, so arm64 had
+one spelling of the two. Both spellings now route to the shim on both
+architectures, and the failure path reports the errno under the debug
+switch, because an error carrying a code the caller never reads is how
+this stayed invisible for two releases.
+
+A pair minted by the node factory's own tooling from the published 24.22.1
+distribution, with this shim and launcher, answers `npm --version` with
+`11.19.1`. The wrapper's suite pins both delivery arms — an entry read
+through the mount, and a declared copy — beside the case where the entry
+is the interpreter itself, and the driver's library suite is 146 tests.
+
+[[v2-8-64]]
+=== v2.8.64: the calls a runtime makes behind libc's back
+
+Node's `npm` smoke failed on every Linux leg and passed on both macOS
+legs, with the same image on both sides: `Cannot find module
+'/+__tfs__+/bin/npm'`. The path is the mount's own spelling and the file is
+in it, so a tracer settles what the error cannot:
+
+[source,console]
+----
+statx(AT_FDCWD, "/__tfs__", AT_STATX_SYNC_AS_STAT, STATX_ALL, …) = -1 ENOENT
+close(1073741825)                                                = -1 EBADF
+----
+
+Both calls reached the kernel, which means neither the interposed `statx`
+nor the interposed `close` ran: the runtime asked the kernel directly.
+The reason is a library's own fast path. libuv probes `statx` once and,
+when the kernel answers, uses it for every stat it makes, through the
+`syscall` entry rather than through the C library's wrapper; node's own
+imports say the same from the other side, naming `__xstat`, `__lxstat`
+and `syscall` for the stat family. macOS has no such path, which is why
+the two platform families disagreed.
+
+v2.8.64 interposes the raw entry and routes the numbers a mounted tree
+can answer: `SYS_statx`, `SYS_newfstatat` and `SYS_fstat` for the three
+stat forms, `SYS_close` for the close, and `SYS_execve` for the exec
+materialization. Every other number forwards verbatim, and so does a
+routed number whose path is not inside a mount, so an ordinary host
+operation does not change because a package is running. One detail of the
+ABI is worth stating because it looks wrong at first: the interposition is
+a fixed seven-argument function. Linux caps a syscall's arguments at six,
+so that signature is identical to the variadic original for every call
+the kernel can answer, and a variadic definition is not expressible on
+stable Rust. The pre-arm arm forwards through a resolved entry, so the
+interposition cannot call itself while the shim boots.
+
+Two gaps the same investigation exposed land with it. A stat that honours
+the no-follow flag reports a link as a link, because module resolution
+walks a path and `bin/npm` is a link to `npm-cli.js`. And the directory
+listing is answered from the mount, because the C library implements it on
+its own internal `opendir`/`readdir` aliases that no preload can
+interpose — so `fs.readdir` answered `ENOENT` while `opendir` itself
+worked. What the release does not do is extend exec materialization into
+a fork or clone child, on purpose: the engine's backends own worker pools
+that do not survive a fork, which is the wedge the fork-child guard exists
+for. bun's `bunx` — a full copy of the interpreter, exec'd from a clone
+child — therefore still answered `ENOENT` until the entry resolved to the
+interpreter itself, which is the repair v2.8.62 records above.
+
+The proof is the two smokes that were red, on a Linux pair built from the
+previous release's assets with the new shim in front of it:
+
+[cols="2,3,3",options="header"]
+|===
+| probe | before | after
+
+| `npm --version`
+| `Cannot find module '/+__tfs__+/bin/npm'`
+| `11.19.1`
+
+| `npm --help`, `npm ls`
+| —
+| print, and walk the tree
+
+| a read from the image
+| `EBADF` at `fstat`, then at `close`
+| 2110 bytes
+
+| listing the root, `bin`, a nested package directory
+| `ENOENT`
+| 8, `[corepack, node, npm]`, 10
+|===
+
+macOS is unchanged by construction, because every added interposition is
+Linux-only and the shared bodies keep their existing callers.
+
+[[v2-8-74]]
+=== v2.8.74: a bundle that is offline by construction, and the shim that says so
+
+Three user-visible changes share one theme: an operation must either
+carry everything it needs or say, by name, what it is missing.
+
+A tebako bundle is the offline distribution form — a pre-seeded store,
+packed as an archive, that a machine with no network unpacks and runs
+from. The sealed-network proof, which builds such a bundle in a networked
+container and then compiles a Metanorma document in a second container
+started with no network namespace, caught a gap in that claim. A runtime
+entry that had been fetched lazily — a descriptor naming where the image
+lives, with the image bytes themselves still unfetched — could be packed
+into the bundle as-is, and the sealed dispatch then died at mount time
+with an input/output error, because the bytes the descriptor pointed at
+were not in the bundle. The packer now seals such an entry synchronously
+before staging it, fetching and verifying the image at bundle time by the
+same rule the explicit install verb already followed. Without the change
+the packed entry carries the descriptor and no image; with it the sealed
+image lands byte-identical to the published artifact, and the second
+container, which has no route to any network, completes the compile.
+
+A runtime that spawns a subprocess must sometimes hand the child a
+working directory, and when that directory lives inside the mounted image
+the child has no host path to change into — Metanorma invoking a Java
+tool is the standing example. The release adds the spawn-change-directory
+surface to the filesystem application programming interface: the runtime
+materializes the in-image directory to the host before the spawn, so the
+child starts in a real directory with real files. The product half is
+tamatebako/ruby#152; the interpreter half, which routes the affected spawn
+sites through the surface, shipped in the factory's current source line.
+
+The runtime-owning commands — the shims that put a tebako-provided `ruby`,
+`node` or similar on the command path — previously registered silently, so
+a machine could resolve `ruby` to tebako's read-only runtime when the
+operator expected the version manager's, and every mutating command
+against that runtime failed against its read-only filesystem. Three
+defects closed in the same week address that incident, which the team's
+own development machine hit: registering a shim that will shadow an
+existing command now prints a notice naming the conflict
+(https://github.com/tamatebako/tebako/issues/996[tebako#996]); a registered
+runtime-owning claim can be removed with an explicit verb, where
+previously no clean un-registration existed
+(https://github.com/tamatebako/tebako/issues/997[tebako#997]); and a
+command that would mutate the runtime's gem home, such as `gem install`
+against the shimmed Ruby, refuses by name with the reason instead of
+crashing against the read-only mount
+(https://github.com/tamatebako/tebako/issues/998[tebako#998]).
+
+The smaller repairs land with them: a bare image installed by a pin now
+lands under the identity its embedded manifest declares, rather than under
+a second entry derived from the pin
+(https://github.com/tamatebako/tebako/issues/999[tebako#999]), and the
+release pipeline's attestation step retries with backoff, removing a class
+of transient publication failures
+(https://github.com/tamatebako/tebako/issues/992[tebako#992]). The release
+also carries the benchmark covenant's producer, its release gate, and the
+covenant's calibration against the runtime suite's measured baselines
+(https://github.com/tamatebako/tebako/pull/1010[tebako#1010]): every budget
+cell bounds a statistic the suite actually produces, the fixed-cost axes
+are bounded in absolute units, and the per-call mount taxes are published
+at their measured values, so a clean run is green and only a regression
+trips the gate.
+
+[[v2-8-76]]
+=== v2.8.76: scanned once per build, not once per launch
+
+On macOS, every launch of a tebako-packaged application used to
+materialize each native extension onto a fresh per-process path under the
+system temporary directory. macOS treats code at a path it has never seen
+as code it has never scanned: XProtect and the system policy daemon price
+that first sight at roughly 350 to 650 milliseconds per extension, and the
+verdict dies with the per-process directory at exit. An application
+loading three extensions at startup paid between 1.2 and 1.7 seconds of an
+approximately two-second start to scans of bytes that had not changed
+since the image was built.
+
+Windows never paid this, for an unglamorous reason: its materializations
+are leave-in-place and content-keyed, because a loaded library cannot be
+unlinked there. macOS now uses the same shape. Extractions land in a
+persistent namespace under the execution cache, segregated by the image's
+own digest, so a rebuilt image never reads a stale extraction and a stable
+path lets the scan verdict survive across launches. The write is staged,
+hashed in flight, and verified before it installs; a cached copy is
+re-hashed against its record on every boot, and a copy that fails to match
+is wiped and re-extracted once rather than served. The measurable
+consequence is that a second launch of the same package skips both the
+extraction and the scan, and the first launch pays what it always paid.
+
+The same release fixes a quieter failure. A runtime whose working
+directory was presented as a relative spelling — the `.` of a spawned
+build rather than an absolute path — was answered by the virtual
+filesystem as if it were the root of the mounted namespace. The practical
+victim was the native-extension build itself: Ruby's `mkmf` probes the
+current directory for C sources, received the root listing, found no
+sources, and produced an extension with no library in it. The build was
+green and the gem was empty. A relative spelling now answers with the host
+directory it actually names, and the fix carries the regression test that
+fails on the old behavior.
+
+The release's gates all ran to green before publication: the full platform
+matrix built and shipped 164 assets, and the performance covenant's
+budgets held. The scan cost itself does not appear in a
+continuous-integration number, because the scanners belong to the host and
+not to the test; the evidence for the repair is the mechanism — the path
+no longer changes between launches — and the test suite proves the path's
+stability by reusing the same inode across two independent boots of one
+image.
+
+[[v2-8-79]]
+=== v2.8.79: the directory the helper actually lands in, and a release that reads its own benchmark
+
+A packaged Ruby application sometimes asks the interpreter to start a
+helper program and to change into a directory inside the package first —
+the sass compiler's embedded protocol is the instance that surfaced it,
+because it spawns its helper with exactly that instruction. On Windows the
+runtime prepares the helper's host copy in a scratch area and applies the
+directory change against the prepared layout. The preparation computes the
+scratch spelling from the in-package path, and the computation had a
+seam: when the in-package path arrives drive-qualified, as the Windows
+runtime's paths do, the join that should have placed the twin beneath the
+scratch root replaced the root instead. The directory change was then
+aimed at the in-package spelling — a path that exists only inside the
+mounted image, where no host process can change into it — and the helper
+never started. The failure was quiet, because the caller received an exit
+status and not an error that named the boundary.
+
+The repair moves the computation onto the flattening rule the download
+cache has used since its introduction, so the twin's host spelling is
+derived the same way everywhere it is prepared. The defect was found by
+instrumentation rather than by chance: the runtime factory's Windows
+suite includes the Metanorma document toolchain's HTML-to-XML check, which
+exercises the sass helper's spawn, and when the check began answering the
+silent status, a purpose-built rig separated three cases — a plain spawn,
+a directory change into a host directory, and a directory change into the
+mounted image — and named the third as the failing one. Both Ruby lines
+carry the repair: the runtime pairs in the v0.17.11 line, which publishes
+on this release, rebuild every series against it.
+
+The release is also the first whose own conclusion includes the
+performance covenant's verdict. Every release had dispatched the benchmark
+suite, and the suite's covenant — the per-axis budgets the numbers are
+judged against — had gated the suite's own fan-in since 2026-11-08,
+including a proof that an injected breach turns the gate red. What the
+release pipeline did not do until now is read that verdict into its own
+conclusion. The final gate now waits for the dispatched benchmark run,
+reads the covenant's verdict document, and fails the release on a breach,
+on a missing verdict, or on a stall past the named bound. The gate's first
+live exercise is this release's own run, which passed on the verdict
+rather than on the assumption. The platform matrix built and shipped 164
+assets, each covered by the published checksums, with the macOS installer
+legs signed and notarized under the Developer ID pair.
+
+[[v2-8-78-shim-claim]]
+=== v2.8.78: who may claim a name on PATH — the shim claim gains three tiers and an installer's vote
+
+v2.8.78 changes who decides what lands on PATH, and its subject is a
+question that package managers answer quietly and that a packaging system
+must answer in writing: when an install finishes, which command names on
+the user's PATH did it claim, and who got a say?
+
+The incident class is familiar to anyone who runs more than one toolchain
+manager. A payload that bundles an interpreter registers the commands its
+manifest declares, and an early line of the product registered all of
+them. A developer who installed such a payload to reach one command — a
+document toolchain, say — could find the payload's bundled `ruby`
+answering in place of the ruby that mise had installed for the project at
+hand, because the tebako shim directory stood first on PATH. The failure
+surfaced far from its cause, as a bundler crash in an unrelated worktree,
+and the machine's other shells inherited the same surprise.
+
+The release makes the claim path explicit, and each tier of it has
+exactly one owner. The payload author *declares* the complete inventory
+of commands the payload can dispatch, and that inventory is the only set
+`tebako run <name>` resolves against. The same author marks the
+*default-active* subset — the commands an unqualified install links — with
+the per-entrypoint `active` key, so a toolchain payload can ship
+sixty-six dispatchable commands while claiming only the two names its
+users expect. The installing user owns the third tier, the *linked* set:
+the names that actually hold a link in `~/.tebako/shims` on this machine.
+
+Each tier is a subset of the previous one, and the boundary between the
+second and the third is where the installer now has explicit instruments:
+
+[source,console]
+----
+$ tebako install metanorma --only-shims metanorma,mn2pdf   # link exactly these
+$ tebako install metanorma --no-shims                      # claim no PATH names
+----
+
+Naming a command the payload does not declare, or one the author marked
+inactive, is a named usage error rather than a silent skip. A PATH claim
+and the ability to run remain separate facts: `tebako run <name>`
+dispatches any declared command whether or not a shim exists for it,
+which is what `--no-shims` leaves behind.
+
+The linked set is adjustable without reinstalling. `tebako-shim hide
+<name>` removes one command's link while the payload stays installed, and
+`tebako-shim expose <name>` restores it. A hidden name stays hidden across
+reinstalls — the installer remembers the subtraction, so an upgrade does
+not re-claim a name the user freed — and the subtraction is printed once
+at install time. The shell integration itself gains a position:
+`tebako-shim install-shell` has always prepended the shim directory to
+PATH, which is the right default for a machine where tebako is the primary
+manager, and `--position append` puts the shim directory last instead, so
+a tebako shim answers only for names no earlier manager claims.
+
+The dispatch surface's rule set is unchanged where it matters and stricter
+where it was silent. Shim links remain an explicit act: a registry install
+registers the payload's default-active set because that is the install's
+point, a local-package install links only with the explicit `--shims`, and
+a run — of any package, ever — links nothing. The disable axis is
+orthogonal to all three tiers and composes with them, so a command can be
+linked yet disabled (the shim stands and dispatch refuses) or hidden yet
+enabled (the PATH name is free and `tebako run` answers). The same release
+makes the unplanned spawn boundary fail-closed on Windows: a child process
+the composition did not declare is refused by name under any real
+confinement, and the zero-ceremony press covers Python projects. The
+spawn half has its own feature article,
+link:/blog/2026-11-12-tebako-v2-8-78-spawn-stays-in-jail/[the spawn that
+stays in the jail, and the PATH that asks first].
+
 == What to adopt from this span
 
 Tebako CLI 2.8.102 and older cannot read the official aggregate registry.
@@ -222,6 +675,21 @@ or newer for that manifest. A user who wants the ruby 4.0 line pins
 the store's `config.yaml`; an unpinned install stays on the plain line.
 Anyone who has run a preload-shim runtime under `TEBAKO_JAIL` moves to
 v2.8.103 to get the boot path back.
+
+Three more adoptions come from the versions recorded above. A publisher
+who wants a package that runs with no network builds it with
+`--embed=all`, and a fleet that must not fetch at run time runs with
+`TEBAKO_OFFLINE=1`, which answers from the cache or refuses with a named
+error rather than substituting another version for the locked one. An
+installer who shares a machine with another toolchain manager links only
+the names it intends to claim (`tebako install <payload> --only-shims
+a,b`), hides a name it no longer wants (`tebako-shim hide <name>`), or
+puts the shim directory last (`tebako-shim install-shell --position
+append`), so a tebako payload never answers in place of a version
+manager's interpreter. And anyone who packages a runtime-owning payload
+gets the v2.8.74 notices: a registration that will shadow an existing
+command says so, and a claim that should no longer be there can be
+removed by name.
 
 == Where to verify
 
@@ -245,6 +713,10 @@ per-version record of the whole line.
 
 == Versions in this span
 
+A version below is either a link to the feature article written about it,
+or a link to its record further up in this digest; the dates are the
+release dates.
+
 [cols="1,1,3",options="header"]
 |===
 | Version | Date | Headline change
@@ -257,7 +729,7 @@ per-version record of the whole line.
 | 2026-09-19
 | signed delivery end to end: installers, signatures, enterprise networks, and the completed windows platform
 
-| link:/blog/2026-10-12-tebako-v2-8-28-composition-spectrum/[v2.8.28]
+| <<v2-8-28,v2.8.28>>
 | 2026-10-12
 | one composition spectrum: fat, lean, and everything between
 
@@ -269,23 +741,23 @@ per-version record of the whole line.
 | 2026-10-24
 | a declared command runs through its interpreter, and the jail gains the predicate it was missing
 
-| link:/blog/2026-10-25-tebako-v2-8-62-entrypoint-identity/[v2.8.62]
+| <<v2-8-62,v2.8.62>>
 | 2026-10-25
 | an entrypoint that links to the interpreter is the interpreter
 
-| link:/blog/2026-10-26-tebako-v2-8-63-entry-read-where-it-lives/[v2.8.63]
+| <<v2-8-63,v2.8.63>>
 | 2026-10-26
 | an entry is read where it lives
 
-| link:/blog/2026-10-27-tebako-v2-8-64-syscalls-behind-libc/[v2.8.64]
-| 2026-10-27
+| <<v2-8-64,v2.8.64>>
+| 2026-10-26
 | the calls a runtime makes behind libc's back
 
 | link:/blog/2026-11-08-tebako-v2-8-73-superblob-magic-read-once/[v2.8.73]
 | 2026-11-08
 | the superblob's magic number, read once
 
-| link:/blog/2026-11-09-tebako-v2-8-74-bundle-seal-shim-shadow/[v2.8.74]
+| <<v2-8-74,v2.8.74>>
 | 2026-11-09
 | a bundle that is offline by construction, and the shim that says so
 
@@ -293,7 +765,7 @@ per-version record of the whole line.
 | 2026-11-10
 | the PATH that gives the name back, and the proof set that closes
 
-| link:/blog/2026-11-11-tebako-v2-8-76-scanned-once-per-build/[v2.8.76]
+| <<v2-8-76,v2.8.76>>
 | 2026-11-11
 | scanned once per build, not once per launch
 
@@ -301,12 +773,12 @@ per-version record of the whole line.
 | 2026-11-12
 | the spawn that stays in the jail, and the PATH that asks first
 
-| link:/blog/2026-11-14-tebako-v2-8-79-directory-the-helper-lands-in/[v2.8.79]
+| <<v2-8-79,v2.8.79>>
 | 2026-11-14
 | the directory the helper actually lands in, and a release that reads its own benchmark
 
-| link:/blog/2026-11-15-tebako-v2-8-78-shim-claim-tiers/[v2.8.78]
-| 2026-11-15
+| <<v2-8-78-shim-claim,v2.8.78>>
+| 2026-11-12
 | who may claim a name on PATH: the shim claim gains three tiers and an installer's vote
 
 | [[v2-8-103]]https://github.com/tamatebako/tebako/releases/tag/v2.8.103[v2.8.103]

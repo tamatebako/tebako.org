@@ -26,6 +26,76 @@ The same lane is now documented for self-hosting. The new guide, link:/docs/guid
 
 The arrangement rests on one property of the distribution layer: bytes never change across transports. A payload mirrored from the public catalog into an organization's registry keeps its SHA-256 anchor and verifies against the publisher's published signature, because the organization re-serves exactly what the publisher shipped rather than a rebuild it must trust on its own authority. Mirroring is copying, and copying preserves the chain of custody — which means an organization's audit trail extends back to the publisher's signature rather than stopping at its own perimeter.
 
+== What the registry holds
+
+A self-hosted arrangement serves three kinds of artifacts and one index.
+The *payload slices* are the organization's own `.tfs` images and the
+public payloads it consumes, one per platform triplet per version. The
+*runtime pairs* are an interpreter executable and its environment image
+for each runtime version and platform triplet the organization runs. The
+*trust companions* are each artifact's `.sha256` anchor and detached
+signature, carried as additional tags of the same object so that the
+verification material travels with the bytes it covers. The *index* is one
+`tpkg-registry.yaml`, served anywhere convenient — the same registry, a git
+repository, or a static host — whose rows point at the organization's own
+locators.
+
+Mirroring is one step on a machine that can reach both sides. Install the
+payloads once, so the local store holds byte-identical copies with their
+anchors, and push each artifact onward under the tag grammar the index will
+reference: one repository per payload, one tag per version and triplet, and
+one `sha256-<hex>.asc` tag per signature, which is the form that lets a
+consumer fetch a signature knowing nothing but the artifact's hash:
+
+[source,text]
+----
+registry.corp.example/tebako/metanorma-cli:1.17.0-x86_64-linux-gnu
+registry.corp.example/tebako/metanorma-cli:1.17.0-aarch64-linux-gnu
+registry.corp.example/tebako/metanorma-cli:sha256-882fc586….asc
+----
+
+Any OCI client performs the push, because the artifacts are ordinary
+registry blobs. One rule governs the step: the push must preserve the bytes
+exactly, because a registry or proxy that recompresses or rewrites blobs
+breaks the anchor, and the verification steps name the break rather than
+papering over it. An organization that packages its own software with
+tebako publishes to its registry through the same grammar and skips the
+mirroring leg for those payloads.
+
+== The index, and what a machine points at
+
+The index is one YAML file whose rows mirror the public row's shape, with
+the `oci:` locator naming the organization's registry and the hash and
+signature fields carried over unchanged:
+
+[source,yaml]
+----
+- name: metanorma-cli
+  version: 1.17.0
+  entrypoints: [metanorma]
+  triplets:
+    x86_64-linux-gnu:
+      sha256: 882fc586…
+      oci: tfs+oci://registry.corp.example/tebako/metanorma-cli:1.17.0-x86_64-linux-gnu
+      signature: sha256-882fc586….asc
+----
+
+A machine registers that index once, in `~/.tebako/config.yaml`. Keeping
+the public registry in the list makes the organization's index an
+overlay: its rows win for the names it carries, and everything else
+resolves publicly. Removing the public entry pins resolution to the
+organization's index alone, which is the posture for a fleet that must
+install only what the organization serves.
+
+Authentication follows the habits the organization already has. The
+transport reads the docker credential store, so an operator who has run
+`docker login` against the registry needs no further configuration, and a
+continuous-integration runner keeps its credentials in the same
+configuration file in environment-indirected form, so the secret itself
+comes from the runner's secret store and never sits on disk. Credentials
+are confined to the host they belong to: a token for one registry is never
+sent to another.
+
 == What an organization does with it
 
 Three deployments are served directly. An enterprise whose perimeter forbids public fetches at run time mirrors the public payloads it consumes, adds its private payloads under the same grammar, and pins its fleet to its own index, with credentials confined to the host they belong to. A vendor that ships licensed software publishes its payloads to its customers' registries with its own key, and its registry rows declare the signer's fingerprint so that `TEBAKO_REQUIRE_SIGNED=1` fails closed on anything else. An operator of sealed networks combines the lane with `TEBAKO_OFFLINE=1`, which turns every run into cache-or-named-error after the initial seeding.

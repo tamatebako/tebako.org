@@ -21,7 +21,7 @@ description: >-
 
 [NOTE]
 ====
-This guide is part 1 of the link:/blog/2026-09-05-advanced-payloads-trace/[Advanced payloads] tutorial. The blog chapter traces a real packaging failure.
+This guide is the reference for the trace chapter of the link:/blog/2026-09-05-advanced-payloads/[Advanced payloads] tutorial. The chapter traces a real packaging failure.
 ====
 
 == The three questions.

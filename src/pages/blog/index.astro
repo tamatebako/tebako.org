@@ -10,9 +10,13 @@ const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 )
 
+// A series entry may point at an anchored chapter inside one article: the
+// fragment is the reader's landing point, the path is the post that holds it.
+const seriesPath = (href: string) => href.split('#')[0]
+
 const byHref = new Map(posts.map((post) => [`/blog/${post.id}/`, post]))
 const seriesHref = new Set(
-  SERIES_ORDER.flatMap((id) => getSeries(id).entries.map((e) => e.href))
+  SERIES_ORDER.flatMap((id) => getSeries(id).entries.map((e) => seriesPath(e.href)))
 )
 
 const [latest, ...rest] = posts
@@ -69,12 +73,12 @@ const standalone = rest.filter((post) => !seriesHref.has(`/blog/${post.id}/`))
       const series = SERIES[id]
       return (
         <section class="mt-16" aria-labelledby={`series-${id}`}>
-          <p class="tb-eyebrow">SERIES · {series.entries.length} PARTS</p>
+          <p class="tb-eyebrow">SERIES · {series.entries.length} CHAPTERS</p>
           <h2 id={`series-${id}`} class="mt-2">{series.name}</h2>
           <p class="mt-3 max-w-2xl text-[var(--tb-c-text-2)]">{series.blurb}</p>
           <ol class="mt-6 divide-y divide-[var(--tb-c-divider)] rounded-2xl border border-[var(--tb-c-divider)]">
             {series.entries.map((entry, i) => {
-              const post = byHref.get(entry.href)
+              const post = byHref.get(seriesPath(entry.href))
               return (
                 <li>
                   <a

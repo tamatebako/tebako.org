@@ -1,0 +1,573 @@
+---
+layout: post
+title:  "Basic payloads: run a package, make a payload, package an app, publish it"
+date:   2026-09-05 09:00:00 +0800
+categories:
+  - tebako
+  - packaging
+  - tutorial
+author:
+  name: The Tebako team
+  email: open.source@ribose.com
+  social_links:
+    - https://github.com/tamatebako
+excerpt: >-
+  The basic payloads tutorial in one article, hands-on and in five
+  chapters: run your first package, make and read a data payload,
+  package a Ruby application, package a Rails or Sinatra application,
+  and publish the result to your users.
+---
+
+This tutorial teaches tebako v2 hands-on, one subject per chapter: run
+a package, make payloads, package applications, publish them. Every step
+is a command that can be run as written.
+
+The chapters run in order, and each hands the next its subject:
+
+. link:#basic-run[Run your first package]
+. link:#basic-data-payload[Data payloads: make one, read one]
+. link:#basic-ruby-application[Package a Ruby application]
+. link:#basic-rails-sinatra[Package a Rails or Sinatra application]
+. link:#basic-publish[Publish to your users]
+
+[[basic-run]]
+== Run your first package
+
+[NOTE]
+====
+Reference guide: link:/docs/guides/install/[Install tebako] and link:/docs/guides/run/[Run a packaged app].
+====
+
+The first subject is the first thing a user does: running a package.
+The task requires no Ruby, no other language, and no toolchain — only
+tebako itself.
+
+++++
+<figure role="img" aria-label="Diagram: install tebako, install a payload, get an ordinary command">
+<svg viewBox="0 0 840 340" style="width:100%;height:auto;font-family:var(--font-mono,monospace);" xmlns="http://www.w3.org/2000/svg">
+  <title>Run your first package</title>
+  <defs>
+    <marker id="ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-text-3,#7a8b94)"/></marker>
+    <marker id="baa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-accent,#c36242)"/></marker>
+  </defs>
+  <rect x="20" y="20" width="280" height="250" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="40" y="46" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">install once</text>
+  <rect x="40" y="60" width="240" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="160" y="78" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">brew install tebako</text>
+  <text x="160" y="91" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">or the shell installer</text>
+  <rect x="40" y="120" width="240" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="160" y="138" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">tebako add-registry …</text>
+  <text x="160" y="151" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">point at any payload registry</text>
+  <rect x="40" y="180" width="240" height="40" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="160" y="198" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">tebako install hello</text>
+  <text x="160" y="211" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">downloads + verifies</text>
+  <line x1="300" y1="145" x2="350" y2="145" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#ba)"/>
+  <rect x="352" y="20" width="470" height="250" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="372" y="46" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">what you get</text>
+  <rect x="372" y="56" width="200" height="46" rx="9" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:2.2"/>
+  <text x="472" y="77" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-1,#1a2b34)">a command on PATH</text>
+  <text x="472" y="93" text-anchor="middle" style="font-size:15px;fill:var(--tb-c-text-1,#1a2b34)">hello</text>
+  <rect x="372" y="140" width="200" height="46" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="472" y="161" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">the ruby runtime</text>
+  <text x="472" y="177" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">downloads on first run, shared</text>
+  <rect x="600" y="56" width="200" height="46" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="700" y="77" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-1,#1a2b34)">or: a fat executable</text>
+  <text x="700" y="93" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">download, chmod, run</text>
+  <line x1="672" y1="102" x2="500" y2="136" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#ba)"/>
+  <text x="587" y="312" text-anchor="middle" style="font-size:10.5px;fill:var(--tb-c-text-3,#7a8b94)">both ways run the same bytes — no ruby installed, nothing compiled</text>
+</svg>
+</figure>
+++++
+
+_Figure 1 — Installing tebako once and installing a payload from any registry produces an ordinary command; a fat executable works the other way, with no install at all._
+
+=== Install tebako
+
+[source,console]
+----
+# macOS or Linux — pick one
+$ brew install tamatebako/tap/tebako
+$ curl -fsSL https://tebako.org/install.sh | sh
+
+$ tebako --version
+Tebako executable packager version 2.1.8
+----
+
+=== Install a payload and run it
+
+Payloads live in registries — a registry is a YAML file hosted next to
+a publisher's releases. Add one registry, install from it, and run:
+
+[source,console]
+----
+$ tebako add-registry tfs:github:tamatebako/hello
+$ tebako install hello
+$ hello
+Hello, world!
+----
+
+An ordinary command has appeared on the PATH. That command is a
+*shim*: a small link that dispatches, on every invocation, to the
+right payload version and runtime. Version pinning is covered in the
+last chapter of this tutorial.
+
+=== The other way: a fat executable
+
+Some projects ship a single executable with everything carried inside.
+The user downloads it, makes it runnable, and runs it; the runtime it
+needs is resolved and verified on first run, then shared with every
+other tebako package on the machine:
+
+[source,console]
+----
+$ chmod +x ./metanorma-1.16.9-arm64-macos
+$ ./metanorma-1.16.9-arm64-macos compile document.adoc
+resolving runtime: ruby >= 3.3, < 5.0 (arm64-macos)
+runtime ruby-3.3.7 (downloaded, verified)
+----
+
+Both ways run the same bytes. What the preceding commands exercised is
+the whole model from the
+link:/blog/2026-09-05-tebako-v2-architecture/[architecture tutorial]:
+a bootstrap, a mounted runtime, and payload slices. The next chapter
+builds a first payload.
+
+[[basic-data-payload]]
+== Data payloads: make one, read one
+
+[NOTE]
+====
+Reference guide: link:/docs/guides/data-payload/[Create a data payload].
+====
+
+The simplest payload is a directory of files: fonts, schemas,
+dictionaries, word lists, or datasets — anything versioned that
+applications read. Such a payload involves no code and no compilation,
+and one command produces it. This chapter makes one and then reads it
+back two ways.
+
+++++
+<figure role="img" aria-label="Diagram: a directory becomes one image you can mount or read directly">
+<svg viewBox="0 0 840 290" style="width:100%;height:auto;font-family:var(--font-mono,monospace);" xmlns="http://www.w3.org/2000/svg">
+  <title>Data payloads</title>
+  <defs>
+    <marker id="da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-text-3,#7a8b94)"/></marker>
+    <marker id="daa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-accent,#c36242)"/></marker>
+  </defs>
+  <rect x="20" y="20" width="250" height="250" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="40" y="46" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">a directory</text>
+  <rect x="40" y="56" width="210" height="150" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="145" y="80" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-1,#1a2b34)">acme-fonts/</text>
+  <text x="145" y="100" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">fonts/*.ttf</text>
+  <text x="145" y="120" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">__tpkg__/</text>
+  <text x="145" y="138" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-3,#7a8b94)">  manifest.yaml</text>
+  <line x1="270" y1="145" x2="320" y2="145" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#da)"/>
+  <rect x="322" y="105" width="170" height="80" rx="9" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:2.2"/>
+  <text x="407" y="132" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">tfs mkimage</text>
+  <text x="407" y="150" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">one command</text>
+  <line x1="492" y1="145" x2="542" y2="145" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#da)"/>
+  <rect x="544" y="20" width="278" height="250" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="564" y="46" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">one image, two ways to use it</text>
+  <rect x="564" y="56" width="238" height="74" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="683" y="78" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-1,#1a2b34)">mount it</text>
+  <text x="683" y="96" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">press --image …:/usr/share/fonts/acme</text>
+  <text x="683" y="112" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">apps read the files in place</text>
+  <rect x="564" y="156" width="238" height="74" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="683" y="178" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-1,#1a2b34)">read it directly</text>
+  <text x="683" y="196" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">tfs ls · tfs cat · tfs extract</text>
+  <text x="683" y="212" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">inspect and unpack on any machine</text>
+</svg>
+</figure>
+++++
+
+_Figure 2 — A directory with a manifest becomes one image; applications mount it at a path, or a reader inspects it directly with the tfs commands._
+
+=== Make the payload
+
+Give the directory a manifest and press it into an image:
+
+[source,console]
+----
+$ mkdir -p acme-fonts/fonts acme-fonts/__tpkg__
+$ cp ~/Downloads/acme-*.ttf acme-fonts/fonts/
+$ cat > acme-fonts/__tpkg__/manifest.yaml <<EOF
+schema_version: 1
+kind: data
+name: acme-fonts
+version: 2.1.0
+provides:
+  paths:
+    - /fonts
+EOF
+$ tfs mkimage acme-fonts/ -o acme-fonts-2.1.0.tfs
+----
+
+The result is one file — `acme-fonts-2.1.0.tfs` — that is a complete,
+versioned, self-describing payload.
+
+=== Read it back
+
+The `tfs` commands inspect and unpack any image on any machine, with
+nothing installed:
+
+[source,console]
+----
+$ tfs info acme-fonts-2.1.0.tfs     # kind, manifest, byte counts
+$ tfs ls acme-fonts-2.1.0.tfs       # list the tree
+$ tfs cat acme-fonts-2.1.0.tfs /fonts/acme-bold.ttf > acme-bold.ttf
+$ tfs extract acme-fonts-2.1.0.tfs -o ./unpacked/
+----
+
+`info` and `ls` read the image in place and extract nothing; `cat` pulls
+out one file; `extract` unpacks the whole tree.
+
+=== Mount it into an application
+
+The other way to consume a data payload is to mount it, so an
+application reads the files in place. That is a press-time decision,
+and it belongs to the next chapter's subject.
+
+[source,console]
+----
+$ tebako press -r ./myapp -e bin/myapp -o myapp \
+    --image acme-fonts-2.1.0.tfs:/usr/share/fonts/acme
+----
+
+When that packaged app runs, `/usr/share/fonts/acme` is the mounted
+image — the same bytes, no copies on disk.
+
+This chapter has turned any directory of files into a versioned payload
+that can be inspected, unpacked, and mounted into an application. The
+next chapter packages the application itself.
+
+[[basic-ruby-application]]
+== Package a Ruby application
+
+[NOTE]
+====
+Reference guide: link:/docs/guides/package-ruby/[Package a Ruby app].
+====
+
+A Ruby application becomes one executable. The subject of this chapter
+is pressing an application — and the choices a packager makes at press
+time: what the executable carries, and which platforms it targets.
+
+++++
+<figure role="img" aria-label="Diagram: press turns a source tree into a fat or lean executable per platform">
+<svg viewBox="0 0 840 350" style="width:100%;height:auto;font-family:var(--font-mono,monospace);" xmlns="http://www.w3.org/2000/svg">
+  <title>Package a Ruby application</title>
+  <defs>
+    <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-text-3,#7a8b94)"/></marker>
+    <marker id="paa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-accent,#c36242)"/></marker>
+  </defs>
+  <rect x="20" y="20" width="230" height="300" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="40" y="46" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">your source</text>
+  <rect x="40" y="60" width="190" height="110" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="135" y="84" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-1,#1a2b34)">myapp/</text>
+  <text x="135" y="104" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">bin/myapp</text>
+  <text x="135" y="122" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">lib/…</text>
+  <text x="135" y="140" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">Gemfile</text>
+  <text x="135" y="158" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">provides: [myapp]</text>
+  <line x1="250" y1="165" x2="300" y2="165" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#pa)"/>
+  <rect x="302" y="125" width="150" height="80" rx="9" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:2.2"/>
+  <text x="377" y="152" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">tebako press</text>
+  <text x="377" y="170" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">resolve · slice ·</text>
+  <text x="377" y="184" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">stitch the trailer</text>
+  <line x1="452" y1="145" x2="502" y2="105" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#pa)"/>
+  <line x1="452" y1="185" x2="502" y2="225" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#pa)"/>
+  <rect x="504" y="56" width="318" height="88" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="663" y="78" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">fat</text>
+  <text x="663" y="96" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">payload carried inside — one self-contained file</text>
+  <text x="663" y="114" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">runtime resolves on first run</text>
+  <rect x="504" y="186" width="318" height="88" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="663" y="208" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">lean</text>
+  <text x="663" y="226" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">everything resolved at run time — smallest file</text>
+  <text x="663" y="244" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">same bytes, same behavior</text>
+  <text x="663" y="262" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-3,#7a8b94)">your users never tell the difference</text>
+  <text x="420" y="322" text-anchor="middle" style="font-size:10.5px;fill:var(--tb-c-text-3,#7a8b94)">and per platform: one universal build for pure ruby, one per triplet for native</text>
+</svg>
+</figure>
+++++
+
+_Figure 3 — Press turns a source tree into an executable; fat carries the payload, lean resolves everything at run time, and the packager builds one universal file for pure Ruby or one per platform for native code._
+
+=== Press the application
+
+Give `tebako press` the source tree, the entrypoint, and a name:
+
+[source,console]
+----
+$ tebako press -r ./myapp -e bin/myapp -o myapp
+$ ./myapp
+----
+
+The application's gems are resolved at press time and travel inside
+the payload slice; users receive a file that runs without Ruby
+installed. If the application's entrypoint should become a command on
+the users' PATH — the shim met in the first chapter — declare it in the
+manifest:
+
+[source,yaml]
+----
+provides:
+  commands:
+    - myapp
+----
+
+One entrypoint per command: a CLI with `myapp` and `myapp-db` gets two
+shims.
+
+=== The first choice: fat or lean
+
+* *Fat* — the payload is carried inside the executable, so the result
+  is one self-contained file and the simplest artifact to hand to a
+  user.
+* *Lean* — the executable references the payload, and everything
+  resolves at run time; the result is the smallest file with the same
+  bytes and behavior.
+
+Users cannot tell the difference at run time; the difference is where
+the bytes come from on the first run.
+
+=== The second choice: which platforms
+
+* Pure Ruby presses once, `universal` — one file runs on every
+  supported platform.
+* Native extensions — gems with compiled C — press once per *triplet*:
+  `macos-arm64`, `macos-x86_64`, `linux-gnu-x86_64`,
+  `linux-gnu-aarch64`, `linux-musl-x86_64`, `linux-musl-aarch64`,
+  `windows-ucrt-x86_64`. The compilation happens on the packager's
+  machine or CI, and users compile nothing.
+
+The link:/blog/2026-09-05-advanced-payloads/#advanced-runtimes-native[runtimes
+and native code chapter] of the advanced tutorial covers native code in
+depth — including the case where shipping prebuilt binaries is the
+entire point.
+
+This chapter has pressed a Ruby application into a fat or lean
+executable, chosen its platforms, and declared the commands it
+provides. The next chapter does the same for a web application.
+
+[[basic-rails-sinatra]]
+== Package a Rails or Sinatra application
+
+[NOTE]
+====
+Reference guide: link:/docs/guides/package-ruby/[Package a Ruby app].
+====
+
+A web application is an application whose entrypoint starts a server.
+The task is therefore to press the app so that running the executable
+serves HTTP. The subject of this chapter is packaging Rails and Sinatra
+applications, along with the few decisions that are specific to them.
+
+++++
+<figure role="img" aria-label="Diagram: a Rails or Sinatra app pressed into one executable serving HTTP">
+<svg viewBox="0 0 840 260" style="width:100%;height:auto;font-family:var(--font-mono,monospace);" xmlns="http://www.w3.org/2000/svg">
+  <title>Package a web application</title>
+  <defs>
+    <marker id="ra2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-text-3,#7a8b94)"/></marker>
+    <marker id="ra2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-accent,#c36242)"/></marker>
+  </defs>
+  <rect x="20" y="20" width="800" height="220" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="40" y="46" text-anchor="middle" style="font-size:11.5px;fill:var(--tb-c-text-3,#7a8b94)">the packaged web application</text>
+  <rect x="40" y="80" width="140" height="70" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="110" y="108" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">a browser</text>
+  <text x="110" y="126" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-3,#7a8b94)">http://localhost:3000</text>
+  <line x1="180" y1="115" x2="240" y2="115" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" marker-end="url(#ra2)"/>
+  <rect x="242" y="56" width="330" height="130" rx="9" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:2.2"/>
+  <text x="407" y="82" text-anchor="middle" style="font-size:12.5px;fill:var(--tb-c-text-1,#1a2b34)">your packaged app</text>
+  <text x="407" y="102" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">the server entrypoint: puma or rackup</text>
+  <text x="407" y="120" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">app code · gems · assets — inside the image</text>
+  <text x="407" y="138" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">binds its port like any server</text>
+  <text x="407" y="156" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">tmp/ and logs/ via declared grants</text>
+  <text x="407" y="174" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-2,#4a5b66)">sqlite in the image, or a declared host need</text>
+  <rect x="600" y="80" width="220" height="70" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5"/>
+  <text x="710" y="108" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-1,#1a2b34)">tebako press -r ./myapp</text>
+  <text x="710" y="126" text-anchor="middle" style="font-size:10px;fill:var(--tb-c-text-1,#1a2b34)">-e "bin/rails server"</text>
+  <line x1="600" y1="115" x2="574" y2="115" style="stroke:var(--tb-c-text-3,#7a8b94);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#ra2)"/>
+</svg>
+</figure>
+++++
+
+_Figure 4 — The packaged app boots the server from inside the image: code, gems, and assets travel with it; ports bind like any server; writable paths are declared grants._
+
+=== Sinatra: one file, one command
+
+A Sinatra app is the smallest web payload — a `config.ru` and a gem
+list:
+
+[source,console]
+----
+$ tebako press -r ./webapp -e "rackup -p 3000 config.ru" -o webapp
+$ ./webapp
+Puma starting in single mode…
+* Listening on http://0.0.0.0:3000
+----
+
+The app code, Sinatra, Puma, and every gem travel inside the payload
+slice, and a request to `localhost:3000` is served from the package.
+
+=== Rails: the same, with the pieces named
+
+Rails is larger, not different. The image carries the application
+code, the bundled gems, and the precompiled assets — assets are files
+like any other, and mounting them is more reliable than expecting the
+host to provide them. The following stay outside:
+
+* *The port* — the server binds it at run time, like any server.
+* *The database* — an SQLite file can travel inside the image or live
+  on the host; PostgreSQL and similar services are host services,
+  reached over the network exactly as in development.
+* *Temporary and log paths* — a running Rails app writes to `tmp/` and
+  `log/`. Writable host paths are granted by declaration, which the
+  link:/blog/2026-09-05-advanced-payloads/#advanced-jails[jails chapter]
+  of the advanced tutorial covers; for a self-contained package, point
+  both at a path inside the mounted image or at `$TMPDIR`.
+
+[source,console]
+----
+$ tebako press -r ./blog -e "bin/rails server -p 3000" -o blog
+$ ./blog
+=> Booting Puma…
+* Listening on http://0.0.0.0:3000
+----
+
+The executable is pressed for every platform its users run; the
+choices are the ones from the previous chapter.
+
+This chapter has packaged a web application — Sinatra in one command,
+Rails with assets inside and services outside — and served it from a
+single file. The last chapter publishes what has been built.
+
+[[basic-publish]]
+== Publish to your users
+
+[NOTE]
+====
+Reference guide: link:/docs/guides/publish/[Publish to your own registry] and link:/docs/guides/check/[Check a payload].
+====
+
+The last subject in this tutorial is the hand-off: moving a payload from
+the packager's machine to its users. The work has three steps — prove
+the payload, publish it, and let users install it — and every step is
+a command.
+
+++++
+<figure role="img" aria-label="Diagram: the developer pipeline from feedstock to a shim on the user PATH">
+<svg viewBox="0 0 840 260" style="width:100%;height:auto;font-family:var(--font-mono,monospace);" xmlns="http://www.w3.org/2000/svg">
+  <title>Build your own</title>
+  <defs>
+    <marker id="f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-text-3,#96abb8)"/></marker>
+    <marker id="f5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--tb-c-accent,#c36242)"/></marker>
+  </defs>
+  <rect x="24" y="60" width="130" height="66" rx="9" style="fill:none;stroke:var(--tb-c-text-3,#96abb8);stroke-width:1.5"/>
+  <text x="89" y="84" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">feedstock</text>
+  <text x="89" y="101" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-2,#4a5b66)">recipe + CI</text>
+  <line x1="154" y1="93" x2="194" y2="93" style="stroke:var(--tb-c-accent,#c36242);stroke-width:1.5" marker-end="url(#f5a)"/>
+  <rect x="196" y="60" width="130" height="66" rx="9" style="fill:none;stroke:var(--tb-c-text-3,#96abb8);stroke-width:1.5"/>
+  <text x="261" y="84" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">release</text>
+  <text x="261" y="101" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-2,#4a5b66)">artifacts +</text>
+  <line x1="326" y1="93" x2="366" y2="93" style="stroke:var(--tb-c-accent,#c36242);stroke-width:1.5" marker-end="url(#f5a)"/>
+  <rect x="368" y="60" width="130" height="66" rx="9" style="fill:none;stroke:var(--tb-c-text-3,#96abb8);stroke-width:1.5"/>
+  <text x="433" y="84" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">registry</text>
+  <text x="433" y="101" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-2,#4a5b66)">one YAML file,</text>
+  <line x1="498" y1="93" x2="538" y2="93" style="stroke:var(--tb-c-accent,#c36242);stroke-width:1.5" marker-end="url(#f5a)"/>
+  <rect x="540" y="60" width="130" height="66" rx="9" style="fill:none;stroke:var(--tb-c-accent,#c36242);stroke-width:1.5;stroke-width:2"/>
+  <text x="605" y="84" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">press</text>
+  <text x="605" y="101" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-2,#4a5b66)">one executable</text>
+  <line x1="670" y1="93" x2="710" y2="93" style="stroke:var(--tb-c-accent,#c36242);stroke-width:1.5" marker-end="url(#f5a)"/>
+  <rect x="712" y="60" width="130" height="66" rx="9" style="fill:none;stroke:var(--tb-c-text-3,#96abb8);stroke-width:1.5"/>
+  <text x="777" y="84" text-anchor="middle" style="font-size:12px;fill:var(--tb-c-text-1,#1a2b34)">shim</text>
+  <text x="777" y="101" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-2,#4a5b66)">a command on</text>
+  <text x="261" y="117" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-2,#4a5b66)">SHA256SUMS</text>
+  <text x="433" y="117" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-2,#4a5b66)">your own repo</text>
+  <text x="605" y="117" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-2,#4a5b66)">per platform</text>
+  <text x="777" y="117" text-anchor="middle" style="font-size:9px;fill:var(--tb-c-text-2,#4a5b66)">the user PATH</text>
+  <rect x="24" y="170" width="340" height="60" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5" stroke-dasharray="5 4"/>
+  <text x="194" y="192" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-3,#7a8b94)">every hop is gated</text>
+  <text x="194" y="208" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">payload checks: the release proves it works</text>
+  <text x="194" y="221" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">before anything downstream sees it</text>
+  <rect x="420" y="170" width="400" height="60" rx="9" style="fill:none;stroke:var(--tb-c-divider,#ccc);stroke-width:1.5" stroke-dasharray="5 4"/>
+  <text x="620" y="192" text-anchor="middle" style="font-size:11px;fill:var(--tb-c-text-3,#7a8b94)">no central server anywhere</text>
+  <text x="620" y="208" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">your releases are the store;</text>
+  <text x="620" y="221" text-anchor="middle" style="font-size:9.5px;fill:var(--tb-c-text-2,#4a5b66)">the registry only mirrors resolution fields</text>
+</svg>
+</figure>
+++++
+
+_Figure 5 — The pipeline: the packager builds and checks the payload, publishes it to their own release, and users install it from that registry._
+
+=== Prove it: checks
+
+A payload can carry its own acceptance test, declared in its manifest:
+
+[source,yaml]
+----
+checks:
+  smoke:
+    entry: /bin/myapp
+    argv: ["--version"]
+    expect: { exit: 0, stdout: ["myapp"] }
+    timeout: 30
+----
+
+[source,console]
+----
+$ tebako check ./myapp
+slice myapp: smoke PASS 2s
+----
+
+A missing prerequisite skips with a reason and never fails; a real
+failure exits with code 79 and names the expectation that failed. When
+the checks run in CI, a broken payload cannot reach users.
+
+=== Publish it
+
+Publishing writes a registry — one YAML file — onto the publisher's
+own release, with a SHA-256 beside every artifact:
+
+[source,console]
+----
+$ tebako publish --name myapp --version 1.0.0 \
+    --release tfs:github:acme/myapp:v1.0.0 \
+    --payload universal=dist/myapp-1.0.0-universal.tfs
+published myapp 1.0.0 -> tfs:github:acme/myapp (tag v1.0.0)
+sha256 9f2c…a1  myapp-1.0.0-universal.tfs
+----
+
+No server and no store are involved: the publisher's releases are the
+registry.
+
+=== Your users' side
+
+They add your registry once and install — and what they receive is the
+shim from the first chapter:
+
+[source,console]
+----
+$ tebako add-registry tfs:github:acme/myapp
+$ tebako install myapp
+$ myapp --version
+myapp 1.0.0
+----
+
+Versions are theirs to pin:
+
+[source,console]
+----
+$ TEBAKO_MYAPP_VERSION=0.9.2 myapp   # per invocation
+$ tebako-shim which myapp            # what resolves right now
+$ tebako-shim doctor                 # is everything healthy
+----
+
+A `.tebako-tools.yaml` file in a project pins versions for the whole
+project. The link:/docs/guides/shims/[shims guide] covers the full
+surface.
+
+The tutorial has covered the complete arc: running a package, making a
+data payload, packaging applications — Ruby, Rails, and Sinatra —
+checking them, and publishing them. The
+link:/blog/2026-09-05-advanced-payloads/[advanced payloads tutorial]
+picks up exactly where the basics end: tracing, jails, image formats,
+native code, and the most demanding payload in the set.

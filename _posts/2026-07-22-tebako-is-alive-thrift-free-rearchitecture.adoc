@@ -140,19 +140,28 @@ page].
 
 == What this means for you today
 
-* The current release line is v0.14.x, and the work above is *in
-  flight*, not shipped. The team does not promise dates; each piece is
-  released when its platform matrix (glibc, musl, macOS arm64/x86_64,
-  Windows msys) is green.
-* Existing Tebako-packaged binaries and images keep working: the new
-  engine keeps read compatibility with thrift-era images, and the
-  classic bundle mode remains fully supported.
-* The fix for the recurring breakage is not another pin-and-patch
-  round; it is the removal of the dependency chain that keeps causing
-  it.
+The current release line is v0.14.x, and the work above is *in flight*,
+not shipped. The team does not promise dates: each piece is released when
+its platform matrix — glibc, musl, macOS arm64 and x86_64, Windows msys —
+is green, so the matrix rather than the calendar is what to watch.
+
+Existing Tebako-packaged binaries and images keep working while it lands.
+The new engine keeps read compatibility with thrift-era images, so an
+image written before the change still opens, and the classic bundle mode
+remains fully supported, so a deployment can move without re-packing what
+it already ships. Nothing in the fix asks a user to change the shape of
+what they distribute.
+
+The fix for the recurring breakage is not another pin-and-patch round; it
+is the removal of the dependency chain that keeps causing it. That is the
+difference between a repair that holds and one that waits for the next
+package-manager release: a dependency that is no longer in the stack
+cannot break the stack when it changes.
 
 Users who rely on Tebako have the team's thanks for their patience, and
 bug reports remain welcome, because they identify precisely where
-attention is needed. Users who are evaluating Tebako can find where the
-project stands and where it is going on the
-link:/architecture/[architecture page].
+attention is needed — the reports filed against the recurring failures are
+what named the real problem in the first place. Users who are evaluating
+Tebako can find where the project stands and where it is going on the
+link:/architecture/[architecture page], which records what is current,
+what is in flight, and what is on the roadmap.

@@ -15,7 +15,7 @@ description: >-
 
 [NOTE]
 ====
-This guide is part 1 of the link:/blog/2026-09-05-basic-payloads-run-first-package/[Basic payloads] tutorial. The blog chapter walks a first run end to end.
+This guide is the reference for the first chapter of the link:/blog/2026-09-05-basic-payloads/[Basic payloads] tutorial. The chapter walks a first run end to end.
 ====
 
 == The install routes.

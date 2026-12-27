@@ -16,7 +16,7 @@ description: >-
 
 [NOTE]
 ====
-This guide pairs with parts 3 and 4 of the link:/blog/2026-09-05-basic-payloads-ruby-application/[Basic payloads] tutorial, which package a single Ruby app and then a Rails app.
+This guide pairs with the application chapters of the link:/blog/2026-09-05-basic-payloads/[Basic payloads] tutorial, which package a single Ruby app and then a Rails app.
 ====
 
 == Lean or fat.

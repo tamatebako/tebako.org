@@ -15,7 +15,7 @@ description: >-
 
 [NOTE]
 ====
-This guide is part 5 of the link:/blog/2026-09-05-basic-payloads-publish/[Basic payloads] tutorial. The blog chapter publishes a release from scratch.
+This guide is the reference for the last chapter of the link:/blog/2026-09-05-basic-payloads/[Basic payloads] tutorial, which publishes a release from scratch.
 ====
 
 == The publish command.

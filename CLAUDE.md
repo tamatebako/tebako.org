@@ -17,7 +17,7 @@ _posts/              35 .adoc →  blog/[slug].astro           → link checker
 Three deep modules hold the system:
 
 - **`src/config/docs.ts`** — the docs registry: sections, order, labels, hrefs, shipped/planned status. Navigation, breadcrumbs, numbering, and prev/next derive from it. `tests/docs-registry.test.ts` asserts its invariants against the filesystem.
-- **`src/config/series.ts`** — the blog series registry. Posts declare membership in frontmatter (`series` + `series_post`); the adoc loader renders the series box at build time. `tests/series.test.ts` pins registry to posts.
+- **`src/config/series.ts`** — the blog series registry: a reading order over chapters. An entry is either a whole post (`/blog/<slug>/`) or an anchored chapter inside one (`/blog/<slug>/#<anchor>`) — the three tutorials each carry five chapters in a single article. A post may still declare membership in frontmatter (`series` + `series_post`), and the adoc loader then renders the series box at build time. `tests/series.test.ts` pins every entry to its post file and anchor.
 - **`src/content/loaders/adoc-loader.ts`** — converts .adoc to HTML: frontmatter extraction, series-block injection, Asciidoctor conversion. `tests/adoc-loader.test.ts` covers 14 unit tests including the `__tpkg__` emphasis trap.
 
 The payload catalog (`/catalog/`) is a different kind of page: it renders a

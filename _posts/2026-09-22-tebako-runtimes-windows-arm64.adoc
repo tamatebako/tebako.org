@@ -23,13 +23,21 @@ The ruby runtime factory's arm64 line carries every published ruby that the arch
 
 The python runtime factory's arm64 line ships python 3.14.7 at the current pin, built with the msys2 clangarm64 toolchain and published with the same sidecar, shard, and signature set.
 
+== Why a Windows package carries a third artifact
+
+A runtime is two artifacts everywhere: the interpreter executable, and the `.tfs` environment image that holds the standard library, the gems, and the configuration, mounts whole at the interpreter's root, and is never extracted to disk. A Windows package carries a third part, and the reason is the operating system's loader. The ruby DLL is read by that loader from real disk, because a page inside an in-memory filesystem is invisible to it. The arm64 line therefore ships the interpreter executable, its environment image, and the DLL as one package, exactly as the x64 line does.
+
+The packaging leg is the same in both places: the factory compiles the pinned source in its toolchain containers, links the pinned product link unit, and boot-smokes every runtime before publish. An arm64 leg that cannot boot does not reach a registry.
+
 == A capability floor, stated by name
 
-The arm64 legs build natively on GitHub's `windows-11-arm` runners, which means no cross-compilation and no emulation in the factory itself. Upstream ruby gained Windows on ARM build support only in the 3.4 line, so the factory serves arm64 packages from ruby 3.4.8 onward and does not manufacture them for the 3.1, 3.2, and 3.3 lines. The build matrix excludes the incapable version-and-architecture pairs by construction rather than by fallback, which means the registry never lists a combination that does not exist. A deployment that requires an older ruby on an ARM Windows host runs the x64 package under the operating system's emulation, which remains fully supported.
+The arm64 legs build natively on GitHub's `windows-11-arm` runners, which means no cross-compilation and no emulation in the factory itself. Upstream ruby gained Windows on ARM build support only in the 3.4 line, so the factory serves arm64 packages from ruby 3.4.8 onward and does not manufacture them for the 3.1, 3.2, and 3.3 lines. The build matrix excludes the incapable version-and-architecture pairs by construction rather than by fallback, which means the registry never lists a combination that does not exist. The link:/docs/reference/runtime-coverage/[runtime coverage grid] records the same fact from the reading side: the Windows arm64 column is filled from ruby 3.4 onward, and the older lines are named as a gap with the same reason. A deployment that requires an older ruby on an ARM Windows host runs the x64 package under the operating system's emulation, which remains fully supported.
 
 == What a deployment changes
 
 Nothing. Resolution keys on the platform triplet, so an arm64-native tebako toolchain on a Windows ARM host resolves the `windows-ucrt-arm64` runtime exactly as an x64 toolchain resolves `windows-ucrt64`, with no flag, no configuration, and no payload-side change. A payload image is architecture-neutral Ruby or Python source in the common case, which means the same payload slices serve both architectures unchanged.
+
+Two commands answer the questions a deployment asks before and after it relies on the line. `tebako info runtimes` lists the runtime lines the local store holds, so the arm64 entry is visible before anything depends on it, and `tebako doctor` reports the dispatch a machine resolved — its dispatch section is the shim doctor's report rendered in place — with a named verdict on every check. Neither command takes a platform flag, because the platform is not a choice: it is what the host is.
 
 == What this wave does not include
 
