@@ -40,13 +40,13 @@ describe('NewsML-G2 spoke emission', () => {
     const canonicalsByKey = new Map<string, string>()
     for (const item of index.items) {
       const canonical = item.itemMeta?.canonical ?? ''
-      const slugKey = canonical.replace('https://www.tebako.org/blog/', '')
+      const slugKey = canonical.replace('https://www.tebako.org/blog/', '').replace(/\/$/, '')
       canonicalsByKey.set(slugKey, canonical)
     }
 
     for (const post of posts) {
       const key = `${post.date}-${post.slug}`
-      const expectedCanonical = `https://www.tebako.org/blog/${key}`
+      const expectedCanonical = `https://www.tebako.org/blog/${key}/`
       expect(canonicalsByKey.get(key)).toBe(expectedCanonical)
       expect(existsSync(join(outDir, 'articles', key, 'newsml.xml'))).toBe(true)
       expect(existsSync(join(outDir, 'articles', key, 'body.md'))).toBe(true)
