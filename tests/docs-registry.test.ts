@@ -147,7 +147,26 @@ describe('redirects (astro.config.mjs)', () => {
     const redirectsBlock = src.slice(src.indexOf('redirects:'), src.indexOf('},', src.indexOf('redirects:')))
     const pairs = [...redirectsBlock.matchAll(/'([^']+)':\s*'([^']+)'/g)]
     expect(pairs.length).toBeGreaterThan(0)
-    const missing = pairs.map((m) => m[2]).filter((target) => !pageExists(target))
+    // A target may name a fragment (`/blog/<slug>/#<anchor>`); the page check
+    // is about the path, and the anchor is pinned separately below.
+    const missing = pairs.map((m) => m[2].split('#')[0]).filter((target) => !pageExists(target))
     expect(missing).toEqual([])
+  })
+
+  it('every redirect fragment names an anchor in its target post', () => {
+    const src = readFileSync(join(ROOT, 'astro.config.mjs'), 'utf8')
+    const redirectsBlock = src.slice(src.indexOf('redirects:'), src.indexOf('},', src.indexOf('redirects:')))
+    const pairs = [...redirectsBlock.matchAll(/'([^']+)':\s*'([^']+)'/g)]
+    const broken: string[] = []
+    for (const [, , target] of pairs) {
+      const [path, anchor] = target.split('#')
+      if (!anchor) continue
+      const slug = path.replace(/^\/blog\//, '').replace(/\/$/, '')
+      const file = join(ROOT, '_posts', `${slug}.adoc`)
+      if (!existsSync(file) || !readFileSync(file, 'utf-8').includes(`[[${anchor}]]`)) {
+        broken.push(`${target} (no [[${anchor}]] anchor in _posts/${slug}.adoc)`)
+      }
+    }
+    expect(broken).toEqual([])
   })
 })

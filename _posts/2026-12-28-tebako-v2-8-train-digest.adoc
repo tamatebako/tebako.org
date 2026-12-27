@@ -1,0 +1,315 @@
+---
+layout: post
+title:  "tebako v2.8.9 to v2.8.103: the interpreter line becomes the unit of a tebako release"
+date:   2026-12-28 12:00:00 +0800
+categories:
+  - tebako
+  - release
+  - runtime
+author:
+  name: The Tebako team
+  email: open.source@ribose.com
+  social_links:
+    - https://github.com/tamatebako
+excerpt: >-
+  Between v2.8.9 and v2.8.103 the 2.8 line made the interpreter line the
+  unit of a tebako release: one payload version can ship per interpreter
+  line, a slice binds to the line it was built against, and the runtime
+  library carries that line onto every host the project serves. The same
+  span repaired the reader that fetches the registry listing the lines,
+  the boot path under a deny jail, and the bun line that reaches every
+  POSIX host.
+---
+
+= tebako v2.8.9 to v2.8.103: the interpreter line becomes the unit of a tebako release
+
+Tebako v2.8.9 shipped on 2026-09-17 and tebako v2.8.103 on 2026-12-14.
+Between them the 2.8 line made the interpreter line a thing a payload
+names: one payload version can ship per interpreter line, a slice binds to
+the line it was built against, and the runtime library carries that line
+onto every host the project serves. The same span repaired the two places
+where the line's machinery met the host — the reader that fetches the
+registry listing the lines, and the boot path taken under a deny jail.
+
+The per-version detail stays where it belongs: the
+https://github.com/tamatebako/tebako/releases[release list] lists every
+version, the
+https://github.com/tamatebako/tebako/compare/v2.8.9...v2.8.103[compare
+view from v2.8.9 to v2.8.103] shows the code delta of the whole span, and
+the closing list names the feature articles written across it.
+
+== One payload, more than one interpreter line
+
+The runtime factory's 0.16.25 line builds ruby 4.0.6 for every supported
+platform triplet, alongside the existing 3.1 through 3.4 lines. Ruby 4.0
+is not a drop-in for every gem set: native-extension gems pin an ABI line,
+and even a pure-ruby closure resolves differently under a new major
+interpreter. A payload that wants to offer both ruby 3.3 and ruby 4.0
+therefore ships two builds of the same payload version, distinguished by a
+suffix on the version string.
+
+metanorma is the first payload to exercise the model. The registry carries
+`1.16.9`, the default on the ruby 3.3 line, and `1.16.9-ruby4.0` on the
+ruby 4.0 line: the same application and the same feature set, with a
+different interpreter inside. Resolution keeps the conservative default,
+so an unpinned install picks the plain line and a variant line never
+silently outranks it. Choosing the newer interpreter is one exact pin,
+through any of the surfaces a version already has:
+
+[source,console]
+----
+$ tebako install metanorma@1.16.9-ruby4.0      # the ruby 4.0 line
+$ tebako install metanorma@1.16.9              # the ruby 3.3 line
+$ TEBAKO_METANORMA_VERSION=1.16.9-ruby4.0 metanorma version
+----
+
+The same pins work in a project's `.tebako-tools.yaml` and in the store's
+`config.yaml` defaults, so a team fixes the line once per project and
+every dispatch follows it. `tebako info runtimes` shows the lines in the
+local store's cache, and the runtime factory index lists every published
+line and triplet.
+
+== Slices bind to the line they were built against
+
+Extension slices are payload slices that augment a base payload at a
+declared extension point, deduplicated against the base's exact gem
+closure. They bind to one precise base inventory by construction, so when
+the base ships two lines the closures genuinely differ and each line gets
+its own slice release. A slice built against `1.16.9-ruby4.0` attaches to
+that line and is skipped by name on any other; the two lines' slices can
+sit side by side in one store, and dispatch attaches the one matching the
+base that runs.
+
+Writing that pin took a grammar widening in v2.8.9: version constraints
+now accept the variant suffix that payload versions already carried, so
+`= 1.16.9-ruby4.0` is a valid exact pin. Older tebako releases reject the
+suffixed spelling with a named error at install time, which is fail-closed
+by design; a line-pinned slice manifest asks for tebako v2.8.9 or newer.
+Unsuffixed constraints behave exactly as before, because the widening is
+purely additive.
+
+== The windows materialize tier
+
+Some runtimes ship files the operating system's own loader must read from
+real disk. Windows DLLs are the canonical case, because an in-memory
+virtual filesystem page is invisible to `LoadLibrary`. v2.8.9 adds a boot
+tier for that shape: a runtime whose environment image declares the tier
+has its loader-visible surface extracted once into tebako's execution
+cache, digest-verified, and reused on every later boot. The store stays
+the single source of the bytes, and a cache entry that fails verification
+is rebuilt rather than trusted.
+
+The python runtime's windows line is the first consumer, and ships with
+its next factory release; ruby needs no such tier today. Payload authors
+change nothing, because the tier is declared by the runtime factory and
+applied by the driver at boot.
+
+== A registry over one megabyte reads again
+
+v2.8.103 carries two corrections. The first decides who can still install
+anything: every tebako CLI through v2.8.102 reads a GitHub-hosted registry
+over one megabyte as an empty document, and the official aggregate
+registry crossed that line on 2026-12-13, when
+https://github.com/tebako-packages/registry/pull/32[tebako-packages/registry#32]
+added the node and bun rows.
+
+The CLI reads a registry hosted on GitHub through the contents API, which
+inlines a file's content only up to one megabyte; above the line the
+answer carries no content at all. The resolver decoded the empty answer
+into a valid empty document and returned it as the registry, so the
+failure surfaced one step later, at the schema check, with a verdict that
+blamed the registry:
+
+[source,console]
+----
+Tebako script failed: the registry carries no schema_version — a pre-era (era 1) document; republish the registry with a current tebako [65]
+----
+
+The document was never pre-era; it was never read. From the moment the
+aggregate registry crossed the line, every resolution against it failed
+with exit 65 on every CLI through v2.8.102 — a shim dispatch, a `tebako
+install`, and a press that resolves a runtime alike
+(https://github.com/tamatebako/tebako/issues/1245[tebako#1245]). No
+client-side setting works around the reader, which is what makes this
+release a required upgrade rather than a routine one.
+
+The repair,
+https://github.com/tamatebako/tebako/pull/1246[tebako#1246], reads an
+over-the-line registry through the blob API, which serves the same bytes
+up to one hundred megabytes, and keeps the content-delivery URL as the
+last resort. An answer that still comes back empty is now a named refusal
+— the registry document is empty, the source answered nothing — instead
+of a misdiagnosis that sends the reader to republish a healthy registry.
+
+== A deny jail no longer blocks the boot
+
+The second correction closes a boot failure that jailed runs of
+preload-shim runtimes have hit since v2.8.100. A runtime whose
+environment image declares a preload shim died before the payload ran
+when the boot was jailed with a deny default, and the driver's message
+pointed at the wrong artifact:
+
+[source,console]
+----
+$ TEBAKO_JAIL="deny;$PWD:$PWD:rw" metanorma version
+tebako-driver: env image declares preload_shim 'libtfs_preload.dylib' but '/__tfs__/lib/tebako/libtfs_preload.dylib' cannot be materialized (Input/output error)
+----
+
+The materialize tier, which copies the shim out of the image so the
+host's dynamic loader can map it, opens its own book-keeping by the
+copy's host path: the digest record beside the copy, and the staging file
+the copy is written through. A redirect that answers a landed copy from
+the in-memory filesystem re-spelled those book-keeping paths into the
+image's namespace, where the image does not hold them, and the jail
+answered the miss with a denial that the tier reported as an input/output
+error. Without a jail the same miss was the plain not-found the tier
+expects, which is why the failure only ever appeared under `TEBAKO_JAIL`
+(https://github.com/tamatebako/tebako/issues/1196[tebako#1196]).
+
+The correction,
+https://github.com/tamatebako/tebako/pull/1242[tebako#1242], names the
+tier's own files and keeps them on the host side of the redirect, and the
+driver's materialize error now names the jail instead of sending the
+reader to rebuild a runtime that was never wrong. The first half of the
+repair shipped in v2.8.100 as
+https://github.com/tamatebako/tebako/pull/1234[tebako#1234], which
+authors the shim's cache directory into the jail's grants; v2.8.103
+closes the second half.
+
+== The runtime lines on the same engine
+
+The day v2.8.103 shipped also carried the runtime lines.
+tebako-runtime-bun v2.8.103 (bun 1.4.5) is the first bun line that runs
+on every POSIX host, across all six POSIX triplets the project serves. The
+environment image has carried the interpreter's C++ runtime closure since
+v2.8.102, and the image now declares `entry_delivery: exec`, because bun
+reads its entry through a raw syscall that the preload layer cannot
+serve; on linux-musl the runtime booted and then could not read the
+payload's entry at all
+(https://github.com/tamatebako/tebako/issues/1243[tebako#1243],
+https://github.com/tamatebako/tebako-runtime-bun/pull/77[tebako-runtime-bun#77]).
+The musl tier joins on this line: all twelve musl parity legs of the
+hello-runtimes suite are green.
+
+tebako-runtime-node v2.8.103 moves the node interpreter to 24.24.0 across
+the supported triplets. tebako-runtime-jruby v2.8.103 moves JRuby to
+10.1.3.1 on the openjdk owner pair, and tebako-runtime-openjdk v2.8.103
+(temurin 21.0.12.1) publishes with full signature coverage — 168 assets,
+84 signatures. tebako-runtime-truffleruby v2.8.103 (native mode) ships on
+the same line, while the jvm flavor keeps its own line by design, because
+the store entry name carries the tebako line and a tag publishes exactly
+one flavor. tebako-runtime-python v0.3.7 is the python line on the same
+engine, published with 484 assets and 242 signatures. Every one of these
+lines carries the same engine as v2.8.103 itself, so a runtime that
+declares a preload shim no longer dies under a deny jail at boot.
+
+== What to adopt from this span
+
+Tebako CLI 2.8.102 and older cannot read the official aggregate registry.
+The repair ships in v2.8.103 and later, so an installation at v2.8.102 or
+older is upgraded before its next install or dispatch:
+
+[source,console]
+----
+$ brew upgrade tebako        # or the MSI / pkg / shell installer
+$ tebako doctor              # confirm the upgrade took
+----
+
+A payload publisher who ships two interpreter lines pins each slice to the
+line it was built against (`= 1.16.9-ruby4.0`) and requires tebako v2.8.9
+or newer for that manifest. A user who wants the ruby 4.0 line pins
+`metanorma@1.16.9-ruby4.0` once, in the project's `.tebako-tools.yaml` or
+the store's `config.yaml`; an unpinned install stays on the plain line.
+Anyone who has run a preload-shim runtime under `TEBAKO_JAIL` moves to
+v2.8.103 to get the boot path back.
+
+== Where to verify
+
+The v2.8.103 release listing runs to 300 assets; every released part
+carries a digest sidecar and a detached OpenPGP signature, and every asset
+holds a build-provenance attestation in the GitHub attestation store. The
+verification walk — the sidecar check, the signature check with gpg, rnp,
+or `tebako-pkg verify`, and the attestation check — is on the
+link:/docs/reference/trust-anchor/[trust-anchor page] under "Verifying
+what you downloaded".
+
+The compare view from v2.8.9 to v2.8.103 covers the span:
+https://github.com/tamatebako/tebako/compare/v2.8.9...v2.8.103. Each of
+the two versions has its own view,
+https://github.com/tamatebako/tebako/compare/v2.8.8...v2.8.9[v2.8.8 to
+v2.8.9] and
+https://github.com/tamatebako/tebako/compare/v2.8.102...v2.8.103[v2.8.102
+to v2.8.103], and the
+https://github.com/tamatebako/tebako/releases[release list] is the
+per-version record of the whole line.
+
+== Versions in this span
+
+[cols="1,1,3",options="header"]
+|===
+| Version | Date | Headline change
+
+| [[v2-8-9]]https://github.com/tamatebako/tebako/releases/tag/v2.8.9[v2.8.9]
+| 2026-09-17
+| ruby 4.0 runtime lines, line-pinned extension slices, and the windows materialize tier
+
+| link:/blog/2026-09-19-tebako-v2-8-12-signed-delivery/[v2.8.12]
+| 2026-09-19
+| signed delivery end to end: installers, signatures, enterprise networks, and the completed windows platform
+
+| link:/blog/2026-10-12-tebako-v2-8-28-composition-spectrum/[v2.8.28]
+| 2026-10-12
+| one composition spectrum: fat, lean, and everything between
+
+| link:/blog/2026-10-24-tebako-v2-8-60-links/[v2.8.60]
+| 2026-10-24
+| links inside images, and two diagnostics that stopped lying
+
+| link:/blog/2026-10-24-tebako-v2-8-61-interpreter-and-jail/[v2.8.61]
+| 2026-10-24
+| a declared command runs through its interpreter, and the jail gains the predicate it was missing
+
+| link:/blog/2026-10-25-tebako-v2-8-62-entrypoint-identity/[v2.8.62]
+| 2026-10-25
+| an entrypoint that links to the interpreter is the interpreter
+
+| link:/blog/2026-10-26-tebako-v2-8-63-entry-read-where-it-lives/[v2.8.63]
+| 2026-10-26
+| an entry is read where it lives
+
+| link:/blog/2026-10-27-tebako-v2-8-64-syscalls-behind-libc/[v2.8.64]
+| 2026-10-27
+| the calls a runtime makes behind libc's back
+
+| link:/blog/2026-11-08-tebako-v2-8-73-superblob-magic-read-once/[v2.8.73]
+| 2026-11-08
+| the superblob's magic number, read once
+
+| link:/blog/2026-11-09-tebako-v2-8-74-bundle-seal-shim-shadow/[v2.8.74]
+| 2026-11-09
+| a bundle that is offline by construction, and the shim that says so
+
+| link:/blog/2026-11-10-tebako-v2-8-75-path-gives-name-back/[v2.8.75]
+| 2026-11-10
+| the PATH that gives the name back, and the proof set that closes
+
+| link:/blog/2026-11-11-tebako-v2-8-76-scanned-once-per-build/[v2.8.76]
+| 2026-11-11
+| scanned once per build, not once per launch
+
+| link:/blog/2026-11-12-tebako-v2-8-78-spawn-stays-in-jail/[v2.8.78]
+| 2026-11-12
+| the spawn that stays in the jail, and the PATH that asks first
+
+| link:/blog/2026-11-14-tebako-v2-8-79-directory-the-helper-lands-in/[v2.8.79]
+| 2026-11-14
+| the directory the helper actually lands in, and a release that reads its own benchmark
+
+| link:/blog/2026-11-15-tebako-v2-8-78-shim-claim-tiers/[v2.8.78]
+| 2026-11-15
+| who may claim a name on PATH: the shim claim gains three tiers and an installer's vote
+
+| [[v2-8-103]]https://github.com/tamatebako/tebako/releases/tag/v2.8.103[v2.8.103]
+| 2026-12-14
+| a registry over one megabyte reads again, a deny jail no longer blocks the boot, and bun runs on every POSIX host
+|===
