@@ -25,7 +25,7 @@ A maintainer acknowledges an abuse report within three business days and states 
 
 == Quarantine and takedown.
 
-Withdrawal is a registry row state, never a deletion. The feedstock's own `tpkg-registry.yaml` marks the affected version row `status: withdrawn` with a one-line reason and date; the row stays for the record. The aggregate flows the withdrawn state verbatim on its next regeneration. A resolver that understands the field refuses the row with a named error, while older readers ignore the unknown field and the row stays inert metadata. Installed machines keep their verified bytes and sidecars; a withdrawal never breaks an existing install.
+Withdrawal is a registry row state, never a deletion. The feedstock's own `tpkg-registry.yaml` marks the affected version row `status: withdrawn` with a one-line reason and date; the row stays for the record. A row can also carry `status: quarantined` while a report is investigated and `status: yanked` once a reason, advisory identifiers, and a replacement are known; on a signed registry those status rows carry the registry head key's signature. The aggregate flows the row state verbatim on its next regeneration. A resolver that understands the field refuses an exact pin with a named error and skips a non-active row when a healthy alternative exists, while older readers ignore the unknown field and the row stays inert metadata. Installed machines keep their verified bytes and sidecars; a status change never breaks an existing install. The full grammar, `TEBAKO_ALLOW_YANKED` forensic override, and journal events are in link:/docs/guides/yank-quarantine/[Yank and quarantine versions].
 
 Two grades share one mechanism:
 
@@ -48,4 +48,5 @@ An outcome can be appealed by replying on the same issue or pull request; a seco
 
 See also: link:/docs/guides/registries/[Run your own registries] ·
 link:/docs/guides/publish/[Publish to your own registry] ·
+link:/docs/guides/yank-quarantine/[Yank and quarantine versions] ·
 link:/catalog/[The payload catalog].

@@ -11,8 +11,10 @@ description: >-
   This guide describes the tebako registry book: registering and
   naming registries, the qualified alias/name form, per-registry
   signing policy, confined credentials, origin binding, private
-  runtimes, the three hosting tiers (static HTTPS, a git host, an
-  airgap), and the official registry that tebako setup seeds.
+  runtimes, the four hosting tiers (static HTTPS, a git host, an
+  airgap, and an OCI registry), the signed index mirror, yanked and
+  quarantined row statuses, and the official registry that tebako setup
+  seeds.
 ---
 
 
@@ -99,7 +101,7 @@ The store records which registry resolved every installed payload, beside the ex
 
 A registry row of `kind: runtime` — carrying an `engine:` and an optional `implementation:` — is discoverable by a payload's runtime dependency edge, exactly as the public runtime lines are. The row's release reference derives the download location for GitHub, GitHub Enterprise, and GitLab hosts, and the registry's signing policy applies to runtime rows unchanged. A private Ruby or OpenJDK line is thereby hostable next to public payloads with no special case anywhere in the product.
 
-== The three hosting tiers.
+== The four hosting tiers.
 
 Any of these resolves; they compose freely within one book.
 
@@ -127,7 +129,38 @@ Secure Shell (SSH) transport is refused by name (`SshTransportUnsupported`), bec
 $ tebako add-registry "file:///srv/tebako-mirror/tpkg-registry.yaml" --name mirror
 ----
 
-All three tiers compose with the enterprise-networking configuration described in link:/docs/guides/enterprise-networks/[Enterprise networks]; an inspecting proxy is a transport concern the federation grammar never sees.
+*Tier 4 — an existing OCI registry.* An organization that runs Harbor, zot, ECR, ACR, or GitLab Container Registry can serve payloads, runtime bundles, and the index from it:
+
+[source,console]
+----
+$ tebako add-registry "tfs+oci://harbor.corp.internal/team/tpkg-registry" --name internal
+----
+
+A git-host registry whose rows carry `oci:` mirror locators can instead be registered with `--channel oci`, which resolves both payload and runtime rows through those locators. Internal certificate authorities use `TEBAKO_EXTRA_CA` or the platform store; see link:/docs/guides/oci-registry/[Host packages on your own OCI registry] for the reference grammar, digest pins, attachments, and runtime bundles.
+
+All four tiers compose with the enterprise-networking configuration described in link:/docs/guides/enterprise-networks/[Enterprise networks]; an inspecting proxy is a transport concern the federation grammar never sees.
+
+== The signed index mirror.
+
+A **signed index mirror** is a static, content-addressed enumeration surface built from registry documents for clients that cannot or should not list raw git hosts. The git registry stays the authoritative source. There is no default mirror host: select one explicitly with `mirror_index:` on a registry-book entry, `TEBAKO_MIRROR`, or a verb argument; `TEBAKO_MIRROR=off` disables mirrors for the process.
+
+[source,console]
+----
+$ tebako registry index build tpkg-registry.yaml --out ./index --key-file secret.asc
+$ tebako registry index verify ./index --registry tpkg-registry.yaml
+$ tebako add-registry <ref> --mirror-index https://mirror.corp.internal/tebako
+$ tebako registry index resolve ./index --registry-ref <ref> --out tpkg-registry.yaml
+----
+
+The mirror tree has a small mutable pointer (`v1/index.yaml`), immutable signed root snapshots (`v1/snapshots/<sha256>.yaml`), and immutable objects for each source registry document (`v1/objects/<sha256>.yaml`). Every object carries its own `.sha256` sidecar and its classical signature, plus a post-quantum arm when the signing key has one. Objects are content-addressed and never overwritten; the pointer is written last.
+
+Verification checks the pointer and snapshot schema, the snapshot digest and signature arms, revision monotonicity against `$TEBAKO_HOME/mirrors/<hash>.yaml` (so a mirror cannot replay an old revision), every object's digest, sidecar, signature, and status signatures, and the snapshot's rows, statuses, and advisories against the documents it indexes. A mirror that drops a signed yank fails as `MirrorYankSuppressed` (exit 80). Resolution through a selected mirror tries the mirror first and falls back to the registry's own reference on a named refusal, journaling `index-mirror-refused` and `index-mirror-fallback`; an artifact fetched through a mirror is still verified against its own digest or signed sidecar.
+
+Any static HTTPS file server or `file://` directory can host the tree. A deployment can serve `v1/objects/**` and `v1/snapshots/**` as immutable and `v1/index.yaml` with a short cache lifetime; signing belongs in continuous integration, never in the serving layer. `tfs+oci` does not require a mirror, and a mirror is never required for resolution.
+
+== Row statuses: yanked and quarantined.
+
+A version row can carry `status: quarantined` or `status: yanked` (or the legacy `withdrawn`), with a reason, advisory identifiers, and a replacement. On a signed registry the status row carries a signature by the registry's head key, and resolution skips non-active rows when a healthy alternative exists while refusing an exact pin by name. `TEBAKO_ALLOW_YANKED` is a forensic override only and never bypasses `withdrawn`; the full grammar, exit codes, and workflow are in link:/docs/guides/yank-quarantine/[Yank and quarantine versions].
 
 == The official registry.
 

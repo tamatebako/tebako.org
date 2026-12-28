@@ -1,0 +1,185 @@
+---
+title: Build a compliance bundle
+heading: One signed evidence bundle.
+lede: >-
+  A compliance bundle gathers the answers a CRA or procurement review
+  asks for one artifact: what is inside, how it was built, which known
+  vulnerabilities affect it, and how to verify all of it offline. Two
+  commands produce and check the bundle.
+description: >-
+  This guide describes tebako compliance bundle and tebako compliance
+  verify: subject inputs, bundle layout, the compliance.json manifest,
+  mechanical VEX derivation, classical and post-quantum signatures,
+  deterministic archives, offline verification, and exit codes.
+---
+
+// normative: spec 45 (the compliance bundle), spec 15 §8/§8a (SBOM
+// lanes), spec 09 §5/§5b (signature arms), spec 04 §2 (advisory ledger
+// and registry row statuses).
+
+== Produce the bundle.
+
+One invocation assembles a self-contained directory from local artifacts and explicit local evidence files.
+
+[source,console]
+----
+$ tebako compliance bundle \
+    --payload metanorma@1.19.2 \
+    --runtime-image tebako-runtime-0.18.0-ruby-4.1.0-linux-gnu-x86_64.tfs \
+    --closure closure-linux-gnu-x86_64.json \
+    --ecosystem gem \
+    --triplet linux-gnu-x86_64 \
+    --tag v1.19.2 \
+    --release tfs:github:tebako-packages/metanorma:v1.19.2 \
+    --advisories advisories.yaml \
+    --provenance provenance.intoto.json \
+    --reproducibility verdict.json \
+    --key-file press-secret.asc \
+    --out ./compliance-bundle \
+    --archive tar.gz
+----
+
+At least one subject input is required, and multiple subjects may be combined. The input lanes are the same ones the SBOM verb uses:
+
+* `--payload <image.tfs | name[@version]>` selects a payload image or a cached payload. `--closure <path>` and `--ecosystem <gem|pypi|npm|cargo|generic>` select the closure-backed inventory instead of the degraded image inventory; they belong to this lane only.
+* `--runtime-image <env-image.tfs>` selects a runtime environment image.
+* `--runtime-exe <exe> --crates <capture.json> --version <ver>` selects a runtime interpreter executable and its build-time crate capture. The optional `--name`, `--engine`, and `--engine-version` record the exe subject's identity and engine evidence.
+* `--triplet <t>` records the platform evidence on the primary subject.
+* `--tag <tag>` records release context and defaults the synthesized provenance statement's `release`; `--release <ref>` sets that reference explicitly. Neither fetches anything.
+
+`--out <dir>` names the output directory and must not already exist. `--archive tar.gz` also packs the directory into `<out>.tar.gz`; `zip` is a named usage refusal.
+
+== What is in the bundle.
+
+Every claim is generated from data tebako already owns; nothing is hand-written.
+
+[source,text]
+----
+<bundle>/
+  compliance.json                     schema-versioned manifest
+  sbom.cdx.json                       primary subject, CycloneDX 1.6
+  sbom.runtime-image.cdx.json         extra SBOM per non-primary subject
+  sbom.runtime-exe.cdx.json
+  provenance.intoto.json              in-toto Statement v1 / SLSA v1
+  advisories/advisory-ledger.yaml     advisory snapshot (or empty ledger)
+  vex.json                            OpenVEX 0.2.0 document
+  reproducibility.json                optional, with --reproducibility
+  README.txt                          exact offline verify commands
+  signatures/
+    <evidence-relpath>.asc            classical detached signature
+    <evidence-relpath>.pqc.asc        post-quantum arm, when available
+    <subject-basename>.sha256         per-subject sha256 sidecar (always)
+    <subject-basename>.sha256.asc     signature over the sidecar
+----
+
+The primary subject in input order owns `sbom.cdx.json`; each additional subject owns its own `sbom.<role>.cdx.json`. The advisory snapshot is always present. Without `--advisories`, a valid empty ledger with `source: empty` is recorded; the bundle never invents advisories and never omits the file.
+
+`compliance.json` is schema 1 and additive-only. Its top-level keys are `compliance_bundle_schema`, `generated_at`, `generator`, `tag`, `release`, `signed`, `signer`, optional `unsigned_note`, `subjects`, `evidence`, `provenance_source`, `reproducibility`, `vex_summary`, and `signatures`. Each `subjects[]` entry records the role (`payload` or `runtime-image` or `runtime-exe`), name, version, package URL, artifact SHA-256, file name, the SBOM covering it, and its sidecar path. Each `evidence[]` entry records a safe relative path, its role (`sbom`, `provenance`, `vex`, `advisories`, `readme`, or `reproducibility`), SHA-256, size, and source where it applies.
+
+`generated_at` is the reproducibility stamp: `SOURCE_DATE_EPOCH` when pinned, otherwise the wall clock. The archive is deterministic: entries are sorted by path, tar metadata has mtime 0 and uid/gid 0 with mode 0644 for files and 0755 for directories, and the gzip header mtime is 0. With the same inputs and `SOURCE_DATE_EPOCH` pinned, two bundles pack byte-identically.
+
+== Provenance, advisories, and VEX.
+
+`provenance.intoto.json` is the shared in-toto Statement v1 with the SLSA Provenance v1 predicate. When `--provenance <statement.json>` is supplied, it is validated for shape and coverage of every subject digest and copied verbatim with source `supplied`. Otherwise a statement over the subject digests is synthesized and marked `source: synthesized`. A synthesized statement is not a release attestation; pass the release's own statement to include it.
+
+`--advisories <ledger.yaml>` accepts the shared advisory ledger grammar: a schema version plus entries carrying an advisory ID, component, pin, severity, status, optional fields, and the required evidence text. The snapshot is copied verbatim into `advisories/advisory-ledger.yaml`. The compliance lane also accepts `under-investigation` as a triage-pending status.
+
+`vex.json` is OpenVEX 0.2.0, derived mechanically from the advisory snapshot and the SBOM components. Each ledger entry becomes one statement, sorted by vulnerability name and product ID. The product must resolve to exactly one SBOM component by exact `(name, version)`; a mismatch is a named bundle error (exit 65), never a guessed product.
+
+[cols="1,1,2"]
+|===
+| Ledger status | VEX status | Derived fields
+
+| `open`
+| `affected`
+| `action_statement` carries the ledger's remediation.
+
+| `fixed-in-pin`
+| `not_affected`
+| `justification` is `vulnerable_code_not_present`; `impact_statement` names the component, pin, `fixed_in`, and the fixed-in-pin rule.
+
+| `not-applicable`
+| `not_affected`
+| `justification` comes from the evidence-text keyword rule; `impact_statement` carries the evidence, component, pin, and rule name.
+
+| `under-investigation`
+| `under_investigation`
+| `impact_statement` names the component, pin, and remediation while triage is pending.
+|===
+
+The `not_applicable` justification is chosen by fixed keyword precedence over the evidence text: absence or not-shipped wording maps to `component_not_present`; unreachable or not-executed wording maps to `vulnerable_code_not_in_execute_path`; mitigation or disabled or patched wording maps to `inline_mitigations_already_exist`; adversary-controllability wording maps to `vulnerable_code_cannot_be_controlled_by_adversary`; any other evidence maps to `vulnerable_code_not_present`. The impact statement always carries the evidence and the rule name, never a free-text-only claim.
+
+== Signing the bundle.
+
+Signing is explicit. Supply `--key <keyid>` or `--key-file <path>` for the classical detached arm; supply `--pqc-key <keyid>` or `--pqc-key-file <path>` for a separate post-quantum key, or use a key that carries its composite post-quantum subkey. Each evidence file, each subject `.sha256` sidecar, and `compliance.json` itself receive detached arms under `signatures/`.
+
+Without a signing key, the bundle is emitted unsigned with a loud `UNSIGNED` warning on stdout and stderr, `SIGNED: NO` in `README.txt`, `signed: false`, a null signer, an `unsigned_note`, and an empty arms list. The per-subject `.sha256` sidecars remain. The manifest never claims a signature the directory does not carry.
+
+Signature trust belongs to the verifier's `$TEBAKO_HOME` keyring, plus the embedded roots; the bundle carries no self-trusting key. Import the signer's public key on the verifying machine with `tebako keys import`.
+
+== Verify the bundle offline.
+
+[source,console]
+----
+$ tebako compliance verify ./compliance-bundle
+compliance verify: OK — ./compliance-bundle
+$ tebako compliance verify ./compliance-bundle.tar.gz
+compliance verify: OK — ./compliance-bundle.tar.gz
+----
+
+Verification is strictly offline. No network client is reachable from the code path: no fetch, no registry, no update check, and no store stamp. The target may be the directory or the `tar.gz` archive; the archive is extracted to a temporary directory with regular-file and directory entries only and path escapes refused.
+
+The verifier checks, in order:
+
+. **Manifest.** `compliance.json` exists, parses, declares schema 1, and has a valid typed key set.
+. **Evidence digests.** Every `evidence[]` entry exists; its SHA-256 and byte size match the manifest; the required roles are present (`sbom` including `sbom.cdx.json`, one each of `provenance`, `vex`, `advisories`, and `readme`, and at most one `reproducibility`).
+. **Subjects.** Each subject's identity matches its SBOM's `metadata.component`; every SBOM is covered by exactly one subject; role and file names are unique; each `.sha256` sidecar exists, is well formed, and names the subject's exact digest.
+. **Provenance.** The attestation parses as in-toto Statement v1 and SLSA Provenance v1 with a non-empty subject set covering every subject digest, and its declared source agrees with the evidence entry.
+. **Advisory snapshot.** The ledger parses through the shared validator, and `source: empty` implies zero entries.
+. **VEX.** The context and version are valid; every statement has a permitted status and its required fields; every product ID names an SBOM component; the `statements[]` array equals the mechanical derivation from the advisory snapshot and SBOM; and the `vex_summary` counts agree.
+. **Reproducibility.** When included, the reference agrees with the evidence entry and the file parses as JSON; `included: false` forbids a reproducibility entry.
+. **Completeness.** Every regular file under the bundle root is `compliance.json`, an evidence entry, a declared signature arm, or a declared sidecar. Symlinks, non-regular files, and unexpected extra files fail named.
+. **Signatures.** An unsigned claim requires a null signer, an empty arms list, and no `.asc` file anywhere. A signed claim requires the signer keyid, a classical arm covering `compliance.json`, every evidence file, and every sidecar, plus the post-quantum arm for the same set when a post-quantum key is recorded. Every arm must exist and verify cryptographically over its covered bytes against the verifier's trusted keyring.
+
+Success prints `compliance verify: OK — <target>` with the evidence, subject, component, VEX, and signature counts. Exit codes name the failure class:
+
+[cols="1,1,3"]
+|===
+| Exit | Name | Meaning
+
+| 0
+| —
+| Bundle produced, or verification passed.
+
+| 83
+| `EX_TEBAKO_COMPLIANCE`
+| A verification finding: digest or size mismatch, missing or unexpected file, sidecar mismatch, subject and SBOM disagreement, provenance coverage or source failure, VEX derivation or summary mismatch, or reproducibility reference failure.
+
+| 71
+| `EX_TEBAKO_SIGNATURE`
+| A signature failure: unresolvable signing key, missing arm or signature file, forged or invalid signature, untrusted signer key, or a signed claim without its arms.
+
+| 65
+| `EX_TEBAKO_MANIFEST`
+| Malformed manifest or unsupported schema, malformed advisory ledger or provenance statement, provenance not covering the subjects, an advisory naming a component or pin absent from the SBOM, or a malformed archive.
+
+| 64
+| `EX_USAGE`
+| Missing subject input or `--out`, occupied output directory, a flag belonging to another lane, `--pqc-key` without a classical key, unsupported archive form, or an unknown option.
+
+| 74
+| `EX_TEBAKO_IO`
+| An input or output file cannot be read or written, or `$TEBAKO_HOME` cannot be resolved.
+|===
+
+== Scope and limits.
+
+The bundle is composed in one invocation from local inputs: artifact paths, the local payload cache, and explicit local evidence files. Downloading artifacts or evidence from a release is the caller's step; pass the local paths to the verb. The verb performs no network I/O and consults no release API.
+
+`--tag` records release context and supplies the synthesized provenance's release field; it does not download release assets. Advisory entries match SBOM components by exact name and version. The bundle's unsigned state is always visible and recorded, and signed bundles verify only against keys the verifier trusts.
+
+See also: link:/docs/guides/compliance/[CRA compliance with tebako artifacts] ·
+link:/docs/guides/verify/[Verify integrity] ·
+link:/docs/guides/evidence-verdicts/[Signed verification verdicts] ·
+link:/docs/guides/yank-quarantine/[Yank and quarantine versions] ·
+link:/docs/reference/trust-anchor/[Trust anchor].

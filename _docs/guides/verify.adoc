@@ -73,7 +73,10 @@ The flag is `--key-file`. The tool's usage line currently prints
 
 Setting `TEBAKO_REQUIRE_SIGNED=1` makes unsigned artifacts fail closed — exit 71 — at fetch and at install. Without the variable, unsigned remains a first-class case: a loud warning and a journal entry are recorded, and the run proceeds.
 
-See also: link:/docs/guides/publish/[Publish to your own registry] ·
+See also: link:/docs/guides/audit/[Audit ledger & telemetry] ·
+link:/docs/guides/evidence-verdicts/[Signed verification verdicts] ·
+link:/docs/guides/compliance-bundle/[Build a compliance bundle] ·
+link:/docs/guides/publish/[Publish to your own registry] ·
 link:/docs/guides/info-inspect/[info & inspect] ·
 link:/docs/reference/trust-anchor/[The trust anchor] ·
 link:/docs/architecture/chain-of-trust/[The chain of trust] ·

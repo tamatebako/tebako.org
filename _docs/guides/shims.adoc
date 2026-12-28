@@ -14,13 +14,17 @@ description: >-
 
 == The shim directory on PATH, once.
 
+The managed hook is `tebako init-shell`; it writes one idempotent block for bash, zsh, fish, or PowerShell that puts `~/.tebako/shims` on PATH and activates shell completions. `--uninstall` removes it, and `--print` emits the single hook line for `eval`. The PATH-only dispatcher verb remains for bash, zsh, fish, and csh:
+
 [source,console]
 ----
-$ tebako-shim install-shell            # detects your shell
+$ tebako init-shell                    # detects your shell; PATH plus completions
+$ tebako init-shell --shell zsh --position append
+$ tebako-shim install-shell            # PATH-only block, detects your shell
 $ tebako-shim install-shell --shell zsh  # or name it: bash|zsh|fish|csh
 ----
 
-`install-shell` prepends `~/.tebako/shims` to PATH inside a managed block in the shell startup file — idempotent, and removed by `tebako-shim uninstall-shell`. On Windows the shim directory goes on the user PATH in the registry (HKEY_CURRENT_USER, HKCU). Open a new shell afterwards.
+`install-shell` prepends `~/.tebako/shims` to PATH inside a managed block in the shell startup file — idempotent, and removed by `tebako-shim uninstall-shell`. On Windows the shim directory goes on the user PATH in the registry (HKEY_CURRENT_USER, HKCU). Open a new shell afterwards. link:/docs/guides/daily-ux/[Daily CLI workflow] covers `init-shell`, completions, and `tebako which`.
 
 Prepend is the default because a shim just installed should answer. Where a version manager (mise, rbenv) or a system tool must keep the lead, `--position append` (tebako 2.8.77) puts the shim directory last on PATH instead, and tebako then answers only for the names nothing else provides:
 

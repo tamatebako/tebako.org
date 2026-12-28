@@ -9,12 +9,13 @@ lede: >-
 description: >-
   This page is the tebako specification index: all normative specs,
   numbered and linked, from the system overview through the wire
-  format, the runtime driver contract, composition, and trace
-  observability.
+  format, the runtime driver contract, composition, trace
+  observability, bundles, OCI distribution, audit and evidence, and the
+  MCP gateway.
 ---
 
 // normative: titles from docs/spec/00-INDEX.md in the product repository
-// (2026-09-09). The specs are public on GitHub; this page links them.
+// (through spec 47). The specs are public on GitHub; this page links them.
 
 Each specification is a Markdown file in the product repository's
 `docs/spec/` directory. The table below links every one of them.
@@ -115,6 +116,54 @@ Each specification is a Markdown file in the product repository's
 
 | link:https://github.com/tamatebako/tebako/blob/main/docs/spec/31-macos-signing-notarization.md[31]
 | macOS signing and notarization
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/32-spawned-payload-dependency.md[32]
+| Spawned payload dependency
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/33-runtime-on-runtime.md[33]
+| Runtime-on-runtime composition
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/34-windows-authenticode-signing.md[34]
+| Windows Authenticode signing
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/35-diagnostics.md[35]
+| Diagnostics
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/36-release-bundles.md[36]
+| Release bundles
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/37-registry-book.md[37]
+| The registry book
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/38-oci-distribution.md[38]
+| OCI distribution
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/39-lazy-range-mount.md[39]
+| Lazy range-fetch mounting
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/40-audit-ledger.md[40]
+| The audit ledger
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/41-registry-transparency.md[41]
+| Registry transparency
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/42-tree-solving.md[42]
+| Tree solving and lockfiles
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/43-windows-native-file-interposition.md[43]
+| Windows native file interposition
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/44-deterministic-replay.md[44]
+| Deterministic replay
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/45-compliance-bundle.md[45]
+| The compliance bundle
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/46-mcp-gateway.md[46]
+| The MCP gateway
+
+| link:https://github.com/tamatebako/tebako/blob/main/docs/spec/47-evidence-verdicts.md[47]
+| Durable verification evidence
 
 |===
 

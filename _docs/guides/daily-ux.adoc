@@ -1,0 +1,145 @@
+---
+title: Daily CLI workflow
+heading: The everyday command-line workflow.
+lede: >-
+  Most days with tebako are install, run, inspect, update, and
+  occasionally remove. The commands below make each of those steps
+  shorter, understandable, and reversible: shell completions and a
+  managed shell hook, a resolution explainer, a signed self-update,
+  actionable diagnostics, and a clean uninstall.
+description: >-
+  This guide describes the daily tebako workflow: shell completions and
+  init-shell, tebako which for resolution explanation, tebako
+  self-update with signature verification and rollback, tebako doctor
+  fix hints, and clean uninstall.
+---
+
+// normative: spec 16 §3.5 (daily UX), spec 15 §4.1 (which), spec 35
+// (doctor), spec 07 §10 (runtime-own resolution).
+
+== Shell completions and the shell hook.
+
+`tebako completions` prints a completion script for the shell, generated from the same grammar table the CLI uses. The banner goes to stderr, so the script can be evaluated directly:
+
+[source,console]
+----
+$ tebako completions bash
+$ tebako completions zsh
+$ tebako completions fish
+$ tebako completions powershell
+$ source <(tebako completions bash)
+----
+
+Any other shell name is a usage error (exit 64) listing the four supported shells.
+
+`tebako init-shell` installs the managed shell hook: one idempotent block, delimited by `# >>> tebako shell >>>` and `# <<< tebako shell <<<`, into the startup file for the shell. The block puts `~/.tebako/shims` on PATH and activates completions.
+
+[source,console]
+----
+$ tebako init-shell
+$ tebako init-shell --shell zsh --position append
+$ tebako init-shell --print
+$ eval "$(tebako init-shell --print)"
+$ tebako init-shell --uninstall
+----
+
+[cols="1,2"]
+|===
+| Shell | Startup file
+
+| bash
+| `~/.bashrc`
+
+| zsh
+| `~/.zshrc`
+
+| fish
+| `~/.config/fish/config.fish`
+
+| PowerShell
+| `Microsoft.PowerShell_profile.ps1` under the user's Documents folder on Windows, or `~/.config/powershell` on POSIX.
+|===
+
+The default position is `prepend`, so a newly installed shim answers first. `--position append` puts the shim directory last, letting a version manager or system tool keep the lead; re-running with the other position rewrites the block in place. Lines outside the markers are never touched. `--print` emits the single hook line for `eval`. `--uninstall` removes exactly the managed block. Unsupported shells are a named refusal, and an unterminated block is refused rather than guessed. The older PATH-only `tebako shim install-shell` block remains available for bash, zsh, fish, and csh; see link:/docs/guides/shims/[Shims & versions].
+
+== Explain a resolution: tebako which.
+
+`tebako which <command>` answers what dispatch would run and why, by calling the dispatcher's own resolution and execution plan in cache-only mode. It performs no download, no network request, and no state change.
+
+[source,console]
+----
+$ tebako which metanorma
+command: metanorma
+provider: metanorma (own)
+payload: metanorma 1.19.2
+  version source: user default (~/.tebako/config.yaml)
+  image: ~/.tebako/payloads/metanorma/1.19.2.tfs
+signature: signed
+  keyid: 0123456789abcdef, mechanism openpgp
+  trust anchor: verified
+entrypoint: /app/bin/metanorma
+runtime: ruby ">= 3.3, < 5.0" -> ruby 4.1.0 (tebako 0.18.0, cached)
+  exe: ~/.tebako/runtimes/ruby-4.1.0-0.18.0-macos-arm64/tebako-runtime-0.18.0-ruby-4.1.0-macos-arm64
+  image: ~/.tebako/runtimes/ruby-4.1.0-0.18.0-macos-arm64/tebako-runtime-0.18.0-ruby-4.1.0-macos-arm64.tfs
+mounts:
+  ...
+exec argv:
+  ...
+----
+
+_Output representative; paths and identifiers are abbreviated._ The report names the provider payload and provider kind (`own`, `exposed`, or `pinned`), the version-chain link that won (`env`, `project-file`, `user-default`, or `registry-default`) with its exact source, the entrypoint name and in-image path, the runtime requirement and resolved runtime with its cache state (`cached`, `lazy-seeding`, or `zero-runtime`), the composed mounts and exec arguments, the manifest's signature state, and the cache trust-anchor verdict (`verified`, `mismatch`, `missing`, `invalid-sidecar`, or `unreadable`).
+
+`--json` prints one `which_schema: 1` document on stdout with the banner on stderr. The top-level fields are `which_schema`, `command`, `alias_of`, `provider`, `provider_kind`, `payload`, `version_source`, `entrypoint`, `signature`, `runtime`, `mounts`, and `exec_argv`. Runtime-own commands report `provider_kind: "runtime-own"`, a `runtime_own` object with `engine` and `entry`, and a null payload. Read `which_schema` and ignore unknown additions inside schema 1.
+
+When resolution would require a fetch, such as a missing cached runtime or a registry default not yet cached, `which` fails with exit 69 and prints the exact next command (`tebako install <payload>@<version>`, `tebako update-registries`, or `tebako run <command>`). It never fetches to answer the question.
+
+== Update the tool set: tebako self-update.
+
+[source,console]
+----
+$ tebako self-update
+$ tebako self-update --version 2.8.111
+$ tebako self-update --from file:///media/tebako-tools --prefix /opt/tebako/bin
+----
+
+`tebako self-update` is the explicit, signed update of the installed tool set: `tebako`, `tebako-shim`, `tfs`, and `tebako-pkg`. It never runs automatically. The release source is the tamatebako/tebako GitHub release, or a mirror directory or base URL named by `--from`. Each asset name follows the release grammar `<tool>-<version>-<platform>[.exe]`.
+
+Every asset requires its per-asset `.sha256` sidecar. A missing or mismatched sidecar fails with exit 70 and installs nothing. When signature arms are present they are verified (classical `.asc` and post-quantum `.pqc.asc`, plus sidecar signatures when present): an invalid signature is exit 71, an untrusted signer is exit 72, and `TEBAKO_REQUIRE_SIGNED=1` refuses unsigned assets with exit 71. Without that variable, an unsigned asset is accepted with a warning.
+
+Assets stage under the install prefix, swap atomically with a backup kept until each new binary passes `--version`, and roll back on any validation failure. The update journals `event=self-update`. `TEBAKO_OFFLINE=1` is a named refusal (exit 69). The target root is `--prefix`, else `TEBAKO_SELF_UPDATE_PREFIX`, else the running executable's directory.
+
+== Diagnose: doctor fixes.
+
+`tebako doctor` is the read-only diagnostic surface, with five sections: store, dispatch, network and TLS, trust, and registries. It exits 0 when healthy and 1 when problems remain; `--json` prints the same report as a machine-readable document. The dispatch section includes the dispatcher's own doctor report.
+
+Each problem now carries a `fix:` line naming the exact next action or command. Examples include a stale store lock with its removal hint, a superseded cached runtime line, a layout stamp newer than this binary, an unsigned payload with the `TEBAKO_REQUIRE_SIGNED=1` remedy, a TLS chain accepted only by the platform store with the `tls_roots: platform` or `TEBAKO_EXTRA_CA` fix, and registry freshness. When `TEBAKO_ALLOW_YANKED` is set, the trust section reports the forensic override; when the probe is offline, the network section says probes were skipped rather than reporting a failure.
+
+[source,console]
+----
+$ tebako doctor
+$ tebako doctor --json
+----
+
+== Remove cleanly: tebako uninstall.
+
+[source,console]
+----
+$ tebako uninstall metanorma
+$ tebako uninstall metanorma --yes --keep-cache
+$ tebako uninstall --all --yes
+$ tebako uninstall --all --yes --keep-cache
+----
+
+`tebako uninstall <name>` removes a payload's shims and cache entry, or a runtime-own claim and its shim. Destructive removal confirms interactively with `y` or `yes`. A non-interactive invocation without `--yes` is refused with exit 64 and names the exact `--yes` command to repeat. `--keep-cache` keeps that payload's cached image (and in the `--all` form keeps `payloads/` and `runtimes/`), and the output lists exactly what was removed and what was kept.
+
+`tebako uninstall --all` removes the store entries and also strips the managed `init-shell` hook, and the PATH-only `install-shell` block when present, from the shell startup files tebako owns. A failure to edit a startup file is a warning on stderr and does not block the removal. The per-payload dispatch, shim, and journal behaviour is unchanged.
+
+== Error messages point to the next step.
+
+Common failures print the exact next command while keeping the numeric exit codes stable. A missing runtime from `which` names the install command; an unsafe uninstall names the `--yes` spelling; an unknown top-level command points at `tebako --help`; an offline refusal names the cached alternative; and a doctor finding carries its `fix:` line. Scripts can branch on the exit code, while a person can copy the printed command without looking up the documentation.
+
+See also: link:/docs/guides/install/[Install tebako] ·
+link:/docs/guides/shims/[Shims & versions] ·
+link:/docs/guides/debug/[Debug & logging] ·
+link:/docs/guides/verify/[Verify integrity] ·
+link:/docs/guides/audit/[Audit ledger & telemetry].

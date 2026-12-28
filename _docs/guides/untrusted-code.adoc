@@ -17,7 +17,7 @@ description: >-
   the platform sandbox for adversarial code.
 ---
 
-// normative: spec 08 (§1 grammar, §2 semantics, §2.2 resource axis, §5 scope, §7 attack matrix), spec 05 §4 (mount quota), spec 22 §6 (exec-cache attribution) — resources grammar + POSIX arm shipped 2026-11-22 (tebako#1098), windows Job Object arm 2026-11-23 (tebako#1110), mount quotas 2026-11-23 (tebako#1111); the preload-only delivery of the resource axis is planned
+// normative: spec 08 (§1 grammar, §2 semantics, §2.2 resource axis, §2.3 kernel-hardened tier, §5 scope, §7 attack matrix), spec 05 §4 (mount quota), spec 22 §6 (exec-cache attribution), spec 46 (MCP gateway) — resources grammar + POSIX arm shipped 2026-11-22 (tebako#1098), windows Job Object arm 2026-11-23 (tebako#1110), mount quotas 2026-11-23 (tebako#1111); the preload-only delivery of the resource axis is planned; hardened kernel tier shipped on Linux x86_64/aarch64 with named refusals elsewhere
 
 == The problem, stated.
 
@@ -131,7 +131,7 @@ The profile is honest about its edges, and the edges are named rather than impli
 |On a shared host, platform surfaces such as `/proc` leak the existence of other processes, and the network axis governs the payload's own connections rather than what it can observe of the host's. The platform sandbox (below) is the layer that closes observation.
 
 |Statically linked hostile binaries
-|The jail enforces by interposition, and a statically linked binary makes direct syscalls with no interposition point — it bypasses the filesystem and network axes entirely. This class is named out of scope, and the platform sandbox is the answer, exactly as it is for any process that escapes the shim.
+|The cooperative jail enforces by interposition, and a statically linked binary makes direct syscalls with no interposition point — it bypasses the filesystem and network axes entirely in that tier. On Linux, append `;hardened` to the policy to select the kernel-hardened tier (Landlock and seccomp-bpf), which covers static binaries and raw syscalls for open, execute, network, and namespaces; direct `stat` metadata remains a named boundary. macOS Seatbelt and Windows AppContainer remain named refusals until their arms land, and the platform sandbox remains the outer layer for those hosts.
 
 |DNS resolution
 |Never gated, by decision: a query leaks a name, never payload bytes, and a `net:` grant names hosts whose addresses must resolve. A harness that must gate names needs the platform sandbox's network namespace instead.
@@ -147,9 +147,9 @@ The profile is honest about its edges, and the edges are named rather than impli
 
 For code that is not adversarial — build tools, formatters, linters, test suites, generated scripts that fail by accident rather than by intent — the profile above is the whole answer. The jail gates the filesystem and the outbound network at the one layer every input-output route flows through, the resource axis bounds consumption with kernel primitives, the quota bounds the store's materialization footprint, and every failure surfaces as a named exit code plus a journal line, which is exactly the signal an agent loop can parse. Nothing needs root, nothing needs a daemon, and a run starts in the time the interpreter takes to boot.
 
-== Adversarial code: add the platform sandbox.
+== Adversarial code: kernel tier and the platform sandbox.
 
-For code that may be hostile, the honest statement is the one the tables above make: tebako's filesystem and network enforcement is userland interposition, and the named out-of-scope classes — static binaries, raw `syscall(2)` input-output, observation of the shared host — are the classes an adversary reaches for. The composition for this class is tebako underneath the operating system's own sandbox, with each layer covering the other's named edges:
+For code that may be hostile, the honest statement is the one the tables above make: the default tebako filesystem and network enforcement is userland interposition, and the named out-of-scope classes — static binaries, raw `syscall(2)` input-output, observation of the shared host — are the classes an adversary reaches for. On Linux, the opt-in `hardened` profile adds a kernel tier (Landlock and seccomp-bpf) that covers static binaries and raw syscalls for open, execute, network, and namespaces, with its own named boundaries (see link:/docs/guides/jails/[Set a jail policy]). On macOS and Windows the hardened profile is a named exit-73 refusal, so the composition for this class is tebako underneath the operating system's own sandbox, with each layer covering the other's named edges:
 
 [source,console]
 ----
@@ -195,6 +195,10 @@ exit "$status"
 ----
 
 The workdir is created fresh per call, granted read-write at its own path, and reviewed by the harness after exit — nothing the tool wrote can land anywhere else, and anything it reached for beyond the grant is a journal line with the path and the operation. A nonzero verdict is data, not a crash: the loop reads the status and the journal, reports the bound that fired to the agent, and decides whether to retry with a wider declaration or to abandon the call.
+
+== Reference integration: tebako mcp.
+
+An agent harness can call the installed tools through `tebako mcp` instead of assembling the `TEBAKO_JAIL` string itself. The gateway exposes discovery, a stdio Model Context Protocol server, and a JSON-lines call mode; each call is one process launched through the loader plan with a scrubbed environment, a packaged-only `PATH`, and a tighten-only policy over the payload's declared limits. Every call appends an `event=mcp-call` journal record. The gateway surface and its boundaries are in link:/docs/guides/mcp/[Run tools through the MCP gateway].
 
 == Reference integration: Aider.
 

@@ -8,17 +8,69 @@ lede: >-
   verification, vulnerability scan, and citation, and states plainly
   what each piece proves and what the product vendor still owns.
 description: >-
-  This guide shows how to use tebako artifacts to satisfy an EU Cyber
-  Resilience Act or US Executive Order 14028 evidence request: download
-  the SBOM, verify the signature and provenance through both the online
-  and air-gapped lanes, scan the SBOM for known vulnerabilities, and
-  cite the registry transparency log and reproducibility record.
+  This guide maps EU Cyber Resilience Act obligations and US Executive
+  Order 14028 evidence requests to tebako artifacts and commands: the
+  compliance bundle, SBOMs, provenance, mechanically derived OpenVEX,
+  classical and post-quantum signatures, reproducibility verdicts, and
+  offline verification.
 ---
 
 // verified 2026-12-20 against tebako-packages/metanorma 1.19.2-2 and
 // tamatebako/tebako-runtime-ruby v0.17.25 (gh attestation verify,
 // osv-scanner 2.7.1, shasum 6.6). Commands and outputs below were run
-// against those releases before writing.
+// against those releases before writing. The article map follows the
+// compliance bundle contract and the advisory/VEX rules of the shipped
+// compliance tooling.
+
+== The CRA article map.
+
+The table maps each CRA evidence obligation to the tebako artifact or command that supplies it. It is an engineering evidence map for a product vendor's compliance file, not a legal conformity assessment: the vendor still owns the product's risk assessment, support period, and reporting.
+
+[cols="2,2,3"]
+|===
+| CRA obligation | tebako artifact or command | What it supplies
+
+| Annex I, Part II, point (1); Article 13(24) and 13(25) — SBOM
+| `tebako compliance bundle` `--payload` / `--runtime-image` / `--runtime-exe`; `tebako sbom`
+| `sbom.cdx.json` plus one `sbom.<role>.cdx.json` per additional subject: CycloneDX 1.6 with package URLs, component identities, and digests. The closure lane is complete and hashed; the image-only lane degrades loudly and says so.
+
+| Annex I, Part II, points (2), (4), (5), (6); Article 13(6), 13(7), 13(8) — vulnerability handling and disclosure
+| `tebako compliance bundle --advisories <ledger.yaml>`; the shared vulnerability process and `SECURITY.md` statements
+| `advisories/advisory-ledger.yaml` snapshots the advisories; `vex.json` states `affected`, `not_affected`, or `under_investigation` per component and pin with a mechanical justification and remediation. The disclosure channel, timelines, and support-period policy live in the published vulnerability-handling statement.
+
+| Article 13(12) and Article 31 with Annex VII — technical documentation
+| `tebako compliance bundle` with `--provenance` and `--reproducibility`; `tebako compliance verify`; `tebako audit evidence verify`
+| `compliance.json` is the schema-versioned manifest of subjects and evidence; `provenance.intoto.json` is an in-toto Statement v1 with SLSA Provenance v1 naming the build; `reproducibility.json` carries a signed verdict; `signatures/` carries the classical `.asc` and post-quantum `.pqc.asc` arms; `README.txt` repeats the exact offline verification commands. `tebako compliance verify` checks every digest, signature arm, attestation, and SBOM/VEX consistency offline.
+
+| Article 13(2) through 13(4) and 13(5) — risk assessment and third-party components
+| `sbom.cdx.json`, `advisories/advisory-ledger.yaml`, `vex.json`, and `reproducibility.json`
+| The component inventory, known advisories, and reproducible build evidence that feed the risk assessment. The vendor authors and maintains the risk assessment itself.
+
+| Article 13(21) — corrective measures, withdrawal, or recall
+| Signed `status: quarantined` and `status: yanked` registry rows; `tfs+oci`/registry mirror pins; `tebako update-registries`
+| Registry rows carry a signed status, reason, advisory IDs, and replacement; VEX marks the affected bytes; consumers resolve around the bad version within the registry cache TTL and journal the skip or refusal. See link:/docs/guides/yank-quarantine/[Yank and quarantine versions].
+
+| Article 14 — reporting obligations
+| The organization's vulnerability-handling statement; `tebako audit export` and `tebako audit evidence verify` for retained evidence
+| Evidence a vendor can cite in its early-warning, notification, and final-report process. The reporting act and its deadlines remain the vendor's.
+
+| Annex II — information and instructions to the user
+| The payload's `README.txt` in a bundle, the `--help` text, and the published documentation
+| Installation, operation, and support information carried with the artifact.
+|===
+
+The bundle command, the VEX rules, the signature arms, and the verifier's checks are in link:/docs/guides/compliance-bundle/[Build a compliance bundle]. One command produces the bundle and one command checks every claim offline:
+
+[source,console]
+----
+$ tebako compliance bundle --payload metanorma@1.19.2 --tag v1.19.2 \
+    --advisories advisories.yaml --key-file press-secret.asc \
+    --out ./compliance-bundle --archive tar.gz
+$ tebako compliance verify ./compliance-bundle.tar.gz
+compliance verify: OK — ./compliance-bundle.tar.gz
+----
+
+The remaining sections walk the release-asset consumer flow for a payload that does not ship a prebuilt bundle.
 
 == What a release carries.
 
@@ -98,6 +150,10 @@ metanorma-1.19.2-macos-arm64.tfs: trusted
 
 `tebako-pkg verify` reads the `.asc` beside the artifact and compares the signer against the root keys in `~/.tebako/trust`. Install the root keys from link:/.well-known/tebako-key.asc[tebako-key.asc] once, as shown on the link:/docs/reference/trust-anchor/[trust anchor] page. `gpg --verify <artifact>.asc <artifact>` and `rnp --keyfile <key> --verify <artifact>.asc --source <artifact>` verify the same signature with standard tooling. A modified artifact fails with `INVALID SIGNATURE` (exit 71); a signer outside the trusted set exits 72.
 
+=== Offline: one compliance bundle.
+
+When a single artifact must be handed to an auditor with all its evidence, build the signed compliance bundle and verify its every claim offline. `tebako compliance verify` checks the manifest, every evidence digest, subject and SBOM agreement, provenance coverage, advisory and VEX derivation, and both signature arms against the trusted keyring, with no network client reachable from the code path. The layout, flags, and exit classes are in link:/docs/guides/compliance-bundle/[Build a compliance bundle].
+
 == Step 3: scan the SBOM for known vulnerabilities.
 
 The SBOM is a standard CycloneDX 1.6 document, so any CVE scanner that accepts CycloneDX can consume it. With `osv-scanner` 2.7.1:
@@ -134,7 +190,7 @@ The log is an append-only Merkle history of the registry's canonical rows with a
 
 Where the registry does not publish a log (the metanorma feedstock's own registry does not today), the row's `release.ref` plus the registry repository's git history and the release assets are the record. Cite the release tag, the artifact digests, the attestation verification output, the scan report, and the registry commit.
 
-For byte-identity claims, cite the link:/reproducibility/[reproducibility record]: the runtime factory's twin-run proof for each platform leg, with the workflow dispatch that re-proves a leg on the release tag's own pipeline.
+For byte-identity claims, cite the link:/reproducibility/[reproducibility record]: the runtime factory's twin-run proof for each platform leg, with the workflow dispatch that re-proves a leg on the release tag's own pipeline. Cite the immutable artifact URL and its digest from link:/reproducibility/[the reproducibility record] or from a release asset; a verification verdict is checked offline with `tebako audit evidence verify` as described in link:/docs/guides/evidence-verdicts/[Signed verification verdicts].
 
 == What this proves, and what it does not.
 
@@ -155,6 +211,15 @@ The artifacts let a consumer assemble an evidence file without asking the vendor
 
 | CycloneDX SBOM
 | The component inventory the producer recorded for these bytes; scanning it against OSV is the consumer's independent check.
+
+| OpenVEX document (`vex.json`)
+| The producer's per-component-and-pin statement of `affected`, `not_affected`, or `under_investigation`, derived mechanically from the advisory ledger and the SBOM.
+
+| Compliance bundle (`compliance.json` and `signatures/`)
+| One self-contained, schema-versioned evidence directory whose every digest, claim, and signature arm is checked offline by `tebako compliance verify`.
+
+| Signed verification verdict
+| A durable, signed record of what was verified, the inputs, the per-check result, and the evidence digests, rechecked offline by `tebako audit evidence verify`.
 
 | Reproducibility record
 | Where a leg is proven, two independent builds of the same tree produced byte-identical artifacts before signing.
@@ -178,7 +243,10 @@ The statements are referenced from the repositories they govern; this page and t
 
 tebako supplies the mechanism and the evidence; it does not declare a product compliant on the vendor's behalf. Under the EU Cyber Resilience Act the product vendor stays responsible for the vulnerability handling process, incident reporting within the required deadlines, a software bill of materials and a support period, and a per-product vulnerability statement (VEX). Under US Executive Order 14028 the attestation and SBOM expectations are satisfied by the SLSA provenance and CycloneDX evidence above, while the agency's own risk review remains the consumer's. State both sides clearly in your compliance file: what the artifact proves, and which obligations the vendor retained and will operate for the declared support window.
 
-See also: link:/docs/reference/trust-anchor/[Trust anchor] ·
+See also: link:/docs/guides/compliance-bundle/[Build a compliance bundle] ·
+link:/docs/guides/evidence-verdicts/[Signed verification verdicts] ·
+link:/docs/guides/yank-quarantine/[Yank and quarantine versions] ·
+link:/docs/reference/trust-anchor/[Trust anchor] ·
 link:/docs/guides/verify/[Verify integrity] ·
 link:/docs/guides/publish/[Publish to your own registry] ·
 link:/reproducibility/[The reproducibility record].

@@ -1,0 +1,257 @@
+---
+title: Air-gapped distribution
+heading: Distribute to an air-gapped site.
+lede: >-
+  A sealed site has no reachable registry and no route to the public
+  internet. Tebako carries the whole running composition as canonical,
+  verifiable bytes: an offline bundle for a target with no registry at
+  all, or a self-hosted OCI registry for a site that already runs one.
+description: >-
+  This guide describes air-gapped tebako distribution: creating an
+  offline bundle, its integrity manifest and deterministic archive,
+  verifying and installing it offline, comparing and upgrading bundles,
+  a private metanorma-bsh recipe outline, and the self-hosted OCI
+  registry alternative.
+---
+
+// normative: spec 16 §6/§6.1 (offline bundles, offline verbs), spec 09
+// (trust anchors), spec 38 (OCI distribution), spec 41 §10 (signed index
+// mirror). The two routes below both keep artifacts byte-identical with
+// what the publisher released.
+
+== Two ways into a sealed network.
+
+An air-gapped site receives tebako artifacts by one of two routes, and the choice depends on what the site already operates.
+
+* **The offline bundle** is a pre-seeded store tree plus the four command-line tools, packed as a directory or a deterministic `tar.gz`. The target needs no registry, no service, and no network path; `tebako bundle verify` and `tebako bundle install` read only the bundle and the local filesystem.
+* **A self-hosted OCI registry** serves the same canonical artifacts inside the perimeter. The site already operates a container registry, and tebako artifacts are ordinary content-addressed blobs in it. Register the index from the registry and installs resolve inside the site's network.
+
+The bytes are the same on both routes. A payload or runtime image mirrored into an OCI registry is bit-identical with the published artifact, so its SHA-256 anchor and detached signatures stay valid.
+
+== Create the offline bundle.
+
+Run the bundle verb on a machine that can reach the registries and that matches the target platform. The verb stages the payload's full dependency closure, every runtime it needs, the registry caches the machine will resolve against, the rendered configuration, and the command-line tools.
+
+[source,console]
+----
+$ tebako bundle metanorma --output ./mn-bundle \
+    --also bsh-fonts@2.1.0 \
+    --also bsh-data@1.4.0 \
+    --config ./org.yaml \
+    --archive tar.gz
+----
+
+* `--output <dir>` creates the bundle directory. An occupied path is refused with exit 65; a bundle never overwrites.
+* `--also <name[@version]>` stages an extension slice through the same install path as the target and pins it on the target's `defaults:` entry in the shipped configuration, in command-line order. An unresolvable slice is a named error, never skipped.
+* `--config <org.yaml>` layers an organization configuration fragment over the builder's configuration: the `network:` block (proxy, `tls_roots`, `extra_ca`), per-engine runtime preferences, per-tool defaults, and extra registries. Configuration lives in the rendered `config.yaml`; published artifact bytes are never rebuilt.
+* `--archive tar.gz` packs the tree beside itself with a stable top-level `<payload>-<version>/` directory. The zip form is a named usage refusal.
+
+The layout is fixed.
+
+[source,text]
+----
+<out>/bin/                 tebako, tebako-shim, tfs, tebako-pkg
+<out>/home/                the staged TEBAKO_HOME: payloads/, runtimes/,
+                           registries/ caches, shims/, config.yaml,
+                           journal.log, and the store layout stamp
+<out>/BUNDLE.yaml          the descriptor: payload identity, platform,
+                           tebako version, staged runtimes, commands,
+                           and the integrity-manifest pointer
+<out>/BUNDLE.files.yaml   the per-file integrity manifest
+----
+
+The staging rules matter for a sealed target:
+
+* The payload installs through the normal install path, including dependency and spawned-runtime edges.
+* The primary runtime is warmed at bundle time, and a lazy-seeding runtime is sealed synchronously; a bundle never carries a seed descriptor without its image bytes.
+* `runtimes:` in the shipped configuration is re-pinned from the staged reality, so the bundle never names a runtime it does not carry.
+* Unix shims point at `../../bin/tebako-shim`, so the tree relocates as one piece.
+* The whole tree stages under a temporary directory and renames into place; a failed bundle leaves no half-tree.
+
+=== The integrity manifest and deterministic archive.
+
+Bundle creation hashes the final tree into `BUNDLE.files.yaml` (schema 1). Regular files carry a relative path, SHA-256, and size; symlinks carry their link target and are not followed. Entries are sorted by path with forward slashes. The descriptor points at the manifest through its `manifest:` field.
+
+The `tar.gz` archive is deterministic for identical inputs. Entries are sorted by path; mtime and uid/gid are zero; gzip header mtime is zero; regular files are mode 0644 except the four `bin/` tools at 0755; symlinks are preserved. The staged journal's build-time stamps and a synthesized manifest mirror's wall-clock `created` field are normalized, so two bundles built from the same inputs pack byte-identically.
+
+== Verify the bundle offline.
+
+[source,console]
+----
+$ tebako bundle verify ./mn-bundle.tar.gz
+tebako bundle verify: OK — 248 files, payload metanorma 1.19.2, runtimes 1
+----
+
+Verification is strictly offline: the verbs below never construct a transport, never call a fetch path, and do not consult `TEBAKO_OFFLINE`. They read the bundle directory or safely extract the archive and check:
+
+* archive extraction safety (path traversal, absolute or prefixed entries, symlink escapes, and writes through symlinks are refused);
+* `BUNDLE.yaml` and the integrity manifest schema, including safe unique paths and the manifest pointer;
+* every listed file's existence, size, and SHA-256, and every symlink target;
+* the staged store's own trust anchors: each `home/payloads/<name>/<version>.tfs` against its `.tfs.sha256` sidecar, each runtime executable against its entry `sha256` marker, and every runtime image or support artifact present against its sibling `.sha256` sidecar.
+
+A missing or extra file, a size or digest mismatch, a symlink mismatch, a missing or malformed trust anchor, or a runtime entry with no executable is a named integrity failure. The exit classes for the bundle surface are:
+
+[cols="1,3"]
+|===
+| Exit | Meaning
+
+| 0
+| Verify passed, or install/upgrade completed.
+
+| 65
+| Malformed descriptor or manifest, unsafe path, unsupported archive form, occupied install target, missing target flags, or unknown upgrade layout.
+
+| 70
+| Tampered or incomplete bundle: missing or extra file, size or digest mismatch, symlink mismatch, trust-anchor failure, runtime entry without executable, or unsafe extraction.
+
+| 74
+| Filesystem I/O failure while reading or writing.
+|===
+
+== Install, compare, and upgrade offline.
+
+`tebako bundle install` verifies first and installs only after verification passes; a failed verification touches nothing.
+
+[source,console]
+----
+$ tebako bundle install ./mn-bundle.tar.gz --prefix /opt/metanorma-bsh
+$ tebako bundle install ./mn-bundle.tar.gz --home /var/lib/tebako --shim-bin /opt/tebako/bin/tebako-shim
+----
+
+* `--prefix <dir>` lays down the whole tree (`bin/`, `home/`, descriptor, manifest) through a sibling staging directory and rename. The relative shims resolve inside the installed prefix. An existing target is refused; there is no overwrite flag.
+* `--home <dir>` populates a `TEBAKO_HOME`, new or existing, atomically. Shims are rewritten to point at `<prefix>/bin/tebako-shim` when `--prefix` is given, or at `--shim-bin <path>` when given. With neither target, existing shims are preserved and the outcome reports that shims need `--shim-bin`.
+* With neither `--prefix` nor `--home`, `$TEBAKO_HOME` is the default home; if that is unset too, the verb refuses with exit 65.
+* Every installed home appends an `event=bundle-installed` journal record naming the payload, version, mode, file count, and source path.
+
+Two verified bundles can be compared before an upgrade.
+
+[source,console]
+----
+$ tebako bundle diff ./mn-bundle-1.19.2 ./mn-bundle-1.20.0 --json
+$ tebako bundle upgrade /opt/metanorma-bsh ./mn-bundle-1.20.0.tar.gz
+----
+
+`tebako bundle diff` verifies both inputs and reports files added, removed, or changed by manifest digest (plus symlink target changes) and descriptor identity changes: payload name and version, platform, tebako version, and per-engine runtime triples. `--json` prints a stable document with `schema_version: 1`, the two identities, the path arrays, and an `identity` object carrying `payload_changed`, `platform_changed`, `tebako_changed`, `runtimes_added`, `runtimes_removed`, and `runtimes_changed`.
+
+`tebako bundle upgrade` verifies the new bundle, detects whether the target is an installed prefix or a `TEBAKO_HOME` store, and installs only missing or changed artifacts from a sibling staging directory. Unchanged files stay untouched. The journal is append-only and receives an `event=bundle-upgraded` record. For an installed prefix, files in the old manifest that are absent from the new one are removed and the manifest is updated. For a home layout, existing shims are preserved and missing shims are reported rather than guessed, and no removal is attempted because there is no old manifest.
+
+== Recipe outline: a private metanorma-bsh bundle.
+
+The private BSH package composes the metanorma payload, BSH style and data slices, the Ruby runtime, and the fonts a PDF render needs. The exact slice names live in the private recipe; the shape of the bundle is the same as any other.
+
+. **Prepare the builder host.** Use a host matching the target platform, with tebako, the registries, and the signing keys the bundle must verify. Register the private and public registries in the builder's store, and import the public keys that sign them.
++
+[source,console]
+----
+$ export TEBAKO_HOME="$PWD/bsh-builder-home"
+$ tebako setup
+$ tebako add-registry tfs:github:<org>/bsh-registry --require-signed
+$ tebako keys import tamatebako-root.asc
+$ tebako keys import bsh-publisher.asc
+----
+
+. **Write the organization overlay.** The `--config` file carries the site's network and runtime policy, and can pin the extension slices the site expects.
++
+[source,yaml]
+----
+network:
+  proxy: http://proxy.corp.internal:3128   # omit for a direct connection
+runtimes:
+  ruby:
+    version: ">= 3.3, < 5.0"
+----
+
+. **Build the bundle.** Name the target payload and stage every private slice with `--also`: the BSH flavor payload, the fonts slice, and the data or style slice. The primary Ruby runtime is warmed and sealed automatically.
++
+[source,console]
+----
+$ tebako bundle metanorma --output ./bsh-bundle \
+    --also <bsh-payload>@<version> \
+    --also <bsh-fonts>@<version> \
+    --also <bsh-data>@<version> \
+    --config ./bsh-org.yaml \
+    --archive tar.gz
+----
+
+. **Transport the bundle and the trust material.** Copy `bsh-bundle.tar.gz` with its digest to the sealed side. Trust material travels beside it: the tamatebako root key, the BSH publisher public key, and any internal certificate authority (CA) PEM the site needs. The bundle carries every artifact's `.sha256` anchor and signature; the builder's `keys/` and `trust/` directories are not copied by `tebako bundle`, so import the keys on the target after install.
++
+[source,console]
+----
+$ sha256sum bsh-bundle.tar.gz > bsh-bundle.tar.gz.sha256
+----
+
+. **Verify and install on the sealed side.** Compare the archive digest against the recorded value, verify the bundle, then install it. No network route is needed.
++
+[source,console]
+----
+$ sha256sum -c bsh-bundle.tar.gz.sha256
+$ tebako bundle verify ./bsh-bundle.tar.gz
+$ tebako bundle install ./bsh-bundle.tar.gz --prefix /opt/metanorma-bsh
+$ tebako keys import /media/transfer/bsh-publisher.asc
+----
+
+. **Prove the render offline.** With the installed prefix on PATH and `TEBAKO_OFFLINE=1`, render an ISO or BSH document with the built-in fonts to PDF. The payload's checks, the fonts mount, and the render are the end-to-end gate: a missing font or a missing slice fails named instead of producing a partial document.
++
+[source,console]
+----
+$ export TEBAKO_OFFLINE=1
+$ export PATH=/opt/metanorma-bsh/bin:/opt/metanorma-bsh/home/shims:$PATH
+$ TEBAKO_HOME=/opt/metanorma-bsh/home metanorma --type bsh \
+    --agree-to-terms -o out.pdf sample.adoc
+$ test -s out.pdf
+----
+
+Upgrades use the same bundle verbs: verify the new archive, inspect the changes with `tebako bundle diff`, and apply only the delta with `tebako bundle upgrade /opt/metanorma-bsh ./bsh-bundle-next.tar.gz`. Existing installed files are compared by content digest; unchanged bytes are never rewritten.
+
+== The self-hosted OCI registry alternative.
+
+A site that already operates a container registry can run the same distribution through the OCI transport.
+
+[source,console]
+----
+$ export TEBAKO_EXTRA_CA=/etc/pki/corp-root.pem
+$ tebako add-registry tfs+oci://harbor.corp.internal/team/tpkg-registry --name internal
+$ tebako install mytool
+----
+
+* **Internal certificate authority.** OCI artifacts use the same HTTP client as every other fetch. Trust the site's CA additively with `TEBAKO_EXTRA_CA` (or `network.extra_ca` in `config.yaml`), or use the operating system store with `TEBAKO_TLS_PLATFORM_ROOTS=1`. Plain HTTP exists only on loopback; a loopback test registry that serves TLS under an internal CA selects it with `TEBAKO_OCI_LOOPBACK_SCHEME=https`.
+* **References and pins.** The form is `tfs+oci://<registry>[:port]/<repo>[:<tag>|@<digest>][?sha256=<64 hex>]`. `@sha256:` pins the OCI manifest digest; `?sha256=` pins the artifact layer bytes. Both verify fail-closed, and the layer digest is the artifact's SHA-256 anchor.
+* **Registry index and runtimes.** A registry index can itself be served from OCI, and digest-pinned registry references are cached forever while tag references use the 24-hour dispatch cache. Runtime bundles are published and resolved over OCI as well; a `channel: oci` registry-book entry routes both payload and runtime rows through their `oci:` locator.
+* **Additive attachments.** SBOM, provenance, and VEX mirrors are attached to the payload manifest digest. Publishing probes the OCI v1.1 Referrers API and falls back to synthetic sibling digest-tags on registries that answer 404 or 405; both tags are pushed, and discovery uses either path.
++
+[source,console]
+----
+$ tebako publish --oci tfs+oci://harbor.corp.internal/team/mytool \
+    --name mytool --version 1.4.0 \
+    --release tfs:github:acme/mytool:v1.4.0 \
+    --payload linux-gnu-x86_64=dist/mytool-1.4.0-linux-gnu-x86_64.tfs \
+    --advisories ./advisories.yaml
+$ tebako oci attachments tfs+oci://harbor.corp.internal/team/mytool:1.4.0-linux-gnu-x86_64 \
+    --out ./attachments
+----
++
+Attachments are informational: signatures stay sibling digest-tags, no resolver or verifier consults attachments for trust, and tampering with or omitting an attachment changes no trust verdict.
+* **No ORAS requirement.** The OCI client runs in-process in the tebako toolchain, and the artifacts are ordinary OCI blobs, so any standard registry client or CI tooling can mirror them. ORAS is optional for discovery (`oras discover`, `oras pull`, or fetching the sibling tag directly); shipped tebako never shells out to ORAS.
+* **Offline on the sealed side.** `TEBAKO_OFFLINE=1` keeps the store cache-or-named-error. The bootstrap binary compiles the OCI adapter out to hold its size gate, so OCI runtime distribution enters through the full toolchain (the shims and `tebako install`), not through a standalone bootstrap fetch.
+* **Mirror sync.** The site's registry replication, or an offline copy of the bundle tree, carries the artifacts into the isolated network. The registry row's `sha256` pin binds both the git-host and OCI copies, so the two channels cannot silently diverge.
+
+The full operator walkthrough — mirroring payloads and runtimes, the index, credentials, and the boundaries — is in link:/docs/guides/oci-registry/[Host packages on your own OCI registry].
+
+== Optional: a signed static index mirror.
+
+For a site that can reach an HTTPS static host or a shared filesystem but not a git host, a signed index mirror is a content-addressed enumeration of the registry. It has no default host; select one explicitly with `mirror_index:` on a registry-book entry or `TEBAKO_MIRROR`. Build and verify it on the publishing side:
+
+[source,console]
+----
+$ tebako registry index build tpkg-registry.yaml --out ./index
+$ tebako registry index verify ./index --registry tpkg-registry.yaml
+$ tebako add-registry <ref> --mirror-index https://mirror.corp.internal/tebako
+----
+
+The mirror is a cache and accelerator, never an authority: an unreachable mirror falls back to the registry's own reference, and every fetched object is verified client-side. Its verification covers the pointer, signed root snapshot, object digests and signatures, revision monotonicity, and the inclusion of every signed status row, so a mirror cannot suppress a yank or walk a client back to an earlier revision. Link:/docs/guides/registries/[Run your own registries] covers the layout, the verbs, and the error classes.
+
+See also: link:/docs/guides/verify/[Verify integrity] ·
+link:/docs/guides/registries/[Run your own registries] ·
+link:/docs/guides/oci-registry/[Host packages on your own OCI registry] ·
+link:/docs/guides/enterprise-networks/[Enterprise networks] ·
+link:/docs/guides/audit/[Audit ledger & telemetry].

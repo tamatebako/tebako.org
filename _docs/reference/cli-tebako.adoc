@@ -7,19 +7,30 @@ lede: >-
   manages the store and the registries, and publishes payloads. Every
   usage line below is the shipped binary's own help text.
 description: >-
-  This page is the tebako CLI reference: press, run, the trace family,
-  check, cache, registries, install, uninstall, info, inspect, publish,
-  bundle, and doctor — usage lines quoted from the shipped binary.
+  This page is the tebako CLI reference: init, press, run, the trace
+  family, check, cache, registries, install, uninstall, info, inspect,
+  publish, bundle, compliance, mcp, runtime capabilities, audit,
+  doctor, shell helpers, and self-update — usage lines quoted from the
+  shipped binary.
 ---
 
 // normative: every usage line transcribed from crates/tebako-cli/src/
-// main.rs USAGE (v2.8.0, verified 2026-09-13). Spec annotations from the
-// source: press/suite spec 03 §6, deprecated lean/fat aliases spec 23
-// §13.2, trace run spec 25 §4, cover §6, import §6.2, explain §5, check
-// spec 26 §2, registries spec 04 §2, inspect spec 15 + the spec 18
-// contract card. Exit codes: link to the exit-codes reference.
+// main.rs USAGE (SOTA batch, verified 2026-12-28). Spec annotations from
+// the source: init/press/suite spec 03 §6 + spec 13 §9, trace run spec
+// 25 §4, check spec 26 §2, registries spec 04 §2 + spec 41 §10, inspect
+// spec 15 + spec 18, bundle spec 16 §6, compliance spec 45, mcp spec 46,
+// evidence spec 47, audit spec 40, capabilities spec 13 §2a + spec 17
+// §2.2a, self-update/which/init-shell spec 16 §3.5. Exit codes: link to
+// the exit-codes reference.
 
-== Build: press.
+== Init and build: init, press.
+
+[source,text]
+----
+tebako init [dir] [-e <entry>] [--output <path>] [--force] [--print]
+----
+
+`tebako init` detects the project in a directory and writes an editable `Tebakofile` that records the root, entry, engine, runtime requirement, and mode. An ambiguous project is refused by name with its candidates; an existing recipe is refused without `--force`; `--print` emits the recipe to stdout. `tebako press --recipe <Tebakofile>` re-runs a committed recipe with the recorded values. The walkthrough is link:/docs/guides/package-ruby/[Package a Ruby app].
 
 [source,text]
 ----
@@ -106,15 +117,32 @@ The guide is link:/docs/guides/check/[Check a payload].
 [source,text]
 ----
 tebako cache list [--json]
-tebako cache prune [--all] [--older-than Nd]
-tebako install <ref | name[@ver]> [--only-shims a,b | --no-shims]
+tebako cache seal [<entry>|--all]
+tebako cache prune [--runtimes] [--payloads] [--all] [--older-than Nd]
+tebako install <ref | name[@ver]> [--no-shims | --only-shims a,b | --keep | --replace | --as <name>]
 tebako install <engine>[:<command>]
-tebako uninstall <name>
+tebako uninstall <name> [--yes] [--keep-cache]
+tebako uninstall --all [--yes] [--keep-cache]
 tebako info [topic] [--remote] [--json]
 tebako inspect <artifact> [flags]
+tebako which <command> [--json]
+tebako runtime capabilities <engine> [--json]
 ----
 
-`tebako install` installs a payload and registers its shims — the payload's default-active commands by default, exactly the named commands with `--only-shims a,b`, and no PATH claims at all with `--no-shims`, with `tebako run <name>` standing either way — and the engine form pre-stages that engine's runtime and registers a runtime-own shim instead (the bare form registers the interpreter's own name, the colon form the declared command's name). `tebako uninstall` removes the shims and the cache entry. `tebako info` reports on the store and its contents — the topics are system, runtimes, payloads, shims, registries, and store. `tebako inspect` reads a single artifact; `--contract` prints the contract card: the era, the contract versions, mount_root, the ABI, and the trust verdict. The guide is link:/docs/guides/info-inspect/[info & inspect].
+`tebako install` installs a payload and registers its shims — the payload's default-active commands by default, exactly the named commands with `--only-shims a,b`, and no PATH claims at all with `--no-shims`, with `tebako run <name>` standing either way — and the engine form pre-stages that engine's runtime and registers a runtime-own shim instead (the bare form registers the interpreter's own name, the colon form the declared command's name). Yanked and quarantined registry rows refuse unless `TEBAKO_ALLOW_YANKED=1`; the override is forensic only and journaled.
+
+`tebako uninstall <name>` removes the shims and cache entry after an interactive confirmation; non-interactively it requires `--yes`, and `--keep-cache` keeps the payload's cached image. `tebako uninstall --all` removes the store entries, strips the managed shell hooks from the startup files, and keeps `payloads/` and `runtimes/` with `--keep-cache`. `tebako info` reports on the store and its contents — topics are system, runtimes, payloads, shims, registries, and store. `tebako inspect` reads a single artifact; `--contract` prints the contract card: the era, the contract versions, mount_root, the ABI, capabilities, and the trust verdict. `tebako which <command>` explains dispatch resolution from the cache alone (`which_schema: 1` with `--json`). `tebako runtime capabilities <engine>` reads cached runtime manifests and reports declared capabilities and the derived JIT default (`runtime_capabilities_schema: 1` with `--json`). The guides are link:/docs/guides/info-inspect/[info & inspect], link:/docs/guides/daily-ux/[Daily CLI workflow], and link:/docs/guides/runtime-capabilities/[Runtime capabilities and JIT policy].
+
+== Shell helpers and self-update.
+
+[source,text]
+----
+tebako completions <bash|zsh|fish|powershell>
+tebako init-shell [--shell <sh>] [--position prepend|append] [--print] [--uninstall]
+tebako self-update [--version <v>] [--from <file:///dir|https://...>] [--prefix <dir>]
+----
+
+`tebako completions` prints a completion script on stdout. `tebako init-shell` writes the idempotent managed block that puts `~/.tebako/shims` on PATH and activates completions; `--print` emits the hook line for `eval`, and `--uninstall` removes the block. `tebako self-update` updates the four tool binaries from a release or `--from` mirror after per-asset `.sha256` and signature verification, rolling back on validation failure; it refuses under `TEBAKO_OFFLINE=1`. The guide is link:/docs/guides/daily-ux/[Daily CLI workflow].
 
 == Trust material: keys, trust.
 
@@ -146,19 +174,27 @@ tebako shim <verb> ...
 
 `tebako shim` is the dispatcher behind every registered command, and it is the same program as `tebako-shim`, so the verbs are `list`, `use`, `enable`, `disable`, `which`, `doctor`, `install-shell` and `uninstall-shell`. The verb reference is link:/docs/reference/cli-tebako-shim/[tebako-shim CLI], and the version chain a shim resolves per invocation is in link:/docs/guides/shims/[Shims & versions].
 
-== Registries: add, list, update, validate, retire, doctor.
+== Registries: add, list, update, validate, retire, doctor, index.
 
 [source,text]
 ----
-tebako add-registry <ref>
+tebako add-registry <ref> [--name <alias>] [--require-signed] [--default]
+                     [--channel oci] [--mirror-index <base>] [--expect-fingerprint <hex>]
 tebako list-registries
 tebako update-registries
 tebako registry validate <path-or-url> [--json]
 tebako registry retire <registry-file> <name>@<version> [--force]
 tebako registry doctor <path-or-url> [--full] [--sample <n>] [--json]
+tebako registry index build <registry>... --out <dir> [--revision <n>]
+                     [--source-commit <sha>] [--key <keyid> | --key-file <path>]
+                     [--pqc-key <keyid> | --pqc-key-file <path>] [--json]
+tebako registry index verify <mirror> [--registry <path>] [--state <path>]
+                     [--min-revision <n>] [--require-signed] [--no-record] [--json]
+tebako registry index resolve <mirror> --registry-ref <ref> [--out <path>]
+                     [--state <path>] [--require-signed] [--no-record] [--json]
 ----
 
-`tebako add-registry` registers a tpkg-registry.yaml; `tebako update-registries` refreshes the dispatch-time registry cache. The guides are link:/docs/guides/publish/[Publish to your own registry] and link:/docs/guides/library/[Curate a local library].
+`tebako add-registry` registers a tpkg-registry.yaml, including an OCI-hosted index with `tfs+oci://…`, a channel declaration with `--channel oci`, and a signed index mirror with `--mirror-index <base>`; `tebako update-registries` refreshes the dispatch-time registry cache. The `registry index` verbs build, verify, and resolve a signed static index mirror. The guides are link:/docs/guides/publish/[Publish to your own registry], link:/docs/guides/registries/[Run your own registries], and link:/docs/guides/library/[Curate a local library].
 
 `tebako registry validate` runs the reader every install and dispatch path runs, together with the stricter checks a pipeline gate wants collected in one report, and the exit code is the verdict: zero for a valid document and 65 for an invalid one. `tebako registry retire` removes one version row from a local registry file, refusing while the removal would strand a runtime edge, dangle the payload's default, or delete the payload's last row; `--force` overrides each refusal loudly.
 
@@ -170,33 +206,69 @@ tebako registry doctor <path-or-url> [--full] [--sample <n>] [--json]
 ----
 tebako publish --name <app> [--version <v>] --release tfs:github:<owner>/<repo>[:<tag>]
                (--payload <path> | --payload <triplet>=<path>)...
-               [--standalone <triplet>=<path>]... [--sign[=<keyid>]]
-               [--upload-mirror <dir>] [--tap <org/homebrew-tap> [--tap-dir <dir>]]
+               [--standalone <triplet>=<path>]... [--sign[=<keyid>] [--pqc-sign <keyid>]]
+               [--upload-mirror <dir>] [--oci tfs+oci://<host>/<repo>]
+               [--advisories <ledger.yaml>] [--no-provenance]
+               [--tap <org/homebrew-tap> [--tap-dir <dir>]]
                [--registry-out <path>] [--skip-verify]
 ----
 
-The publisher's GitHub releases are the storage; the command writes the index consumers add. The walkthrough is the link:/docs/guides/publish/[publish guide].
+The publisher's GitHub releases are the storage; the command writes the index consumers add, and `--oci` also pushes the same bytes to an OCI registry with SBOM, provenance, and VEX attachments. The walkthrough is the link:/docs/guides/publish/[publish guide], with the OCI transport in link:/docs/guides/oci-registry/[Host packages on your own OCI registry].
 
-== Bundle.
+== Bundle and compliance.
 
 [source,text]
 ----
-tebako bundle <name[@ver]> --output <dir> [--config <org.yaml>] [--archive tar.gz]
+tebako bundle <name[@ver]> --output <dir> [--also <name[@ver]>]...
+               [--config <org.yaml>] [--archive tar.gz]
+tebako bundle verify <dir-or-archive.tar.gz>
+tebako bundle install <dir-or-archive.tar.gz> [--prefix <dir>] [--home <dir>] [--shim-bin <path>]
+tebako bundle diff <old-bundle> <new-bundle> [--json]
+tebako bundle upgrade <installed-prefix-or-home> <new-bundle>
+tebako compliance bundle (--payload <image.tfs | name[@version]> | --runtime-image <tfs> |
+               --runtime-exe <exe> --crates <capture.json> --version <ver>)
+               [--closure <path>] [--ecosystem <e>] [--triplet <t>]
+               [--tag <tag>] [--release <ref>]
+               [--advisories <ledger.yaml>] [--provenance <statement.json>]
+               [--reproducibility <verdict.json>]
+               [--key <keyid> | --key-file <path>]
+               [--pqc-key <keyid> | --pqc-key-file <path>]
+               --out <dir> [--archive tar.gz]
+tebako compliance verify <bundle-dir-or-archive>
 ----
 
-The verb assembles an offline bundle: the payload's whole dependency closure plus the runtimes it needs, gathered into one directory (optionally archived) that installs and runs with no network. Bundling draws from the local store and refuses a partial set by name — the closure is cached first.
+`tebako bundle` assembles an offline bundle: the payload's whole dependency closure, the runtimes it needs, registry caches, and the tool set, with `BUNDLE.yaml` and the `BUNDLE.files.yaml` integrity manifest (optionally a deterministic `tar.gz`). The `verify`, `install`, `diff`, and `upgrade` verbs are strictly offline. The guides are link:/docs/guides/airgap/[Air-gapped distribution] and link:/docs/guides/compliance-bundle/[Build a compliance bundle].
 
-== Diagnose: doctor, audit.
+== OCI attachments.
+
+[source,text]
+----
+tebako oci attachments <tfs+oci://<host>/<repo>[:tag|@digest]> [--out <dir>] [--json]
+----
+
+The verb lists the additive SBOM, provenance, and VEX attachment mirrors through the OCI v1.1 Referrers API or the sibling digest-tag fallback and downloads the blobs with `--out`.
+
+== Diagnose: doctor, audit, evidence, mcp.
 
 [source,text]
 ----
 tebako doctor [--json]
 tebako audit [--since <t>] [--until <t>] [--event <e,...>] [--artifact <needle>]
-            [--tail <n>] [--count] [--json] [--strict] [--seal] [--verify]
+            [--tail <n>] [--journal <path>] [--count]
+            [--json [--follow] | --json-doc] [--strict]
+            [--seal] [--verify] [--anchor <log>]
+tebako audit export [--since <t>] [--until <t>] [--event <e,...>]
+            [--journal <path>] [--format jsonl|otlp-json] [--out <file>]
+            [--send] [--otel-endpoint <url>] [--strict]
+tebako audit verify [--journal <path>] [--json] [--strict] [--anchor <log>]
+tebako audit evidence verify <verdict-file-or-dir | tfs:github:<owner>/<repo>:<tag>#<asset> | <url>> [--json]
+tebako mcp [--list [--json] | --json | --calls]
 ----
 
-`tebako doctor` is the read-only diagnostics surface: five sections (store, dispatch, network, trust, registries) carry a named verdict on every check, with exit 0 when healthy and 1 with a problem count. `--json` prints the same report as a machine-readable document. The dispatch section is the `tebako-shim doctor` report rendered in place.
+`tebako doctor` is the read-only diagnostics surface: five sections (store, dispatch, network, trust, registries) carry a named verdict on every check, with `fix:` hints, exit 0 when healthy and 1 with a problem count. `--json` prints the same report as a machine-readable document. The dispatch section is the `tebako-shim doctor` report rendered in place.
 
-`tebako audit` reads the ledger, which records what this host fetched, verified, mounted and ran. The query flags select by time window, by event name and by an artifact substring, `--tail` bounds the output and `--count` answers with counts instead of rows. The command is read-only until `--seal` anchors the ledger's current head, after which `--verify` recomputes the chain and compares it to that anchor: exit zero means the anchor holds and exit 80 means a finding, with exit 74 for a ledger that carries no anchor and 64 for a usage error. A damaged line is always reported with its line number and raw bytes, and `--strict` promotes that report to exit 80. The guide is link:/docs/guides/verify/[Verify integrity].
+`tebako audit` reads the ledger, which records what this host fetched, verified, mounted and ran. Query flags select by time window, event name, and artifact substring; `--json` emits the structured JSONL event records, `--json-doc` the `audit_schema: 1` document, and `--follow` tails the stream. `--seal` anchors the ledger's head, `--verify` checks the chain and seal, and `--anchor <log>` writes or checks a transparency anchor. `tebako audit export` writes JSONL or an OTLP JSON traces payload, local-only unless `--send` or `--otel-endpoint` opts in. `tebako audit evidence verify` checks durable signed verdicts offline. The guide is link:/docs/guides/audit/[Audit ledger & telemetry].
+
+`tebako mcp` is the agent gateway: a stdio MCP JSON-RPC server by default, tool discovery with `--list [--json]`, and JSON-lines calls with `--calls`; every call runs through the loader and appends an `event=mcp-call` journal record. The guide is link:/docs/guides/mcp/[Run tools through the MCP gateway].
 
 See also: link:/docs/reference/exit-codes/[Exit codes] · link:/docs/reference/environment/[Environment variables] · link:/docs/guides/install/[Install tebako]

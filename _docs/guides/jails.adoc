@@ -13,7 +13,7 @@ description: >-
   baked policies, precedence, and the audit journal.
 ---
 
-// normative: spec 08 (profiles, TEBAKO_JAIL grammar, §2.1 platform floor), spec 23 §2 (needs: block) + §8 (record mode, tfs needs --from-journal) — record mode + generator shipped at the image layer; D1–D5 manifest/shim/press wiring is Phase-R (planned)
+// normative: spec 08 (profiles, TEBAKO_JAIL grammar, §2.1 platform floor, §2.2 resource axis, §2.3 kernel-hardened tier), spec 23 §2 (needs: block) + §8 (record mode, tfs needs --from-journal) — record mode + generator shipped at the image layer; D1–D5 manifest/shim/press wiring is Phase-R (planned); kernel-hardened tier shipped on Linux x86_64/aarch64, named refusals elsewhere
 
 
 [NOTE]
@@ -23,9 +23,9 @@ This guide is the reference for the jails and profiles chapter of the link:/blog
 
 == What a jail is not.
 
-* *A jail is not a sandbox for hostile code.* It shapes the filesystem view; it is not a security boundary against an adversarial payload.
-* *A jail meters the filesystem and the outbound network.* A `deny` policy refuses every outbound connection the invocation did not grant with `net:` (below); CPU and memory stay unmetered. The network axis judges _outbound_ peers only — a payload that opens a listener is not governed (yet), and neither is a statically linked binary, exactly as on the filesystem side.
-* *A jail is not for static binaries.* Jails cover interpreted payloads and native binaries running under the preload shim. A statically linked binary sees only the host filesystem — for it there is no VFS, and so no jail.
+* *A cooperative jail is not a sandbox for hostile code.* It shapes the filesystem view through userland interposition; it is not a kernel security boundary against an adversarial payload. The opt-in `hardened` profile adds a Linux kernel tier (Landlock and seccomp-bpf) for adversarial and static-binary code, with its boundaries named below.
+* *A jail meters the filesystem and the outbound network.* A `deny` policy refuses every outbound connection the invocation did not grant with `net:` (below). The separate `resources:` axis bounds CPU time, address space, process count, and wall-clock time. The network axis judges _outbound_ peers only: a payload that opens a listener is not governed yet, and a statically linked binary is not covered by the cooperative tier.
+* *The default jail is not for static binaries.* The cooperative tier covers interpreted payloads and native binaries running under the preload shim. A statically linked binary sees only the host filesystem in that tier; on Linux the `hardened` profile closes the open, execute, and network classes at the kernel.
 
 == The three profiles.
 
@@ -50,6 +50,35 @@ A `deny` policy is not a blank refusal. Every policy bound under the deny defaul
   evidence, never by anticipation.
 
 Two rules keep the floor honest. An authored mount covering a floor path _supersedes_ the floor entry — widening one to read-write is one authored grant away, and the floor never narrows what the author allowed. Every bound grant, authored or floor, further implies that its strict ancestors are traversable by exact-path reads, so the platform's canonicalization walks pass by construction. The floor is system surface only: the user's home directory and the user's own tool trees stay authored grants — a `deny` never read-exposes them.
+
+== The kernel-hardened tier (Linux).
+
+The cooperative preload and rlimit jail is strong for code that calls the C library through the interposed surface; statically linked binaries and raw syscalls bypass it. The `hardened` profile is an additive, opt-in tier that maps the same policy grants into kernel confinement and arms it in the runtime driver before the interpreter handoff.
+
+[source,console]
+----
+$ TEBAKO_JAIL='deny;hardened' tebako run ./myapp -- build
+$ metanorma --jail 'deny;net:fonts.example.com:443;hardened' compile site.adoc
+----
+
+The directive is `hardened` or `hardened=true` or `hardened=kernel`, order-free with the other grant forms. `hardened=false` or `hardened=off` explicitly selects the cooperative mode, identical to omitting the directive. The YAML block form (`capabilities.host` and the package `jail:` block) spells `hardened: true|kernel` or `false|off`.
+
+The profile requires the `deny` default and cannot be composed with `record`. A malformed value, a duplicate directive, `hardened` under `open`, or `hardened` with `record` is a named error (exit 73), never a guess. Composition is monotone: a hardened profile on either side survives the intersection, so a payload cannot weaken a user's hardened request.
+
+Enforcement is per process and inherited across `exec` and `fork`, so the interpreter and every descendant, including a static native child that never loads the preload shim, are confined. The driver arms the kernel sandbox last, after every host operation the driver performs (mounts, materialization, injection) and before the interpreter handoff. The mapping on Linux x86_64 and aarch64:
+
+* Authored mounts become Landlock `PATH_BENEATH` allow rules; read-write grants add write, create, remove, rename, and truncate rights. The platform and Linux loader floor (`/usr`, `/lib`, `/etc/ld.so.cache`, `/etc/resolv.conf`, and similar paths) is granted read-only; argument files are read-only without execute; device nodes are read-write without execute; the audit journal is read-write. No `net:` grant denies `socket(AF_INET)` and the other network families with seccomp; pinned port grants become Landlock port rules; a port-open grant with no port is a named refusal because kernel port rules cannot spell any port.
+* `resources:processes=1` adds a single-process seccomp arm that allows thread creation only; the resource limits and wall-clock watchdog stay armed.
+* Namespace and privileged syscalls (`unshare`, `setns`, mount family, `ptrace`, module loading, `bpf`, and the rest of the escape list) are denied with `EPERM`; namespace flags on `clone` are denied and `clone3` returns `ENOSYS`; `PR_SET_NO_NEW_PRIVS` is set before the sandbox is armed.
+
+The filesystem arm requires Landlock ABI 3 and the network allow-list requires ABI 4. A kernel without the required ABI, an unsupported Linux architecture, macOS, and Windows are named exit-73 refusals: the Seatbelt and AppContainer arms are tracked follow-ups, never a silent downgrade to the cooperative tier. A preload-only delivery such as `tfs exec` or a bare shim cannot arm the kernel sandbox and refuses a hardened spec by name unless the process inherited an already-armed sandbox marker.
+
+The boundaries are named:
+
+* Direct `stat` and metadata probes are not mediated by Landlock; they can see metadata, while the content cannot be opened and the binary cannot be executed. The cooperative preload still denies interposed `stat`.
+* Host-name and peer filtering remain cooperative. Landlock port rules match ports, not host names; on older ABI versions UDP may not be kernel-handled.
+* Landlock is a union allow-list. A read-only rule under a read-write directory grant cannot narrow that directory in the kernel arm; the cooperative longest-prefix check remains authoritative for read-only trust-anchor narrowing.
+* Kernel-arm denials report named error codes rather than journal lines, because the kernel has no userspace hook to append `jail-deny`; the cooperative denials keep the journal record.
 
 == Tightening a single run at invocation.
 
@@ -168,4 +197,4 @@ Every denial appends one line to the journal — `$TEBAKO_HOME/journal.log` by d
 
 A malformed policy never runs half-applied: the run fails closed with exit 73 and nothing mounts.
 
-See also: link:/docs/guides/run/[Run a packaged app] · link:/docs/guides/package-ruby/[Package a Ruby app] · link:/docs/architecture/exec-tiers/[Exec tiers — where the preload shim ends]
+See also: link:/docs/guides/run/[Run a packaged app] · link:/docs/guides/package-ruby/[Package a Ruby app] · link:/docs/guides/untrusted-code/[Running code you don't trust] · link:/docs/guides/mcp/[Run tools through the MCP gateway] · link:/docs/architecture/exec-tiers/[Exec tiers — where the preload shim ends]

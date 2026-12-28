@@ -99,9 +99,28 @@ Fleet tooling can scrape the journal to prove which machines run with which poli
 
 The settings above govern *tebako's* downloads. A packaged application making its own TLS connections (Ruby's net/http, Python's requests, and similar clients) is a separate surface: it reads the runtime's usual variables, and a payload image can ship its own CA bundle that the driver exports as `SSL_CERT_FILE` at boot (a mounted `ssl/cert.pem` marked for materialization). The organization's root can travel inside the payload itself — no host configuration needed. The runtime's own tooling conventions (`REQUESTS_CA_BUNDLE`, `SSL_CERT_FILE`, and similar variables) apply unchanged.
 
+== Self-hosted OCI registries behind an internal CA.
+
+An internal Harbor, zot, ECR, ACR, or GitLab container registry is an OCI distribution tier: register its index and every payload, runtime bundle, signature, and attachment resolves through the same HTTP client, proxy, and TLS rules above. An internal CA is the additive-PEM case:
+
+[source,console]
+----
+$ export TEBAKO_EXTRA_CA=/etc/pki/corp-root.pem
+$ tebako add-registry tfs+oci://harbor.corp.internal/team/tpkg-registry --name internal
+$ tebako install mytool
+----
+
+A loopback registry used in tests or hermetic builds runs plain HTTP by default; to serve TLS under an internal CA, set `TEBAKO_OCI_LOOPBACK_SCHEME=https`. Any value other than `http` or `https` is refused (exit 65), remote hosts are always HTTPS, and an HTTPS session never downgrades its token realm or upload location. A chain that is trusted only by the OS store is reported by `tebako doctor` with its remediation.
+
+Pin immutable content with the OCI manifest digest (`@sha256:…`) or the artifact byte digest (`?sha256=…`). Credentials come from the registry book's `credentials:` entries or static `auths[<host>]` entries in `~/.docker/config.json`; `credHelpers` and `credsStore` entries are refused by name (exit 65) because helpers are shell-outs. `TEBAKO_OFFLINE=1` serves cached store entries and refuses any resolution.
+
+SBOM, provenance, and VEX attachments use the OCI v1.1 Referrers API when the registry supports it and the deterministic sibling digest-tag fallback otherwise; `tebako oci attachments <tfs+oci://…>` lists and collects them. ORAS is not required: the OCI client runs in-process and shipped tebako never shells out to ORAS, while standard OCI tooling can still mirror or inspect the same blobs. The operator walkthrough is in link:/docs/guides/oci-registry/[Host packages on your own OCI registry].
+
+For a static HTTPS host without a registry, a signed index mirror can serve the registry enumeration with client-side verification and revision memory; see link:/docs/guides/registries/[Run your own registries].
+
 == Fully offline fleets.
 
-For sites with no outbound access at all, this guide pairs with link:/docs/guides/library/[Curate a local library]: one team mirrors the needed artifacts into a directory registry (`file:///`), and every machine installs from it. `TEBAKO_OFFLINE=1` turns any accidental network reach into a hard error instead of a leak.
+For sites with no outbound access at all, this guide pairs with link:/docs/guides/library/[Curate a local library] and link:/docs/guides/airgap/[Air-gapped distribution]: one team mirrors the needed artifacts into a directory registry (`file:///`) or builds an offline bundle, and every machine installs from it. `TEBAKO_OFFLINE=1` turns any accidental network reach into a hard error instead of a leak.
 
 == The one exception.
 

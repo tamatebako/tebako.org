@@ -1,0 +1,153 @@
+---
+title: Runtime capabilities and JIT policy
+heading: Runtime capabilities and the JIT default.
+lede: >-
+  A runtime release manifest declares the build features of each
+  platform entry, and the loaders derive the default JIT from that
+  declaration. The capability list is one vocabulary shared by the
+  runtime factory, the loader, the inspection surface, and the coverage
+  matrix.
+description: >-
+  This guide describes the runtime capability manifest, the fixed
+  vocabulary, the capability-driven JIT default, the legacy version
+  heuristic for manifests without the field, explicit user choices, the
+  TEBAKO_JIT_DEFAULT marker, and tebako runtime capabilities with its
+  JSON schema.
+---
+
+// normative: spec 13 §2a (runtime release-index entry and capabilities),
+// spec 17 §2.2a (capability-driven default JIT policy), spec 15 §4
+// (contract card).
+
+== The capability declaration.
+
+A runtime release-index entry (the platform's `manifest.json` shard) carries an additive `capabilities` array describing that platform entry's build features. The fixed vocabulary is:
+
+[source,text]
+----
+zjit | yjit | jit | free_threaded | musl | sdk | windows_signed
+----
+
+Examples from a published runtime shard:
+
+[source,json]
+----
+{
+  "tebako_version": "0.17.0",
+  "contract_version": 2,
+  "ruby_version": "4.0.7",
+  "platform": "macos-arm64",
+  "filename": "tebako-runtime-0.17.0-ruby-4.0.7-macos-arm64",
+  "sha256": "…",
+  "size_bytes": 38683544,
+  "abi": "arm64-darwin-23",
+  "capabilities": ["zjit", "free_threaded"]
+}
+----
+
+The declaration is additive. Readers that predate the field ignore it. The loader, the query surfaces, and the published coverage matrix read the one vocabulary; a new runtime line or flavor is manifest data rather than a product-code special case. A manifest without the field is a legacy manifest.
+
+Unknown capability strings are ignored with a named diagnostic of the form `unknown runtime capability "<raw>" ignored (known vocabulary: …)`. They are never a hard failure and never a guess. A present but torn value, such as a non-array or a non-string member, declares nothing and raises the same diagnostic; the loader does not fall back to the version heuristic when the manifest spoke.
+
+== The capability-driven JIT default.
+
+The loaders (the bootstrap in standalone mode and the shim in managed mode) switch the runtime line's JIT on by default at handoff. When the manifest declares capabilities, the declaration is the authority:
+
+[cols="2,1,2"]
+|===
+| Declared capability | Default JIT | Handoff environment
+
+| `zjit`
+| ZJIT
+| `RUBY_ZJIT_ENABLE=1`
+
+| `yjit` and no `zjit`
+| YJIT
+| `RUBY_YJIT_ENABLE=1`
+
+| `jit` only, or no JIT capability
+| none
+| —
+|===
+
+A runtime declaring both `zjit` and `yjit` receives ZJIT. `jit` names the generic engine JIT switch and selects no loader default. The loader never picks a JIT the runtime did not declare. The factory declares capabilities per platform entry, so the loader applies no host filter to a declared entry.
+
+A manifest with no `capabilities` field keeps the shipped version heuristic:
+
+[cols="2,1,2"]
+|===
+| Runtime language version | Default JIT | Handoff environment
+
+| ruby 4.1 and newer
+| ZJIT
+| `RUBY_ZJIT_ENABLE=1`
+
+| ruby 3.1 through 4.0
+| YJIT
+| `RUBY_YJIT_ENABLE=1`
+
+| ruby older than 3.1, other engines, Windows
+| none
+| —
+|===
+
+== Explicit choices always win.
+
+Either JIT variable present in the inherited environment suppresses the default, whether the default came from capabilities or from the version heuristic. A falsey value for the target variable (anything except Ruby's `1`, `true`, or `yes`) disables its default; a truthy value for the other variable selects that JIT. Any JIT option in `RUBYOPT` or in the visible leading interpreter arguments (`--yjit*`, `--zjit*`, `--jit`, `--disable=…jit|all`, `--enable=…jit|all`), or a payload or configuration `interp_env` declaration of either variable, also suppresses the default. An explicit command-line or `RUBYOPT` option keeps Ruby's own precedence over any environment variable.
+
+For a packaged application, the opt-outs are:
+
+[source,console]
+----
+$ RUBY_ZJIT_ENABLE=0 ./myapp               # ZJIT default
+$ RUBY_YJIT_ENABLE=0 ./myapp               # YJIT default
+$ RUBYOPT=--disable=jit ./myapp            # either line
+$ tebako run ruby --disable=jit -e 'puts RUBY_DESCRIPTION'
+----
+
+A loader-supplied default carries `TEBAKO_JIT_DEFAULT=<zjit|yjit>`. The runtime driver keeps this marker through its credential scrub. A nested package boot treats the marker plus the matching `=1` as an inherited default rather than an explicit user setting, neutralises it, and applies its own line's default; an empty marker clears an inherited marker. The scope is launcher-side policy only: the driver itself sets no JIT variable, so a runtime executable invoked directly without a loader keeps upstream's off-by-default behaviour until an explicit environment variable or argument enables the JIT.
+
+== Query the capabilities: tebako runtime capabilities.
+
+[source,console]
+----
+$ tebako runtime capabilities ruby
+$ tebako runtime capabilities ruby --json
+----
+
+The query is offline and read-only: it reads the cached runtime entries' release-index mirrors under `$TEBAKO_HOME/runtimes/<entry>/manifest.json`. With no cached runtime for the engine, it exits 69 and names the install command that would populate the cache.
+
+Each row reports the engine, language version, tebako version, platform, whether capabilities were declared, the recognized capabilities, ignored strings, diagnostics, the derived JIT policy, the policy source (`capabilities` or `version_heuristic`), and the handoff environment variable and value. The `--json` document is `runtime_capabilities_schema: 1` on stdout, with the banner on stderr:
+
+[source,json]
+----
+{
+  "runtime_capabilities_schema": 1,
+  "engine": "ruby",
+  "runtimes": [
+    {
+      "engine": "ruby",
+      "lang_version": "4.1.0",
+      "tebako_version": "0.18.0",
+      "platform": "macos-arm64",
+      "capabilities_declared": true,
+      "capabilities": ["zjit", "free_threaded"],
+      "ignored_capabilities": [],
+      "diagnostics": [],
+      "jit_policy": "zjit",
+      "jit_policy_source": "capabilities",
+      "jit_env": {"RUBY_ZJIT_ENABLE": "1"}
+    }
+  ]
+}
+----
+
+`tebako inspect <runtime-dir>` and `tebako inspect --contract` expose the same capabilities on the contract card, including `capabilities_declared`, `ignored_capabilities`, and the named diagnostics. The published runtime coverage page renders the capability matrix from the published release cards, so the documentation does not maintain a hand-written table.
+
+Windows runtimes carry neither Ruby JIT: upstream Ruby's JIT support list has no Windows arm, and the published manifest advertises no `yjit` or `zjit` capability there.
+
+See also: link:/docs/guides/ruby-jit/[Ruby JIT (YJIT and ZJIT)] ·
+link:/docs/guides/runtimes/[A runtime's own commands] ·
+link:/docs/guides/choose-runtime/[Choose and use a runtime] ·
+link:/docs/reference/runtime-coverage/[Runtime coverage] ·
+link:/docs/reference/environment/[Environment variables].

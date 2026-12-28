@@ -63,6 +63,21 @@ $ tebako publish --name acme-tool --version 1.4.0 \
 
 `--upload-mirror <dir>` writes the release tree to a local directory instead of uploading — exactly what would ship, inspectable offline. `--registry-out <path>` chooses where the index is written. By default publish verifies artifacts before upload, and `--skip-verify` turns that check off.
 
+== Publishing to an OCI registry.
+
+`--oci tfs+oci://<host>/<repo>` pushes the same staged bytes to an OCI registry alongside the git-host release, writes the row's additive `oci:` mirror locator, and attaches CycloneDX SBOM, in-toto provenance, and OpenVEX mirrors to each payload manifest digest. `--advisories <ledger.yaml>` feeds the VEX attachment; `--no-provenance` omits the provenance statement and its attachment. The registry probe for the referrers API and the sibling digest-tag fallback are described in link:/docs/guides/oci-registry/[Host packages on your own OCI registry].
+
+[source,console]
+----
+$ tebako publish --name acme-tool --version 1.4.0 \
+    --release tfs:github:acme/acme-tool:v1.4.0 \
+    --payload macos-arm64=dist/acme-tool-1.4.0-macos-arm64.tfs \
+    --oci tfs+oci://registry.corp.example/tebako/acme-tool \
+    --advisories ./advisories.yaml
+----
+
+To withdraw or quarantine a published version, edit its row in the registry with a signed status instead of deleting the release; see link:/docs/guides/yank-quarantine/[Yank and quarantine versions]. To produce a signed evidence bundle for an artifact, see link:/docs/guides/compliance-bundle/[Build a compliance bundle].
+
 == The Homebrew tap.
 
 `--tap <org/homebrew-tap>` emits a Homebrew formula for the tool alongside the registry entry, and `--tap-dir <dir>` writes it into a local checkout of the tap. One publish run gives consumers two install routes.
@@ -88,4 +103,6 @@ Other reference forms work as well: `tfs:gitlab:` and `tfs:bb:` for GitLab and B
 
 See also: link:/docs/guides/data-payload/[Create a data payload] ·
 link:/docs/guides/verify/[Verify integrity] ·
+link:/docs/guides/yank-quarantine/[Yank and quarantine versions] ·
+link:/docs/guides/compliance-bundle/[Build a compliance bundle] ·
 link:/docs/architecture/chain-of-trust/[The chain of trust].

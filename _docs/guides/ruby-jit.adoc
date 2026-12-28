@@ -2,14 +2,15 @@
 title: Ruby JIT (YJIT and ZJIT)
 heading: Ruby JIT, on by default.
 lede: >-
-  tebako switches the Ruby runtime's JIT on for you — ZJIT on Ruby 4.1 and
-  newer, YJIT on Ruby 3.1 through 4.0 — and leaves every explicit choice
+  tebako switches the Ruby runtime's JIT on for you — the runtime
+  manifest's declared capability selects ZJIT or YJIT, legacy manifests
+  fall back to the Ruby version, and every explicit choice is left
   alone. Nothing needs to be compiled on your machine.
 description: >-
-  Which Ruby lines get which JIT by default, how to check that it is on,
-  how to opt out for a packaged app or a managed run, how a slice owner
-  sets a default in the payload manifest, and what direct runtime-exe
-  invocation does not do.
+  Which Ruby lines get which JIT by default, how the runtime capability
+  manifest decides it, how to check that it is on, how to opt out for a
+  packaged app or a managed run, how a slice owner sets a default in the
+  payload manifest, and what direct runtime-exe invocation does not do.
 ---
 
 // normative: spec 17 §2.2a (the loader's default interpreter JIT policy).
@@ -21,7 +22,33 @@ description: >-
 A tebako Ruby runtime ships with its JIT compiler compiled in — YJIT on
 Ruby 3.1 and newer, ZJIT on Ruby 4.x — but upstream Ruby leaves both JITs
 switched off unless an environment variable or a command-line option asks
-for one. tebako's loaders make that choice for you at launch:
+for one. tebako's loaders make that choice for you at launch.
+
+The runtime release manifest's additive `capabilities` array is the
+authority when it is present. The loader never picks a JIT the runtime
+did not declare:
+
+[cols="2,1,2"]
+|===
+| Declared capability | Default JIT | What the loader exports
+
+| `zjit`
+| ZJIT
+| `RUBY_ZJIT_ENABLE=1`
+
+| `yjit` (and no `zjit`)
+| YJIT
+| `RUBY_YJIT_ENABLE=1`
+
+| `jit` only, or no JIT capability
+| none
+| —
+|===
+
+Unknown capability strings are ignored with a named diagnostic, and a
+present but torn `capabilities` value declares nothing. A manifest with
+no `capabilities` field is a legacy manifest and keeps the version
+heuristic:
 
 [cols="2,1,2"]
 |===
@@ -44,7 +71,7 @@ Windows runtimes carry neither JIT: upstream Ruby's JIT support list has
 no Windows arm, and the published runtime manifest advertises no `yjit`
 or `zjit` capability there. The same manifest on macOS and Linux lists
 `capabilities: [yjit, zjit]` for Ruby 4.x, so tooling can inspect a
-runtime before running it.
+runtime before running it. The link:/docs/guides/runtime-capabilities/[runtime capabilities guide] covers the vocabulary, diagnostics, and the `tebako runtime capabilities <engine>` query.
 
 No Rust toolchain is involved at run time. The JIT's compiler is built
 into the interpreter executable by the runtime factory, where the Rust
@@ -53,7 +80,19 @@ self-contained.
 
 == Seeing it is on.
 
-Ask Ruby directly:
+Ask the cached runtime what it declares, or ask Ruby directly:
+
+[source,console]
+----
+$ tebako runtime capabilities ruby
+$ tebako run ruby -e 'puts RUBY_DESCRIPTION; p RubyVM::ZJIT.enabled?'
+ruby 4.1.0 (2026-12-26 revision 747f8fedc5) +ZJIT +PRISM [arm64-darwin23]
+true
+----
+
+`tebako runtime capabilities` reads the cached runtime manifests offline
+and reports each line's capabilities, ignored strings, diagnostics, and
+derived JIT default.
 
 [source,console]
 ----
