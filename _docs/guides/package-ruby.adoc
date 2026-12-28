@@ -8,7 +8,8 @@ lede: >-
 description: >-
   This guide describes how tebako press turns a Ruby source tree into
   a single executable per platform: the lean and fat modes, extra
-  payload slices, baked jail policies, and multi-command suites.
+  payload slices, baked jail policies, multi-command suites, tebako
+  init and the Tebakofile recipe, and the feedstock handoff.
 ---
 
 // normative: spec 03 §6 (suites), spec 06, spec 20 §6 (--format: limnifs is the default; dwarfs an explicit opt-in) — flags verified against crates/tebako-cli/src/main.rs USAGE
@@ -108,6 +109,20 @@ $ tebako press --suite suite.yaml
 ----
 
 An entry may pin its own runtime with a `runtime_ref` key; entries without one share the suite's resolved runtime.
+
+== Start from a recipe: tebako init.
+
+`tebako init` detects the project in a directory and writes an editable `Tebakofile` that records the root, entry, engine, runtime requirement, and mode. A press can then re-run the committed recipe instead of deriving the inputs again:
+
+[source,console]
+----
+$ tebako init
+Wrote Tebakofile
+Review the entry, runtime requirement and lockfile, then run: tebako press --recipe Tebakofile
+$ tebako press --recipe Tebakofile
+----
+
+The command accepts an optional directory, `-e <entry>` to override the detected entry, `-o <path>` to write elsewhere, `--print` to emit the recipe to stdout, and `--force` to overwrite an existing file. An ambiguous project fails by name and lists the candidate entry points, so it never guesses. An existing recipe is refused without `--force` so an authored file is not lost.
 
 == From a press to a feedstock.
 

@@ -1,0 +1,226 @@
+---
+title: Run tools through the MCP gateway
+heading: Run tools through the MCP gateway.
+lede: >-
+  An agent harness needs a safe way to discover and call the tools
+  installed on a machine. tebako mcp is that gateway: a stdio Model
+  Context Protocol server, a JSON-lines call mode, and a discovery
+  document over the installed payloads, with every call launched
+  through the normal loader plan and recorded in the audit ledger.
+description: >-
+  This guide describes tebako mcp: tool discovery and the stable tool
+  descriptor, the stdio JSON-RPC surface, the JSON-lines call mode, the
+  input schema and tighten-only policy, the structured result, the
+  audit record, named errors, and the cooperative-jail boundary.
+---
+
+// normative: spec 46 (the MCP gateway), spec 40 §2.1/§5.2 (journal and
+// structured events), spec 08 (jail policy model), spec 09 (trust state).
+
+== What the gateway offers.
+
+An agent harness should not construct jail policies, environment variables, resource limits, and error parsing itself. `tebako mcp` is the product surface over the primitives tebako already owns:
+
+* **Discovery** lists the callable tools of the installed store with their payload identity, image SHA-256, entrypoint, declared policy, runtime requirement, and signature state.
+* **Execution** launches one call as one process through the loader plan: mounts, runtime resolution, spawn lock, and interpreter environment. There is never a shell; `argv` is structural.
+* **A structured result** returns the exit code, a named tebako error when present, stdout, stderr, duration, journal reference, and the effective policy actually applied.
+* **Audit** appends one `event=mcp-call` record to the audit ledger for every well-formed call.
+
+The gateway is daemonless and works offline. Discovery reads the store's manifest mirrors and never fetches. A call never fetches either: a runtime absent from the cache is the named `EX_TEBAKO_UNAVAILABLE` (exit 69), because installation is the explicit verb.
+
+== The command surface.
+
+[source,text]
+----
+tebako mcp                    stdio MCP JSON-RPC 2.0 server (default)
+tebako mcp --list             human-readable discovery
+tebako mcp --list --json      discovery document (mcp_tools_schema: 1)
+tebako mcp --json             same as --list --json
+tebako mcp --calls            JSON-lines call mode
+----
+
+The forms are exclusive; any other combination is a usage error (exit 64). Every `tebako mcp` invocation keeps stdout for the machine contract: the version banner and all diagnostics go to stderr, and stdout carries only the protocol stream, the discovery document, or the result lines.
+
+`--list`, `--list --json`, and `--json` are read-only: they write no store-layout stamp, install no network configuration, and append no journal record. The stdio server and `--calls` forms run the store's normal startup checks.
+
+== Discovery.
+
+Discovery enumerates the commands the installed payloads declare, from exposed entrypoints and spawned-edge exposures in the manifest mirrors under `$TEBAKO_HOME/payloads/<name>/<version>.manifest.yaml`, across every installed version, plus user-tier aliases. Each candidate resolves through the shim's own version chain: environment pin, project file, config default, then registry default. A candidate that resolves to nothing today is omitted; a call naming it is refused by name.
+
+The discovery document is the same tool object `tools/list` returns:
+
+[source,json]
+----
+{
+  "mcp_tools_schema": 1,
+  "tebako_version": "<crate semver>",
+  "home": "<tebako home>",
+  "tools": [
+    {
+      "name": "probe",
+      "description": "Run the installed tebako tool \"probe\" ...",
+      "inputSchema": { "type": "object" },
+      "payload": {"name": "probe", "version": "1.0.0"},
+      "digest": {"sha256": "<64 lowercase hex>"},
+      "entrypoint": {"name": "probe", "path": "/app/bin/probe"},
+      "runtime_requirement": {"engine": "ruby", "constraint": ">= 3.3, < 5.0"},
+      "signature": {"state": "unsigned", "keyid": null, "mechanism": null},
+      "effective_policy": {}
+    }
+  ]
+}
+----
+
+The descriptor fields carry the resolution facts an agent needs:
+
+* `payload.name` and `payload.version` identify the resolved installed payload.
+* `digest.sha256` is the image digest from the install-time `.tfs.sha256` sidecar, or the computed digest when the sidecar is unreadable.
+* `entrypoint` names the declared entry and its in-image path; the path is null for an exposed spawn-edge name.
+* `runtime_requirement` is the entry's declaration, an `any_of` array, a spawned-runtime edge requirement, or null for a zero-runtime entry.
+* `signature.state` is `unsigned`, `verified` (signed and the signer is trusted in this store), or `unverified` (signed but not trusted here today), with `keyid` and `mechanism` when signed.
+* `effective_policy` is the payload's declared request with no caller tightening (`source: "manifest"`), or null and empty when the payload declares none.
+
+`mcp_tools_schema` is 1 and stays 1; extensions add keys rather than retyping or renaming one.
+
+== The stdio MCP surface.
+
+The server speaks JSON-RPC 2.0 with one message per line on stdin and one response per line on stdout, UTF-8 and newline-delimited, without Content-Length framing. Blank lines are ignored. A message with no `id` is a notification and receives no response. Every response is flushed per line.
+
+[cols="1,2"]
+|===
+| Method | Result
+
+| `initialize`
+| Echoes the request's `protocolVersion` (or `2025-06-18` when absent), returns `capabilities: {tools: {}}` and `serverInfo` naming `tebako` and the crate version.
+
+| `notifications/initialized` and other `notifications/*`
+| Tolerated; no response.
+
+| `ping`
+| An empty object.
+
+| `tools/list`
+| The tool descriptors.
+
+| `tools/call`
+| The MCP tool result with content, structured content, and `isError`.
+
+| `shutdown`
+| A null result, then a clean exit 0.
+
+| `exit`
+| Clean exit 0; a null result when sent with an `id`.
+|===
+
+stdin end-of-file is a clean shutdown with exit 0. An unknown request method is the JSON-RPC error `-32601`. Protocol errors use the standard codes: `-32700` parse error, `-32600` invalid request, `-32601` method not found, `-32602` invalid params, `-32603` internal error.
+
+A well-formed `tools/call` whose tool, policy, or process fails is a tool result with `isError: true` and a named `tebako_error`, never a JSON-RPC error. That includes an unknown tool, a policy refusal, a missing working directory, and a process that exits non-zero.
+
+== Arguments and policy.
+
+Every tool advertises the same input schema:
+
+[source,json]
+----
+{
+  "type": "object",
+  "properties": {
+    "argv": {"type": "array", "items": {"type": "string"}},
+    "cwd": {"type": "string"},
+    "env": {"type": "object", "additionalProperties": {"type": "string"}},
+    "limits": {
+      "type": "object",
+      "properties": {
+        "cpu_seconds": {"type": "integer", "minimum": 1},
+        "memory": {"oneOf": [
+          {"type": "integer", "minimum": 1},
+          {"type": "string"}
+        ]},
+        "processes": {"type": "integer", "minimum": 1},
+        "wall_seconds": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
+----
+
+* `argv` is one string per payload argument, passed structurally. The gateway never parses loader flags out of it; every token belongs to the payload.
+* `cwd` sets the process working directory. A relative value resolves against the server's working directory; an absent value uses the server's directory. A missing or non-directory value is `EX_TEBAKO_IO` (exit 74).
+* `env` adds string entries. Reserved names are refused with `EX_TEBAKO_JAIL` (exit 73): `PATH`, every `TEBAKO_*` name, and the dynamic-loader variables (`LD_PRELOAD`, `LD_LIBRARY_PATH`, the `DYLD_*` insertion and search variables).
+* `limits` sets resource ceilings in the same grammar as the resource axis. JSON numbers pass their decimal text; strings pass verbatim, so `memory` accepts `256M`. Unknown keys, zero, overflow, non-numeric values, and a unit suffix on a non-memory key are refused with `EX_TEBAKO_JAIL` (exit 73).
+
+The policy is composed from the payload's manifest request as the base and the caller's `limits` as a tightening jail. The caller can only tighten: a requested bound looser than a bound the payload declares is refused with exit 73, naming the key, the requested value, and the declared bound; a tighter or equal bound is accepted; a bound the payload does not declare is accepted. The caller cannot add a grant, open the default, or change the network axis. The composition source is recorded as `manifest`, `user`, or `manifest+user`, and matches `TEBAKO_JAIL_SOURCE`.
+
+A call is spawned with an empty environment rebuilt from an allowlist (`HOME`, temporary-directory variables, `USER`, `LOGNAME`, locale and zone variables, Windows system variables, and `TEBAKO_OFFLINE`), a `PATH` containing only the packaged binaries (the payload's declared entrypoint bin directories; never the host `PATH`), the caller's validated `env`, and the loader plan's own variables. Host credentials and `TEBAKO_*` secrets never reach the payload.
+
+The gateway resolves the tool with the shim's resolution, composes the jail environment, and asks the loader for an execution plan with fetching disabled. The plan's program and arguments are spawned directly, with stdin bound to the null device, stdout and stderr captured, and the working directory set. No daemon starts.
+
+== The structured result.
+
+[source,json]
+----
+{
+  "content": [{"type": "text", "text": "<stdout, else stderr, else the error message>"}],
+  "structuredContent": {
+    "exit_code": 0,
+    "tebako_error": null,
+    "stdout": "...",
+    "stderr": "",
+    "duration_ms": 12,
+    "journal_ref": {"path": ".../journal.log", "line": 5},
+    "effective_policy": {
+      "source": "manifest",
+      "jail": "deny;resources:wall_seconds=30",
+      "default": "deny",
+      "mounts": [],
+      "network": [],
+      "resources": {"cpu_seconds": null, "memory": null, "processes": null, "wall_seconds": 30},
+      "argument_files": {"auto": false, "files": []}
+    }
+  },
+  "isError": false
+}
+----
+
+`isError` is true when `tebako_error` is non-null or `exit_code` is non-zero. The single text block is the error message when the loader or policy refused, otherwise stdout when non-empty, otherwise stderr, otherwise empty. A process that ran and exited non-zero has its own `exit_code` and a null `tebako_error`; the tool's failure belongs to the tool.
+
+The JSON-lines mode `tebako mcp --calls` reads one flat object per line:
+
+[source,json]
+----
+{"tool": "probe", "argv": ["--flag"], "cwd": "/work", "env": {"K": "V"}, "limits": {"wall_seconds": 10}}
+----
+
+It writes one result line per input line, with `mcp_call_schema: 1`, `tool`, `is_error`, and the seven structured fields flat at the top level. A line whose JSON or argument shape is invalid is an `EX_USAGE` result line with no journal record; a policy refusal is `EX_TEBAKO_JAIL` (73); an unknown tool is `EX_TEBAKO_MANIFEST` (65); a tool process failure carries the process's own exit code and `is_error: true`. The mode processes every line and exits 0 at end-of-input.
+
+== Audit and error classes.
+
+Every well-formed call, including an unknown-tool or policy-refused call, appends one record to `$TEBAKO_HOME/journal.log`:
+
+[source,text]
+----
+<unix seconds> event=mcp-call tool=<name> payload=<name|-> version=<version|->
+  digest=<sha256|-> policy=<TEBAKO_JAIL spec|-> source=<manifest|user|manifest+user|->
+  limits=<resources spec|-> exit=<code|-> duration_ms=<n>
+  outcome=<executed|refused|failed> error=<code|->
+----
+
+The record is one line in the file; it is wrapped here for reading. `outcome` is `executed` when the process ran and exited, `refused` when no process launched, and `failed` when the process could not spawn. `journal_ref` in the result is the appended record's path and one-based line number. Protocol-invalid requests write no record. `tebako audit --event mcp-call` queries these records; see link:/docs/guides/audit/[Audit ledger & telemetry].
+
+The gateway reuses the existing named exit classes rather than adding new ones: 64 usage, 65 manifest, 69 unavailable, 70 to 72 resolution failures carried from the loader, 73 jail, 74 I/O, and 75 contract.
+
+== The honest boundary.
+
+* The default jail is the cooperative userland policy: it confines well-behaved payloads and the processes they spawn through the mounted runtime. It is not a kernel sandbox. On Linux, the opt-in kernel-hardened profile adds Landlock and seccomp-bpf confinement; see link:/docs/guides/jails/[Set a jail policy].
+* Resource bounds reach the process as the jail environment spec and are installed by the runtime driver for a runtime payload. A zero-runtime entry has no driver; the gateway composes, validates, and exports the bounds, but no driver exists in that process to install them.
+* Trust is install-time. Discovery reports the signature state from the manifest mirror and the current keyring; the store's `.sha256` anchor is what a call runs. The gateway never re-verifies per call and never fetches.
+* The process is spawned directly and the loader is cache-only. The payload's own network access is governed by its manifest's network grants under a `deny` default; under `open`, the network axis is as open as the filesystem axis.
+* Restricting `PATH` removes the host-`PATH` leak; an absolute host path is still governed by the jail policy, not by `PATH`.
+* Output is captured whole in memory; there is no output cap in this slice.
+
+See also: link:/docs/guides/untrusted-code/[Running code you don't trust] ·
+link:/docs/guides/jails/[Set a jail policy] ·
+link:/docs/guides/audit/[Audit ledger & telemetry] ·
+link:/docs/guides/shims/[Shims & versions].

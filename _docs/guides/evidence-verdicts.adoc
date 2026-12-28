@@ -1,0 +1,203 @@
+---
+title: Signed verification verdicts
+heading: Durable signed verification verdicts.
+lede: >-
+  A verification claim is only as durable as its evidence. Tebako records
+  each verification run as a signed, schema-versioned verdict published
+  write-once beside the release or in an append-only record, and checks
+  it offline with one command.
+description: >-
+  This guide describes the verification verdict document, its kinds and
+  fields, the durable storage and citation rules, and tebako audit
+  evidence verify: input resolution, sidecars and signatures, checks,
+  exit codes, and the auditor's walk.
+---
+
+// normative: spec 47 (durable verification evidence), spec 09 (trust and
+// signature arms), spec 40 §5.2 (journal record model).
+
+== Why a verdict.
+
+A workflow run identifier is not durable evidence: automation runs expire, and a historical run identifier eventually returns a not-found answer, leaving the claim unverifiable. A verdict is the durable replacement: a signed JSON record that one verification run publishes as a write-once artifact, either as a release asset of the tagged release it verifies or in an append-only git record. It names what was verified, what ran, what the run concluded, which files back the claim, and how it is signed.
+
+Two rules make a verdict usable as public evidence:
+
+* **Citation.** A public page cites the verdict's immutable artifact URL and its SHA-256 digest, plus the code or release tag. A workflow run URL is secondary only; its absence never breaks the page.
+* **Offline verifiability.** Any reader with the verdict, its evidence files, and the trusted keyring can recheck every claim with `tebako audit evidence verify`. No network and no automation API is required.
+
+== The verdict document.
+
+A verdict is one UTF-8 JSON object with schema version 1. Extensions add keys; readers ignore unknown keys inside schema 1.
+
+[source,json]
+----
+{
+  "schema_version": 1,
+  "kind": "reproducibility",
+  "id": "repro-2026-12-28-v2.0.0",
+  "created_at": "2026-12-28T00:00:00Z",
+  "subject": [
+    {"kind": "release", "ref": "tfs:github:tamatebako/tebako:v2.0.0",
+     "commit": "0123456789abcdef0123456789abcdef01234567"},
+    {"kind": "tag", "ref": "v2.0.0",
+     "commit": "0123456789abcdef0123456789abcdef01234567"},
+    {"kind": "artifact", "ref": "tebako-2.8.111-x86_64-linux.tfs",
+     "sha256": "<64 hex>"}
+  ],
+  "inputs": {
+    "runner": "github-actions ubuntu-24.04",
+    "toolchain": "rust 1.88 + ruby 3.4.2",
+    "os": "linux",
+    "triplet": "x86_64-linux",
+    "tebako_version": "2.8.111",
+    "source_commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "result": {
+    "status": "pass",
+    "checks": [
+      {"name": "reproducible-press", "status": "pass",
+       "detail": "image bytes match the reference build", "digest": "<64 hex>"}
+    ]
+  },
+  "evidence": [{"name": "repro-log.txt", "sha256": "<64 hex>"}],
+  "signature": {
+    "signed": true,
+    "classical": {"asc": "repro.verdict.json.asc"},
+    "pqc": {"asc": "repro.verdict.json.pqc.asc"}
+  }
+}
+----
+
+The required fields are:
+
+[cols="1,1,3"]
+|===
+| Field | Required | Meaning
+
+| `schema_version`
+| yes
+| Integer 1; any other value is a named finding.
+
+| `kind`
+| yes
+| One of `reproducibility`, `package-path`, `jail-conformance`, `compliance-scan`, or `benchmark`.
+
+| `id`
+| yes
+| Stable identifier matching `[A-Za-z0-9._-]+`, unique per run.
+
+| `created_at`
+| yes
+| RFC 3339 UTC timestamp (`YYYY-MM-DDTHH:MM:SSZ`).
+
+| `subject`
+| yes
+| Non-empty list of subject rows: `kind` is `release`, `tag`, or `artifact`. A `release` row carries the release reference; a `tag` row carries the tag and a 40- or 64-hex commit; an `artifact` row carries a bare file name and a 64-hex SHA-256.
+
+| `inputs`
+| yes
+| Six non-empty strings: `runner`, `toolchain`, `os`, `triplet`, `tebako_version`, and `source_commit` (40 or 64 hex).
+
+| `result`
+| yes
+| `status` of `pass`, `fail`, or `inconclusive`, plus `checks` rows with `name`, `status` (`pass`, `fail`, or `skip`), `detail`, and optional 64-hex `digest`. A `pass` result with any `fail` check is inconsistent and refused.
+
+| `evidence`
+| yes
+| Rows of bare file name (no path separators, not `.` or `..`) and SHA-256; duplicate names are refused.
+
+| `signature`
+| yes
+| `signed` claim, plus optional `classical` and `pqc` arms. Each arm names `asc` (a bare file name defaulting to `<verdict>.asc` or `<verdict>.pqc.asc`) and an optional 16-hex primary `keyid`; a declared keyid must match the signer that verifies.
+|===
+
+== Publishing a verdict.
+
+A verdict is published write-once with per-asset sidecars and no aggregate checksum file:
+
+[source,text]
+----
+<verdict>.json                 the verdict record
+<verdict>.json.sha256          its digest anchor
+<verdict>.json.asc             classical detached signature
+<verdict>.json.pqc.asc         post-quantum composite signature, when present
+<evidence-file>...             every file the verdict's evidence list names
+----
+
+Two storage locations are normative:
+
+* **Release assets** are preferred for tagged releases. The verification workflow uploads the verdict and its evidence files to the tagged release's assets, write-once and never overwritten; a re-run produces a new verdict id. The stable citation is the immutable release asset URL plus its SHA-256 digest.
+* **Append-only git records** suit continuous scans and releases without a tag: commit the verdict under an append-only evidence path in the owning repository. The commit that adds the file and the file's SHA-256 are the citation.
+
+The writer side is a plain JSON file plus the existing signing lane. Sign with `tebako sign --no-sums <verdict>.json`, which emits the classical `.asc` and a `.pqc.asc` when the key carries the post-quantum arm, and write the sidecar in coreutils form (`sha256sum <verdict>.json > <verdict>.json.sha256`). The signer's public key must be trusted by the reader through an embedded root, a keyring import, or a pinned trust entry.
+
+== Verify a verdict offline.
+
+[source,text]
+----
+tebako audit evidence verify <verdict-file-or-dir | release-ref | url> [--json]
+----
+
+The target may be:
+
+|===
+| Target | Resolution
+
+| A file
+| One verdict file; evidence, signatures, and an optional `<file>.sha256` sidecar are read from its parent directory.
+
+| A directory
+| Every regular file named `verdict.json` or `*.verdict.json`, sorted bytewise, with evidence in the same directory.
+
+| `tfs:github:<owner>/<repo>:<tag>#<asset>` or `tfs:gitlab:…` or `tfs+github://…` or `tfs+gitlab://…`
+| The release asset `<asset>` from the tag's release download directory. A service reference must select an asset with `#<artifact>`; omitting it is the usage error `release-ref-needs-artifact` (exit 64).
+
+| `https://…/<asset>`
+| The verdict asset at an HTTPS URL; an optional `?sha256=<hex>` pin is honored.
+
+| `file:///…`
+| A local file or directory for air-gapped mirrors; an optional `?sha256=<hex>` pin is honored.
+
+| `http://127.…`
+| Loopback HTTP only, for tests.
+|===
+
+`TEBAKO_EVIDENCE_MIRROR=<mirror>` redirects a service reference's download directory to `<mirror>/<tag>[/downloads]`; with `file://` this lets an air-gapped host exercise the release path without a network. OCI and git references carry no per-asset sidecar directory and are refused by name (`release-ref-unsupported`).
+
+A remote verdict asset requires its per-asset `<asset>.sha256` sidecar in coreutils form (`<64 hex>  <asset>`, with an optional binary marker); a sidecar naming a different asset is malformed, and a monolith `SHA256SUMS` file is never consulted. The asset's digest must match both the sidecar and any `?sha256=` pin. The signature arms are fetched at the declared `asc` names, or the default sibling names when present, and each declared evidence file is fetched from the same directory and hashed. Evidence files do not need their own sidecars: the verdict's signed evidence list is their anchor. A local verdict file may carry a `<verdict-file>.sha256` sidecar; when present it must match the verdict bytes.
+
+Verification fails closed in this order:
+
+. **Schema.** JSON parsing, required fields, types, known kind, schema version, result consistency, and safe names. Failures are manifest findings (exit 65).
+. **Evidence digests.** Every declared evidence file must exist beside the verdict (or in the release directory) and hash to its declared digest. Missing is `evidence-missing`; tampered is `evidence-digest-mismatch`; both exit 83.
+. **Subject consistency.** An artifact subject's local file, when present beside the verdict, must hash to its declared digest (`subject-digest-mismatch`, exit 83). The same name appearing in `subject` and `evidence` with different digests is `subject-evidence-mismatch` (exit 83). An absent subject artifact is a reference to bytes elsewhere, not an error.
+. **Signature arms.** Both arms are verified whenever declared or present on disk or in the release directory, against the trusted keyring built from `$TEBAKO_HOME`, the pinned trust store, and the embedded roots. A verified arm records `trusted` with the resolved primary keyid; a declared keyid mismatch is `signature-keyid-mismatch` (exit 71); an untrusted signer is `signature-untrusted` (exit 72); an invalid signature is `signature-invalid` (exit 71); a missing declared arm is `signature-missing` (exit 71); a signed claim with no verified or present arm is also `signature-missing`. An unsigned verdict without signature arms is accepted with a warning naming `TEBAKO_REQUIRE_SIGNED=1`; under `TEBAKO_REQUIRE_SIGNED=1`, a verdict with no verified arm is `unsigned-refused` (exit 71).
+
+[source,console]
+----
+$ tebako audit evidence verify repro.verdict.json
+OK: 1 verdict(s) verified
+  repro.verdict.json: reproducibility (repro-2026-12-28-v2.0.0) result=pass — subject: ...
+    evidence: 1 file(s) verified; checks: 1
+    signature: classical trusted <keyid> (repro.verdict.json.asc), pqc trusted <keyid> (repro.verdict.json.pqc.asc)
+$ tebako audit evidence verify tfs:github:tamatebako/tebako:v2.0.0#repro.verdict.json
+----
+
+`--json` prints one `audit_evidence_schema: 1` document on stdout, with the banner on stderr. Every key is present: `target`, `verified`, and `verdicts[]` rows with `path`, `source` (`local`, `release`, or `url`), `sidecar` (`verified` or `absent`), `id`, `kind`, `created_at`, `result`, `inputs`, `subject`, `evidence` with `state`, `checks`, and `signature` with `signed`, `state`, and the two arm objects (each carrying `asc`, `state`, and `keyid`, or null when absent).
+
+Exit codes: 0 when every verdict verified; 64 for usage or missing `#artifact`; 65 for an invalid verdict; 71 for a signature failure, missing arm, keyid mismatch, or unsigned under `TEBAKO_REQUIRE_SIGNED=1`; 72 for an untrusted signer or keyring failure; 74 for an unreadable target or transport failure; and 83 for an evidence finding. Exit 83 is the shared finding class for evidence failures and compliance-bundle verification findings.
+
+== The auditor's walk.
+
+. Fetch the verdict asset named on the page, plus its `.sha256` sidecar, its `.asc` and `.pqc.asc` siblings, and the evidence files the verdict lists.
+. Run `tebako audit evidence verify <verdict>.json`, or pass the release reference `tfs:github:<owner>/<repo>:<tag>#<verdict>.json`. Local verification reads the files in the verdict's directory; a release reference validates the per-asset sidecar first.
+. Confirm the output says `OK` and names the expected kind, id, and subject, and that the signature arms show `trusted` with the expected keyids against a trusted keyring.
+. Compare the printed digest and sidecar with the digest cited by the page. The immutable URL and SHA-256 pair is the durable citation.
+
+The verifier is read-only and offline for local inputs: no store stamp, no network configuration install, and no network request. It is safe to run on an archived evidence directory on a clean host.
+
+See also: link:/docs/guides/audit/[Audit ledger & telemetry] ·
+link:/docs/guides/verify/[Verify integrity] ·
+link:/docs/guides/compliance-bundle/[Build a compliance bundle] ·
+link:/docs/reference/trust-anchor/[Trust anchor] ·
+link:/reproducibility/[The reproducibility record].

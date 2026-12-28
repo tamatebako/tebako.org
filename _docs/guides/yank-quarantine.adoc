@@ -1,0 +1,157 @@
+---
+title: Yank and quarantine versions
+heading: Yank and quarantine a version.
+lede: >-
+  A registry row carries a status: active, withdrawn, quarantined, or
+  yanked. On a signed registry the status is signed by the registry's
+  head key, resolution skips unhealthy rows when a healthy alternative
+  exists, and a refusal names the reason, the advisory identifiers, and
+  the replacement.
+description: >-
+  This guide describes tebako registry row states: the status fields,
+  required producer fields, signed status declarations, resolver rules
+  for exact pins and ranges, the TEBAKO_ALLOW_YANKED forensic override,
+  already-installed warnings, journal events, VEX coupling, and the
+  takedown workflow.
+---
+
+// normative: spec 04 §2 (row states, signed declarations, resolver
+// rules, VEX coupling), spec 09 §4/§9 (trust and signed status rows),
+// spec 40 §2.3/§5.2 (journal and audit event classes), spec 42 §3 (solve
+// candidate space).
+
+== The four row states.
+
+A registry version row may carry `status:` with one of four recognized values. An absent status means `active`.
+
+[cols="1,3"]
+|===
+| Status | Meaning
+
+| `active`
+| The normal published row. Status fields on an active row are a producer-gate error.
+
+| `withdrawn`
+| The legacy tombstone. A reason is optional, and pre-existing tombstones keep reading. An exact pin refuses with `WithdrawnPayload` (exit 69); the row is never skipped in favor of another version.
+
+| `quarantined`
+| The version is suspect while a report is investigated. Requires a non-empty `reason`. An exact pin refuses with `QuarantinedPayload` (exit 69); default and range selection skip the row when a healthy active alternative exists.
+
+| `yanked`
+| The version must not be used. Requires a non-empty single-line `reason` and a non-empty `advisories` list. An exact pin refuses with `YankedPayload` (exit 69); default and range selection skip the row when a healthy active alternative exists.
+|===
+
+Alongside `status:`, a row carries optional `reason`, `advisories` (advisory identifiers), `replacement` (a version of the same payload, or a reference), `effective` (a real calendar date, informational), and an inline `status_signature`. The vocabulary is closed: unknown status values parse and are inert for forward tolerance.
+
+== Append-only semantics.
+
+A row never disappears to say it is gone. A later revision of the same version row supersedes or removes the status (`status: active`, or the field dropped). The git history, the registry snapshot, and the transparency log keep every state forever. Deleting a row outright remains the `registry retire --force` mass-yank alarm and the log reports the row-count drop. A revision that lands in a consumer's registry cache propagates under the dispatch cache's 24-hour time-to-live; `tebako update-registries` forces an immediate refresh, and `tebako bundle` refreshes at bundle time. A mirror cannot silently suppress a signed status because the row is signed and the registry log proves the row set only grew.
+
+== Producer validation.
+
+`tebako registry validate` and registry parsing enforce the status grammar with exit 65:
+
+* `status: yanked` requires a non-empty single-line `reason` and a non-empty `advisories` list (`YankedRequiresReason`, `YankedRequiresAdvisories`).
+* `status: quarantined` requires a non-empty `reason` (`QuarantinedRequiresReason`).
+* `status: withdrawn` keeps its legacy shape, with the reason optional.
+* Advisory identifiers carry no whitespace or comma and are unique.
+* `effective` must be a real calendar date.
+* `replacement` must name a declared, active version of the same payload, or parse as a reference; self-replacement, undeclared targets, and inactive targets are named errors.
+* Status fields on an `active` row are `StatusFieldsOnActiveRow`.
+
+== Signing the status.
+
+On a registry that carries a head `signing:` block, every `yanked` and `quarantined` row must carry `status_signature: {keyid, sig}`. The signature is a detached OpenPGP signature by the registry's head key over this canonical payload:
+
+[source,text]
+----
+tebako-registry-status-1
+<payload>
+<version>
+<status>
+<reason or ->
+<advisories comma-joined or ->
+<replacement or ->
+<effective or ->
+----
+
+`keyid` is the signing key's primary keyid in 16 lowercase hex. `sig` is inline, either hex-encoded binary OpenPGP packets or an armored PGP signature block. The same status declaration is the source of the registry-status advisory entries and VEX document.
+
+Verification is fail-closed and runs at `tebako add-registry`, `tebako registry validate`, every install, compose, and spawn registry walk, and the shim's dispatch-time registry reads:
+
+[cols="1,1,2"]
+|===
+| Exit | Name | Condition
+
+| 70
+| `UnsignedStatusRow`
+| A yanked or quarantined row on a signed registry lacks a status signature.
+
+| 71
+| `StatusSignatureInvalid`
+| The status signature is malformed, tampered, or does not verify against the head key.
+
+| 72
+| `StatusSignatureUntrusted`
+| The signature comes from a key other than the head key, or a keyid pin disagrees. A registry fingerprint mismatch is `RegistryKeyMismatch`.
+
+| 65
+| `StatusSignatureWithoutSigningKey`
+| A status signature appears on a registry with no `signing:` block.
+|===
+
+An unsigned registry may omit status signatures; when a signature is present it is always verified. Pre-MINOR-13 `withdrawn` tombstones stay readable without a signature, and a signed one is accepted and verified when present.
+
+== How resolution treats each state.
+
+Selection is status-aware and never substitutes a version silently.
+
+* **Exact pin (`name@<version>`)** selects by exact identity. A withdrawn row is `WithdrawnPayload` (exit 69) and is never skipped. A yanked or quarantined row is `YankedPayload` or `QuarantinedPayload` (exit 69), naming the reason, every advisory identifier, and the replacement suggestion.
+* **Default, constraint, and dependency-edge selection** skips yanked and quarantined rows when a healthy active alternative exists, printing a note on stderr and appending `event=yank-skip` to the journal with the blocked row, its status, reason, advisories, and replacement. When no healthy alternative satisfies the requirement, the newest matching blocked row refuses by name with exit 69 and the same details; it never falls back to a different version and never returns a quiet miss. A blocked `default:` with a healthy sibling resolves the newest active row with the same skip note.
+* **Withdrawn rows** keep the legacy law in every selection mode: a selected withdrawn row refuses by name (`WithdrawnPayload`, exit 69).
+* **Already-installed artifacts** keep running. When the installed payload's origin registry marks the installed version non-active, dispatch prints a loud warning and appends `event=yank-installed-warning`, reading only the cached registry copy and never fetching at dispatch. Nothing is deleted; `tebako uninstall` and `tebako install` remain the explicit verbs.
+* **Listing surfaces** (`tebako info --remote`, `tebako registry snapshot`) render non-active rows with their status verbatim and never hide them.
+
+The same selection implementation owns the CLI installer, `tebako solve` (yanked and quarantined rows are non-candidates, each with its own exclusion reason), and the shim's dispatch-time resolution for runtime rows, pinned slices, and cached registry reads.
+
+== The forensic override: TEBAKO_ALLOW_YANKED.
+
+`TEBAKO_ALLOW_YANKED` exists to recover evidence from an affected artifact; it is not a normal resolution path.
+
+[source,console]
+----
+$ TEBAKO_ALLOW_YANKED=1 tebako install affected-tool@1.2.3
+----
+
+The values `1`, `true`, `yes`, and `on` admit a yanked or quarantined row with a loud stderr warning and a journal record `event=yank-bypass` naming the registry, payload, version, status, advisories, replacement, and override. The values `0`, `false`, `no`, `off`, and unset are off. Any other value is the named `InvalidOverride` refusal (exit 64); malformed values fail closed. The override never bypasses `withdrawn`.
+
+Installing an affected version, including a cache hit, applies the same selection rules before the cache is consulted. `tebako doctor` reports when the override is set in its trust section.
+
+== The audit trail.
+
+Status decisions append named events to the audit journal in the standard line grammar:
+
+* `event=yank-refused` for an exact-pin or no-alternative refusal;
+* `event=yank-skip` when a blocked row was skipped in favor of a healthy row;
+* `event=yank-bypass` when the forensic override admitted a blocked row;
+* `event=yank-installed-warning` when an already-installed affected version ran.
+
+They are classified under the `install` event class in the structured audit record. See link:/docs/guides/audit/[Audit ledger & telemetry].
+
+== Advisories and VEX.
+
+A yank or quarantine row's advisory identifiers and status feed the shared advisory model. Each identifier becomes one advisory entry with the payload as the component, the version as the pin, the status `yanked` or `quarantined`, the row's reason as the evidence, the replacement as `fixed_in` when present, and a deterministic remediation. A quarantined row without an identifier emits the synthetic identifier `tebako-status:<payload>@<version>`.
+
+The machine-readable VEX document maps `open`, `yanked`, and `quarantined` to `affected`, `fixed-in-pin` to `fixed`, and `not-applicable` to `not_affected`. The compliance bundle snapshots advisory ledgers and derives its OpenVEX document from them; see link:/docs/guides/compliance-bundle/[Build a compliance bundle].
+
+== The takedown workflow.
+
+A publisher or index maintainer moves a fleet off bad bytes by editing the row in `tpkg-registry.yaml`, signing the status row with the head key, and committing the change. The registry transparency log records the snapshot. Consumers propagate within the registry cache's 24-hour time-to-live; `tebako update-registries` and `tebako bundle` refresh immediately. A mirror that carries old bytes can only serve them until its next refresh, and the signed row plus the log make a suppressed update visible.
+
+A suggested operator timeline, policy rather than code enforcement, is to acknowledge a critical or actively exploited report and set `quarantined` on affected rows within 24 hours, publish the `yanked` row with advisories and a replacement within 72 hours, and announce the new version line. Release assets remain immutable. Rollback or appeal is a new revision of the same row (`status: active`, or the status fields removed), signed the same way and journaled; the audit trail keeps both states. `tebako registry retire` remains the lighter single-row tombstone tool for `status: withdrawn`.
+
+See also: link:/docs/guides/registries/[Run your own registries] ·
+link:/docs/guides/publish/[Publish to your own registry] ·
+link:/docs/guides/compliance/[CRA compliance with tebako artifacts] ·
+link:/docs/guides/compliance-bundle/[Build a compliance bundle] ·
+link:/docs/guides/audit/[Audit ledger & telemetry].

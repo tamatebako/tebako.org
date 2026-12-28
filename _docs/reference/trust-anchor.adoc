@@ -246,3 +246,9 @@ The transition ends when every platform reads the anchor: the `.asc` moves to th
 == Rotation and revocation.
 
 Root rotation is a signed hand-off, not a re-trust event: a successor statement signed by the current root authorizes the next one, and the tools forward trust along that chain automatically. A pre-made revocation certificate is stored offline with the root; publishing it at this URL retires the root, and every consumer that sees it rejects the retired fingerprint even for artifacts that once verified.
+
+See also: link:/docs/guides/compliance-bundle/[Build a compliance bundle] ·
+link:/docs/guides/evidence-verdicts/[Signed verification verdicts] ·
+link:/docs/guides/verify/[Verify integrity] ·
+link:/docs/guides/yank-quarantine/[Yank and quarantine versions] ·
+link:/docs/architecture/chain-of-trust/[The chain of trust].

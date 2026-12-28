@@ -4,112 +4,180 @@ heading: Host packages on your own OCI registry.
 lede: >-
   An organization that already operates a container registry can serve
   every tebako artifact it depends on — its own payloads, the public
-  payloads it consumes, and the runtimes beneath them — from inside
-  its own network perimeter, with signatures and hashes carried
+  payloads it consumes, runtime bundles, and the registry index — from
+  inside its own network perimeter, with signatures and hashes carried
   unchanged and credentials confined to the registry they belong to.
 description: >-
-  This guide describes hosting tebako packages on an organization's
-  own OCI registry: mirroring payloads byte-identically, the tag
-  grammar and signature digest-tags, writing the registry index with
-  oci: locators, authentication through docker credentials or
-  environment-indirected config, enterprise roots and proxies, and
-  signing with the organization's own key.
+  This guide describes hosting tebako packages on an organization's own
+  OCI registry: the reference grammar and digest pins, publishing and
+  mirroring artifacts, additive SBOM and provenance and VEX attachments
+  with the referrers fallback, the registry index over OCI, runtime
+  bundles, authentication, internal certificate authorities, trust
+  invariants, and the boundaries.
 ---
 
 [NOTE]
 ====
-This guide covers the OCI transport: artifacts served from a registry that speaks the Open Container Initiative (OCI) distribution protocol, which is the protocol every docker-compatible registry implements. The sibling guides cover the adjacent material: link:/docs/guides/publish/[Publish to your own registry] authors payloads and the index on a git host, link:/docs/guides/registries/[Run your own registries] covers the consumption side in full, and link:/docs/guides/library/[Curate a local library] covers the `file://` form for fleets with no registry at all.
+This guide covers the OCI transport: artifacts served from a registry that speaks the Open Container Initiative (OCI) distribution protocol, which is the protocol every docker-compatible registry implements. The sibling guides cover the adjacent material: link:/docs/guides/publish/[Publish to your own registry] authors payloads and the index on a git host, link:/docs/guides/registries/[Run your own registries] covers the consumption side in full, link:/docs/guides/enterprise-networks/[Enterprise networks] covers proxies and certificates, and link:/docs/guides/airgap/[Air-gapped distribution] covers the offline bundle path.
 ====
 
 == Why an organization hosts its own.
 
-Some deployments may not fetch from the public internet at run time: the network perimeter forbids it, policy requires that executable content pass through the organization's own gates, or an audit requires that every installed byte be traceable to an artifact the organization itself served. These deployments already operate a registry for their container images, and the same registry can serve tebako artifacts, because a tebako payload or runtime is, on the wire, content-addressed bytes — the registry neither knows nor needs to know what the bytes contain.
+Some deployments cannot fetch from the public internet at run time: the network perimeter forbids it, policy requires that executable content pass through the organization's own gates, or an audit requires that every installed byte be traceable to an artifact the organization itself served. These deployments already operate a registry for their container images, and the same registry can serve tebako artifacts, because a tebako payload, runtime bundle, or registry index is, on the wire, content-addressed bytes. A self-hosted registry is a transport tier beside static HTTPS, a git host, and an offline bundle; it needs no tebako-side service, no default host, and no new signature mechanism.
 
-One invariant makes the whole arrangement inexpensive: *the bytes never change across transports*. A payload mirrored from the public catalog into an organization's registry is bit-identical with the public artifact, so its SHA-256 anchor is unchanged, its detached signature still verifies against the publisher's published key, and the organization re-serves exactly what the publisher shipped rather than a rebuild it must now trust on its own authority. Mirroring is copying, and copying preserves the chain of custody.
+One invariant makes the arrangement inexpensive: the bytes never change across transports. A payload or runtime bundle mirrored into an organization's registry is bit-identical with the published artifact, so its SHA-256 anchor is unchanged, its detached signature still verifies against the publisher's key, and the organization re-serves exactly what the publisher shipped. Mirroring is copying, and copying preserves the chain of custody.
 
-== The four things the registry holds.
-
-A self-hosted arrangement serves three kinds of artifacts and one index:
-
-* *Payload slices* — the organization's own `.tfs` images and the public payloads it consumes, one per platform triplet per version.
-* *Runtime pairs* — the interpreter executable and its environment image for each (runtime version, platform triplet) pair the organization runs.
-* *Trust companions* — each artifact's `.sha256` anchor and detached signature, carried as additional tags of the same object so that the verification material travels with the bytes it covers.
-* *The registry index* — one `tpkg-registry.yaml`, served anywhere convenient (the same registry, a git repository, or a static host), whose rows point at the organization's own locators.
-
-== Step 1 — mirror the artifacts.
-
-On a machine that can reach both the public side and the organization's registry, install the payloads once; the local store then holds byte-identical copies with their anchors, ready to be pushed onward.
-
-[source,console]
-----
-$ tebako install metanorma
-----
-
-Push each artifact to the organization's registry under the tag grammar the index will reference — one repository per payload, one tag per (version, triplet) pair, and one `sha256-<hex>.asc` tag per signature, which is the form that lets a consumer fetch a signature without knowing anything but the artifact's hash:
+== The reference grammar and digest pins.
 
 [source,text]
 ----
-registry.corp.example/tebako/metanorma-cli:1.17.0-x86_64-linux-gnu
-registry.corp.example/tebako/metanorma-cli:1.17.0-aarch64-linux-gnu
-registry.corp.example/tebako/metanorma-cli:sha256-882fc586….asc
+tfs+oci://<registry>[:port]/<repo>[:<tag>|@<digest>][?sha256=<64 hex>]
 ----
 
-Any OCI client performs the push, because the artifacts are ordinary registry blobs; tebako's own publishing machinery emits the same grammar when a feedstock publishes with an OCI destination, so an organization that packages its own software with tebako publishes to its registry directly and skips the mirroring leg for those payloads. The push must preserve bytes exactly — a registry or proxy that recompresses or rewrites blobs breaks the anchor, and the verification steps below will say so by name.
+Examples:
 
-== Step 2 — write the registry index.
+[source,text]
+----
+tfs+oci://registry.corp.example/tebako/metanorma:1.19.2-linux-gnu-x86_64
+tfs+oci://harbor.corp.internal/team/tool:1.2.3
+tfs+oci://ghcr.io/tamatebako/tebako-runtime-ruby@sha256:<64 hex>
+tfs+oci://127.0.0.1:5000/fixtures/tool:1.0
+----
 
-The index is one YAML file. Each row mirrors the public row's shape, with the `oci:` locator naming the organization's registry and the hash and signature fields carried over unchanged:
+The host is always explicit; there is no canonical OCI host. The repository grammar is lowercase. A tag and a digest are mutually exclusive: `@sha256:` pins the OCI manifest digest, and `?sha256=` pins the artifact bytes (the layer blob). Both pins verify fail-closed. The layer digest is the artifact's SHA-256, so the registry's layer descriptor, a row's `sha256`, and a reference's `?sha256=` pin are three spellings of one anchor.
+
+The bare form `tfs:oci:…` is a named parse refusal that steers to the hosted form. An uppercase repository byte is a parse-time refusal, never a downcased guess. A non-HTTPS registry URL off loopback is refused; plain HTTP exists only on loopback for local development and tests.
+
+== What the registry holds.
+
+* **Payload slices** — the organization's own `.tfs` images and the public payloads it consumes, one OCI artifact per file, one tag per `(version, triplet)` (or the version alone for a universal payload).
+* **Runtime bundles** — one bundle artifact per `(runtime version, language version, platform triplet)`, carrying the interpreter executable, environment image, and support files in one tarball layer.
+* **Registry indexes** — a `tpkg-registry.yaml` published as an artifact, tagged by convention `latest` or by version, and pinned by digest for immutable consumption.
+* **Signatures and checksum sidecars** — detached `.asc` signatures keyed by the signed blob's digest (`sha256-<64 hex>.asc`) and block-checksum sidecars keyed by the image digest (`sha256-<64 hex>.blksum.json`).
+* **Additive attachments** — CycloneDX SBOM, in-toto provenance, and OpenVEX documents attached to a payload manifest digest.
+
+Every artifact is an OCI image manifest with `artifactType` set, the canonical empty config, and exactly one layer holding the file's raw bytes. No tar wrapping and no compression: the layer digest is the file's SHA-256. A manifest with the wrong shape is a named malformed-artifact error (exit 69), never a best-effort read.
+
+Tag derivation is fixed: payload tags use `<version>` or `<version>-<triplet>` (serial rebuilds carry the release serial, as in `<version>-<serial>-<triplet>`); runtime bundles use the bundle stem; signatures use `sha256-<signed-blob-digest>.asc`; attachments use `sha256-<subject-manifest-digest>.<sbom.cdx.json|provenance.intoto.json|vex.json>`. One artifact per image under a per-triplet tag keeps platform selection in the registry row; OCI image indexes are not used.
+
+== Publish or mirror.
+
+`tebako publish` pushes to an OCI registry in-process, from the same staged bytes the git-host release leg uploads:
+
+[source,console]
+----
+$ tebako publish --name metanorma --version 1.19.2 \
+    --release tfs:github:tebako-packages/metanorma:v1.19.2 \
+    --payload linux-gnu-x86_64=dist/metanorma-1.19.2-linux-gnu-x86_64.tfs \
+    --oci tfs+oci://registry.corp.example/tebako/metanorma \
+    --sign --advisories ./advisories.yaml
+----
+
+The push writes each payload artifact, its signature and block-checksum siblings, and the three additive attachment mirrors. It also writes the additive `oci:` mirror locator into the registry row it maintains. Without `--oci`, bytes, rows, and workflows are unchanged.
+
+Publishing is write-once by policy: a tag that exists at a different digest is refused with `OciTagConflict` (exit 69), while a re-publish of identical bytes is an idempotent skip. A serial rebuild publishes under the serial-carrying tag so it never moves the superseded tag. Withdrawal stays a signed registry status row, never a tag delete. The one deliberate signature-only move is `--re-attest`, for a rotated or repaired attestation; payload tags never move.
+
+Any standard OCI client can mirror artifacts when a registry is read-only or air-gapped, because the artifacts are ordinary blobs. The push must preserve bytes exactly: a proxy that recompresses or rewrites blobs breaks the anchor, and verification will name the mismatch.
+
+== Additive attachments: SBOM, provenance, VEX.
+
+SBOM, provenance, and VEX documents are published as additive OCI artifact mirrors attached to the payload or runtime manifest digest. Their media types are `application/vnd.cyclonedx+json`, `application/vnd.in-toto+json`, and `application/vnd.openvex+json`.
+
+On publish, the adapter probes the OCI v1.1 Referrers API for the subject manifest digest. A success answer means the registry supports referrers, and the attachment manifest carries the v1.1 `subject` descriptor so the registry indexes it. A not-found or method-not-allowed answer means the registry lacks the API, and the attachment manifest omits `subject`; discovery uses the sibling digest-tag fallback. Both paths push the deterministic sibling tag `sha256-<subject-manifest-digest>.<suffix>`, so discovery has one spelling either way, and the probe result is journaled in publish notes.
+
+Attachments are informational. The trust anchor remains the signed sidecar or sibling digest-tag signature. No resolver, verifier, or fetch path consults attachments for trust or resolution; deleting, tampering with, or omitting an attachment changes no trust verdict. Attachment tags are write-once with the same conflict safeguards as signatures and are never movable by `--re-attest`.
+
+[source,console]
+----
+$ tebako publish --name metanorma --version 1.19.2 \
+    --release tfs:github:tebako-packages/metanorma:v1.19.2 \
+    --payload linux-gnu-x86_64=dist/metanorma-1.19.2-linux-gnu-x86_64.tfs \
+    --oci tfs+oci://registry.corp.example/tebako/metanorma \
+    --advisories ./advisories.yaml
+$ tebako oci attachments tfs+oci://registry.corp.example/tebako/metanorma:1.19.2-linux-gnu-x86_64 \
+    --out ./attachments
+$ tebako oci attachments tfs+oci://registry.corp.example/tebako/metanorma:1.19.2-linux-gnu-x86_64 \
+    --json
+----
+
+`tebako oci attachments` lists every attachment found through the Referrers API or the sibling digest-tags and, with `--out <dir>`, downloads the blobs. `--no-provenance` on publish omits the provenance statement and its attachment loudly; without `--advisories`, the VEX attachment is a valid empty OpenVEX document.
+
+ORAS is not required. The adapter implements the distribution protocol in-process, and tebako never shells out to ORAS. Standard tooling can optionally inspect the same mirrors:
+
+[source,console]
+----
+$ oras discover registry.corp.example/tebako/metanorma@sha256:<manifest digest>
+$ oras manifest fetch registry.corp.example/tebako/metanorma:sha256-<manifest hex>.sbom.cdx.json
+----
+
+The offline evidence-bundle surface remains `tebako compliance bundle`; collected attachments can be passed to it as local inputs. See link:/docs/guides/compliance-bundle/[Build a compliance bundle].
+
+== The registry index over OCI.
+
+A registry index can be served from OCI as a registry location. Register it directly:
+
+[source,console]
+----
+$ tebako add-registry tfs+oci://registry.corp.example/tebako/tpkg-registry --name internal
+$ tebako add-registry tfs+oci://registry.corp.example/tebako/tpkg-registry@sha256:<64 hex> --name internal-pinned
+----
+
+The alias, the registry book, `require_signed`, and the official seed behave as on any other location. A tag-pulled OCI registry uses the 24-hour dispatch cache and stale-serve on refresh failure; a digest-pulled registry is cached forever and never re-fetched. `TEBAKO_OFFLINE=1` serves cache entries and refuses anything else.
+
+A git-host registry index whose rows carry `oci:` mirror locators can be registered with the OCI channel:
+
+[source,console]
+----
+$ tebako add-registry tfs:github:acme/tpkg-registry --channel oci
+----
+
+Under `channel: oci`, both payload and runtime rows resolve through their `oci:` field. A row lacking the mirror for the host or a malformed locator is a named error (exit 65) naming the row; there is no silent fallback to the primary reference. A registry index can also be published standalone and mirrored to the registry with the same byte rules.
+
+== Runtime bundles over OCI.
+
+Runtime distribution over OCI is bundle-era only. A runtime row whose reference is `tfs+oci:` resolves the bundle stem tag (or an authored tag or digest), reads the per-package shard from the bundle manifest's `org.tebako.runtime.shard` annotation, and gates the shard's identity triple, its bundle declaration, and the layer digest before any blob streams. The bundle verifies and unpacks through the same in-process rule as a git-host bundle: signature first, bundle digest, member pins, then the store layout. The staged store entry is indistinguishable from any other install.
+
+OCI serves the bundle whole, so lazy mount mode degrades loudly to the eager path (`event=lazy-fallback reason=oci-bundle-era-only`). The standalone bootstrap binary compiles the OCI adapter out to hold its size gate; OCI runtime distribution enters through the full toolchain (the shims and `tebako install`), not through a standalone bootstrap fetch.
+
+== Authentication.
+
+Credentials come from the registry book's `credentials:` entries or static `auths[<host>]` entries in `~/.docker/config.json` (and `$DOCKER_CONFIG`). An operator who has run `docker login registry.corp.example` needs no further configuration.
+
+The adapter follows the distribution-spec Bearer challenge: on a 401 it requests a token from the challenge realm and sends the returned bearer to the registry only. Credentials are confined to the host they belong to, never cross a redirect, and are never sent to another registry's host. A challenge realm on a different host must have its own book entry or the fetch is refused (`OciCrossHostAuthRefused`, exit 69). `credHelpers` and `credsStore` entries are refused by name (exit 65) because helpers are shell-outs; move the token into a `credentials:` entry with an environment-indirected value:
 
 [source,yaml]
 ----
-- name: metanorma-cli
-  version: 1.17.0
-  entrypoints: [metanorma]
-  triplets:
-    x86_64-linux-gnu:
-      sha256: 882fc586…
-      oci: tfs+oci://registry.corp.example/tebako/metanorma-cli:1.17.0-x86_64-linux-gnu
-      signature: sha256-882fc586….asc
-    aarch64-linux-gnu:
-      sha256: cb0b7d3c…
-      oci: tfs+oci://registry.corp.example/tebako/metanorma-cli:1.17.0-aarch64-linux-gnu
-      signature: sha256-cb0b7d3c….asc
+credentials:
+  - registry: internal
+    token_env: CORP_REGISTRY_TOKEN
 ----
 
-The organization's private payloads take rows of the same form in the same index. A private flavor that extends a public base declares its dependency on the base by exact version — the loader mounts the base and the flavor together from the organization's registry, and the base's row never needs to know that the flavor exists.
+Anonymous pulls work where the registry permits them, such as the public catalog's own registry.
 
-== Step 3 — point the machines at it.
+== Network and TLS.
 
-Consumers register the index once, in `~/.tebako/config.yaml`:
+OCI artifacts use the same HTTP client as every other fetch, so the enterprise proxy and certificate rules apply unchanged.
 
-[source,yaml]
-----
-registries:
-  - https://registry.corp.example/tebako/tpkg-registry.yaml
-----
+* **Internal certificate authority.** A registry behind an internal CA is trusted additively with `TEBAKO_EXTRA_CA=/etc/pki/corp-root.pem` (or `network.extra_ca` in `config.yaml`), or through the operating system store with `TEBAKO_TLS_PLATFORM_ROOTS=1`. The additive and platform spellings are mutually exclusive. `tebako doctor` probes TLS and names the remediation when a chain is accepted only by the platform store.
+* **Loopback TLS.** A local test registry on `127.0.0.1` runs plain HTTP by default; to serve TLS under a generated internal CA, set `TEBAKO_OCI_LOOPBACK_SCHEME=https`. Only `http` and `https` are accepted; a malformed value is refused (exit 65). Remote hosts ignore the variable and are always HTTPS.
+* **Proxy.** The standard proxy variables and the `network.proxy` config key apply to token and blob calls alike. `TEBAKO_OFFLINE=1` keeps every resolution cache-or-named-error.
 
-Keeping the public registry in the list makes the organization's index an overlay — its rows win for the names it carries, and everything else resolves publicly. Removing the public entry pins resolution to the organization's index alone, which is the correct posture for a fleet that must install only what the organization serves. `TEBAKO_OFFLINE=1` goes one step further and turns every run into cache-or-named-error, which suits sealed networks after the initial seeding.
+Through the trust bridge, the runtime handoff carries the effective proxy and TLS resolution, so a payload's own HTTPS client follows the same roots.
 
-== Step 4 — authenticate.
+== Trust invariants.
 
-The OCI transport reads the docker credential store, so an operator who has run `docker login registry.corp.example` needs no further configuration — the existing habit works unchanged. For continuous integration (CI) runners and other headless machines, credentials live in `config.yaml` in environment-indirected form, so the secret itself comes from the runner's secret store and never sits on disk:
-
-[source,yaml]
-----
-hosts:
-  registry.corp.example:
-    username: tebako-ci
-    password: ${CORP_REGISTRY_TOKEN}
-----
-
-Credentials are confined to the host they belong to: a token for the organization's registry is never sent to any other host, and a payload's origin is recorded at install so that later resolution does not silently cross registry boundaries.
-
-== Step 5 — trust the organization's own network and key.
-
-Two enterprise realities are covered by the sibling guide and named here for completeness. A registry served under an internal certificate authority is trusted by adding that authority to tebako's certificate store, and an egress proxy between the fleet and the registry is declared in the same configuration file; link:/docs/guides/enterprise-networks/[Enterprise networks] gives both halves.
-
-An organization that publishes its own payloads signs them with its own key in its own CI, and its registry rows declare the signer's fingerprint. `TEBAKO_REQUIRE_SIGNED=1` then fails closed on anything unsigned — including, deliberately, the organization's own artifacts until they are signed — and link:/docs/guides/verify/[Verify integrity] covers the verification surface in full.
+* The layer digest is the artifact SHA-256; a registry row pin, a `?sha256=` reference pin, and the layer descriptor must agree or the fetch fails (exit 70) before bytes enter the store.
+* Signature verification follows the shared trust rule: a declared signature verifies strictly (exit 71 invalid, exit 72 untrusted keyid); a declared signature whose artifact cannot be fetched is exit 71; unsigned fetches warn loudly and record a journal line, and fail closed with exit 71 under `TEBAKO_REQUIRE_SIGNED=1`.
+* Verification happens at fetch and install time, never per run. The store's `.sha256` marker stays the trust anchor.
+* The channel is declared, never probed. The primary reference resolves unless the book entry says `channel: oci`; there is no both-fetch and no failover between channels. Origin binding records the channel and concrete digest-pinned location at install.
+* An organization that publishes its own payloads signs them with its own key and declares the signer in its registry rows. Link:/docs/guides/verify/[Verify integrity] covers the verification surface in full.
 
 == Boundaries, stated plainly.
 
-The OCI transport for *payloads* is available today, and the public catalog exercises it: the metanorma and xml2rfc payloads serve per-triplet tags and signature digest-tags from the project's own container registry, anonymously. The OCI transport for *runtimes* — `oci:` locators on runtime rows, so that the interpreter pair also resolves from an organization's registry — is the arriving extension of the same lane; until it lands, a self-hosted deployment seeds runtimes into the machine-wide cache through its installer or image pipeline, which is an out-of-band step that needs no registry support. A deployment with no registry at all is served by the link:/docs/guides/library/[`file://` library] or by stitched single-executable installers, which carry the runtime inside the package and need no network of any kind.
+The OCI transport serves payloads, runtime bundles, registry indexes, signatures, block-checksum sidecars, and additive SBOM, provenance, and VEX attachments. The size-gated bootstrap compiles it out. There is no default registry host, no OCI image index for multi-triplet artifacts, no adapter-side platform guessing, and no plain HTTP off loopback. A deployment with no registry at all is served by the link:/docs/guides/library/[`file://` library], a link:/docs/guides/airgap/[signed offline bundle], or stitched single-executable installers that carry the runtime inside the package.
+
+See also: link:/docs/guides/airgap/[Air-gapped distribution] ·
+link:/docs/guides/enterprise-networks/[Enterprise networks] ·
+link:/docs/guides/registries/[Run your own registries] ·
+link:/docs/guides/publish/[Publish to your own registry] ·
+link:/docs/guides/verify/[Verify integrity].

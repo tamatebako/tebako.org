@@ -99,12 +99,14 @@ resolving hello
 └ toolkit hello 2.12 — fetching
 installed payload hello@2.12 (28.3 KB)
 shim ~/.tebako/shims/hello
-$ tebako-shim install-shell    # once per machine — puts ~/.tebako/shims on PATH
+$ tebako init-shell            # once per machine — shims on PATH plus completions
 $ hello
 Hello, world!
 ----
 
-The first run of a payload that carries a runtime downloads that runtime once, verifies its SHA-256, and caches it; every later run starts from the cache. Open a new shell after `install-shell` so the PATH change takes effect, or call the shim by path (`~/.tebako/shims/hello`) until you do.
+`tebako init-shell` writes one idempotent managed block into your shell startup file (`bash`, `zsh`, `fish`, or PowerShell) that puts `~/.tebako/shims` on PATH and activates shell completions. The older `tebako-shim install-shell` block remains available for a PATH-only setup. The first run of a payload that carries a runtime downloads that runtime once, verifies its SHA-256, and caches it; every later run starts from the cache. Open a new shell after `init-shell` so the PATH change takes effect, or call the shim by path (`~/.tebako/shims/hello`) until you do.
+
+link:/docs/guides/daily-ux/[Daily CLI workflow] covers completions, `init-shell`, `which`, `self-update`, and doctor fixes.
 
 == Choosing which commands reach PATH.
 
@@ -154,10 +156,11 @@ Tebako script failed: payload 'hello-ruby' is listed by 2 registered registries 
 
 == Uninstall.
 
-Uninstallation deletes the binaries and the store; there is nothing else. The shim PATH block is removed first when `install-shell` was run.
+Uninstallation deletes the binaries and the store; there is nothing else. When `init-shell` or `install-shell` was run, remove the managed shell blocks first with `tebako init-shell --uninstall` and `tebako-shim uninstall-shell`. To remove the store using the CLI, `tebako uninstall --all` confirms interactively, strips the managed shell hooks, and can keep the payload and runtime caches with `--keep-cache`; see link:/docs/guides/daily-ux/[Daily CLI workflow].
 
 [source,console]
 ----
+tebako init-shell --uninstall  # if you ran init-shell
 tebako-shim uninstall-shell   # if you ran install-shell
 brew uninstall tebako           # if you used brew
 rm ~/.local/bin/tebako ~/.local/bin/tebako-pkg ~/.local/bin/tfs ~/.local/bin/tebako-bootstrap

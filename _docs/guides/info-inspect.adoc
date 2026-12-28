@@ -151,4 +151,4 @@ $ tfs find ./acme-fonts-2.1.0.tfs Bold
 
 `tfs exec` runs a command with the image mounted (Unix only), and `tfs extract` copies files out when they are genuinely needed on disk. There is no general Filesystem in Userspace (FUSE) mount — `tfs mount` exists only for encrypted images.
 
-See also: link:/docs/guides/debug/[Debug & logging] · link:/docs/guides/verify/[Verify integrity] · link:/docs/architecture/store/[The store, in the architecture docs]
+See also: link:/docs/guides/debug/[Debug & logging] · link:/docs/guides/verify/[Verify integrity] · link:/docs/guides/daily-ux/[Daily CLI workflow] · link:/docs/guides/runtime-capabilities/[Runtime capabilities and JIT policy] · link:/docs/architecture/store/[The store, in the architecture docs]

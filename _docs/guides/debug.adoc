@@ -54,7 +54,7 @@ $ tebako doctor
 
 The command runs five read-only sections — store, dispatch, network, trust, and registries — and prints a named verdict for every check. It verifies the store layout and lock health, the presence of the shim directory on PATH and of every shim, the existence of payload records and their trust anchors, the parseability of the config, the freshness of the registries, and the integrity of the runtime cache. It ends with _no problems found_ (exit 0) or a problem count (exit 1). When anything misbehaves, this command is the first one to run.
 
-`tebako doctor` shipped in v2.8.0. `tebako-shim doctor` still exists and reports the shim layer only (missing/corrupt records, routing); the dispatch section of `tebako doctor` is that same report, rendered in place.
+`tebako doctor` shipped in v2.8.0. `tebako-shim doctor` still exists and reports the shim layer only (missing/corrupt records, routing); the dispatch section of `tebako doctor` is that same report, rendered in place. Findings carry a `fix:` line naming the exact next action or command, and the trust section reports when `TEBAKO_REQUIRE_SIGNED` or `TEBAKO_ALLOW_YANKED` changes the install posture. link:/docs/guides/daily-ux/[Daily CLI workflow] lists the newer fixes and the surrounding verbs.
 
 == The version the publisher just shipped is missing.
 

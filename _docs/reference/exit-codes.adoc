@@ -2,23 +2,26 @@
 title: Exit codes
 heading: Every exit code, one table.
 lede: >-
-  This page carries the complete named-exit table: every loader
-  refusal from 64 through 79, plus the three codes that live outside
-  the loader block. Every loader failure prints a one-line reason
-  before exiting, and that line is the first thing to read.
+  This page carries the complete named-exit table: the loader and CLI
+  codes from 64 through 83, plus the codes that live outside the block.
+  Every named failure prints a one-line reason before exiting, and that
+  line is the first thing to read.
 description: >-
-  This page is the complete tebako exit-code table: loader codes 64 to
-  79, the ENOKEY, factory, and press-time codes outside the block, and
-  the meaning of each refusal.
+  This page is the complete tebako exit-code table: codes 64 to 83
+  (including the solver, ledger, replay, evidence, and compliance
+  classes), the ENOKEY, factory, and press-time codes outside the
+  block, and the meaning of each refusal.
 ---
 
-// normative: verified against crates/tpkg/src/lib.rs (EX_TEBAKO_* 65-79),
+// normative: verified against crates/tpkg/src/lib.rs (EX_TEBAKO_* 65-83),
 // tebako-cli VERSION_BANNER, spec 06 §4 + spec 18 §7 (exit allocation),
 // spec 24 §5/§7 (126, 68), spec 26 §2 (79 — 79, not 72: 72 is TRUST since
-// spec 09), spec 19 §4 (138). 64 is clap's own usage exit. Moved from the
-// debug guide (2026-09-08) — this is the table's one home.
+// spec 09), spec 19 §4 (138), spec 40 §6 (80), spec 42 §5 (81), spec 44
+// §5 (82), spec 47 §6 (83; compliance bundle findings share 83). 64 is
+// clap's own usage exit. Moved from the debug guide (2026-09-08) — this
+// is the table's one home.
 
-== The loader block, 64 through 79.
+== The loader and CLI block, 64 through 83.
 
 The codes exist so scripts can branch.
 
@@ -90,12 +93,28 @@ The codes exist so scripts can branch.
 | check
 | a payload check FAILed — the tebako check aggregate; the verdict line names the check and the failed expectation
 
+| 80
+| ledger
+| a ledger or registry-index finding — an audit chain mismatch, tamper, removal, bad anchor record, or strict malformed-line finding; or a signed index mirror finding (digest, replay, rollback, or a suppressed yank)
+
+| 81
+| solve
+| a tree-solve finding — a named conflict, lockfile drift under `--locked`, an open runtime seam, or a malformed requirement set
+
+| 82
+| replay
+| a deterministic-replay finding — an unpinned stochastic input, a missing or drifted pin, a differing output or exit, journal damage, or an incomplete record
+
+| 83
+| evidence
+| an evidence finding — a verdict's evidence is missing or does not match its digest, a subject digest disagrees, a remote per-asset sidecar is missing or mismatched, or a compliance-bundle verification finding
+
 |===
 
-== The three outside the block.
+== Codes outside the block.
 
-The two everyday codes are 69 (something could not be fetched — `TEBAKO_OFFLINE` is checked first) and 73 (a malformed jail policy — the run fails closed and nothing mounts).
+The two everyday codes are 69 (something could not be fetched — `TEBAKO_OFFLINE` is checked first) and 73 (a malformed jail policy — the run fails closed and nothing mounts). The bundle verbs use 65 for malformed or usage errors, 70 for tampered or incomplete bundles, and 74 for I/O; the compliance and verdict verifiers use 83 for evidence findings and share 71 and 72 for signature and trust failures.
 
-Three codes live outside the loader block, each owned by its own layer: `126` is not a loader exit but the `ENOKEY` errno — a read of a sealed (encrypted) path without the key material answers it, and a payload that surfaces the errno exits with it; `132` is the runtime factory's refusal of a pre-era or corrupt source tarball — it appears in factory continuous integration (CI), not on a user machine; `138` is a press-time miss: `TEBAKO_OFFLINE=1` with the bootstrap not yet in the local store.
+Three more codes live outside this table, each owned by its own layer: `126` is not a loader exit but the `ENOKEY` errno — a read of a sealed (encrypted) path without the key material answers it, and a payload that surfaces the errno exits with it; `132` is the runtime factory's refusal of a pre-era or corrupt source tarball — it appears in factory continuous integration (CI), not on a user machine; `138` is a press-time miss: `TEBAKO_OFFLINE=1` with the bootstrap not yet in the local store.
 
 See also: link:/docs/guides/debug/[Debug & logging] · link:/docs/guides/trace/[Trace a packaged app] · link:/docs/reference/environment/[Environment variables]

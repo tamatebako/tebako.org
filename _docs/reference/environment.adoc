@@ -95,6 +95,34 @@ Operator inputs: the operator sets these, and they shape where artifacts live an
 | The variable authenticates the release upload.
 | With both unset, publish answers a named packaging error.
 
+| `TEBAKO_EXTRA_CA`
+| tebako-http (every downloading surface) · bootstrap (refuses by name)
+| operating-system path list, `:`-separated on unix/macOS and `;`-separated on Windows; each file PEM, a chain parsed whole
+| unset (the bundled Mozilla root set)
+| Adds the organization's certificate authorities to the bundled roots. It cannot combine with `TEBAKO_TLS_PLATFORM_ROOTS` or `network.tls_roots: platform`.
+| An unreadable or malformed PEM is a named startup error. The size-gated bootstrap reports `NetworkingCompiledOut`.
+
+| `TEBAKO_OCI_LOOPBACK_SCHEME`
+| tebako-oci · tebako-http on loopback hosts
+| `http` or `https`, trimmed and ASCII case-insensitive; ignored for remote hosts
+| `http` on loopback only
+| Selects TLS for a loopback registry that serves it under an internal CA. Remote hosts are always HTTPS.
+| Any other value is `OciLoopbackSchemeInvalid` (exit 65).
+
+| `TEBAKO_MIRROR`
+| tebako-resolve · registry index verbs
+| `file://` directory or `https://` base URL; `off`, `none`, `disabled`, or `0` disables mirrors; empty defers to the registry book
+| the book's `mirror_index:` (none when absent)
+| Selects the signed index mirror for the process, overriding every book entry. There is no default mirror host.
+| A malformed base is a named config error; an unreachable mirror falls back to the primary reference with a journal record, and a remote mirror is refused under `TEBAKO_OFFLINE=1`.
+
+| `TEBAKO_EVIDENCE_MIRROR`
+| `tebako audit evidence verify`
+| mirror base or `file://` directory
+| unset (fetch from the release download location)
+| Redirects a service release reference's download directory to `<mirror>/<tag>[/downloads]` for air-gapped verification.
+| An unreachable or missing asset is an I/O error (exit 74) naming the path.
+
 |===
 
 === Policy and dispatch
@@ -146,6 +174,13 @@ Operator inputs: the operator sets these, and they shape what the run may touch 
 | unset
 | The variable binds copy-on-write (COW) overlay stores to mounts; spawned children inherit and re-bind identically.
 | The cost is exit 68 (EX_TEBAKO_OVERLAY), quoting the offending entry.
+
+| `TEBAKO_ALLOW_YANKED`
+| tebako-resolve · CLI install/compose/spawn · shim dispatch
+| `1`, `true`, `yes`, `on`\|`0`, `false`, `no`, `off`, or unset
+| unset (off)
+| The forensic override admits a yanked or quarantined registry row with a loud stderr warning and an `event=yank-bypass` journal record. It never bypasses `status: withdrawn`.
+| Any other value is `InvalidOverride` (exit 64), fail-closed. `tebako doctor` reports when the override is set.
 
 | `TEBAKO_DECRYPT`
 | tfs owns the grammar; driver consumption is planned
@@ -212,6 +247,13 @@ Channels: the loader (bootstrap/shim) or the driver sets these for the runtime p
 | unset when the env image grants no preload_shim layout key
 | The variable names where the preload shim lives. The driver additionally arms LD_PRELOAD (ELF) / DYLD_INSERT_LIBRARIES (macOS) with the materialized host copy.
 | A declared-but-absent shim costs exit 78 — the image is lying about its contents.
+
+| `TEBAKO_HARDENED`
+| preload constructor (reads) · driver (sets after the kernel arm)
+| `kernel`
+| unset (cooperative tier)
+| The kernel-hardened tier's inheritance marker: the driver exports `kernel` only after the Linux Landlock and seccomp sandbox is armed, and the interposed exec family re-asserts it. A preload-only delivery admits a hardened spec only with this marker; a nested package boot strips it.
+| n/a — internal channel; never set it yourself.
 
 | `TEBAKO_MOUNT_<SLUG>`
 | payload code (reads) · driver (sets, one per co-mounted payload)
@@ -321,6 +363,13 @@ These are inputs to press, publish, install, and deploy; they never reach a runn
 | The variable suppresses the unsigned-legacy-trailer warning and the progress lines for every run of the package; the choice is baked into the trailer as a package flag.
 | An unparseable value is a named error — never a silent default.
 
+| `TEBAKO_SELF_UPDATE_PREFIX`
+| CLI (self-update)
+| directory path
+| the running executable's directory
+| The target root for `tebako self-update` when `--prefix` is not given.
+| A directory that cannot be written fails the update with exit 74.
+
 |===
 
 === Diagnostics
@@ -358,6 +407,20 @@ Operator inputs: observability never gates — a broken debug or trace setting d
 | all components
 | The variable narrows the log to the named crates.
 | No named error.
+
+| `TEBAKO_AUDIT_REDACT`
+| `tebako audit --json`, `--follow`, and `audit export`
+| comma-separated tokens: a token starting with `-` names an argv flag whose following element is redacted; any other token names a journal field key
+| unset (argv logged unredacted)
+| Replaces sensitive argv elements and named field values with `***` in the structured record projection and every export format, including the OTLP payload.
+| Unknown tokens simply match no field; no error is raised.
+
+| `TEBAKO_OTEL_ENDPOINT`
+| `tebako audit export --send`
+| HTTP or HTTPS URL
+| unset (local export only)
+| Names the default OTLP/HTTP traces endpoint for `--send`. Setting the variable alone sends nothing; `--send` or `--otel-endpoint` is required.
+| A missing endpoint with `--send` is exit 64; a transport or non-2xx failure is exit 74.
 
 |===
 
