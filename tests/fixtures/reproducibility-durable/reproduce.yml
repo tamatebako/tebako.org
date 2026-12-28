@@ -1,0 +1,16 @@
+name: reproduce
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+      ruby_version:
+        required: true
+      platform:
+        required: true
+      arch:
+        required: true
+jobs:
+  verdict:
+    steps:
+      - run: echo "fixture"

@@ -2,15 +2,18 @@ name: reproducibility
 
 # Regenerate src/data/reproducibility.json, the per-leg reproducibility
 # record of the Ruby runtime factory (tamatebako/tebako-runtime-ruby's
-# docs/reproducible.md plus the live evidence checks). The page renders
+# docs/reproducible.md plus the durable evidence checks). The page renders
 # the checked-in file, so a new proof lands here as a data-only drift
 # PR; merging it triggers build_deploy, which ships the rendered page.
 #
 # Triggers: the factory's poke when its reproducibility record moves
 # (reproducibility-updated), a daily backstop, and manual runs. The
-# regeneration re-verifies every cited run against the GitHub API on
-# each run, so a retracted or expired proof fails closed here rather
-# than on the page.
+# regeneration prefers durable signed verdicts published as release
+# assets (shape-validated, sidecar and evidence digests checked) and
+# falls back to the recorded twin-run path only for legs without a
+# verdict; an expired Actions run is kept as unverified secondary
+# metadata, never as the primary evidence link. A malformed or tampered
+# verdict fails closed here rather than on the page.
 
 on:
   repository_dispatch:
@@ -62,7 +65,7 @@ jobs:
           title: "reproducibility: regenerate from the factory record"
           commit-message: "reproducibility: regenerate from the factory record"
           body: |
-            Automated reproducibility-data regeneration: the drift from the Ruby runtime factory's reproducibility record (tamatebako/tebako-runtime-ruby), with every cited run re-verified against the GitHub API. Auto-merges when checks go green. The reproducibility page renders only this checked-in file.
+            Automated reproducibility-data regeneration: the drift from the Ruby runtime factory's reproducibility record (tamatebako/tebako-runtime-ruby), preferring durable signed verdicts from the release assets and keeping any legacy CI run citation secondary. Auto-merges when checks go green. The reproducibility page renders only this checked-in file.
 
       - name: Auto-merge the drift PR
         env:

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T13:20:23.371Z",
+  "generated_at": "2026-12-28T23:38:38.880Z",
   "source": {
     "doc": "https://github.com/tamatebako/tebako-runtime-ruby/blob/main/docs/reproducible.md",
     "workflow": "https://github.com/tamatebako/tebako-runtime-ruby/actions/workflows/reproduce.yml",
@@ -9,11 +9,18 @@
       "tag": "v0.17.15",
       "url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.17.15",
       "ruby_version": "4.0.9"
+    },
+    "evidence": {
+      "mode": "legacy",
+      "verdicts_cited": 0,
+      "verdicts_loaded": 0,
+      "directory": null
     }
   },
   "counts": {
     "proven": 3,
-    "pending": 5
+    "pending": 5,
+    "durable": 0
   },
   "legs": [
     {
@@ -38,18 +45,27 @@
       ],
       "evidence": {
         "name": "E2",
+        "kind": "release",
+        "primary": {
+          "kind": "release-asset",
+          "label": "tebako-runtime-0.17.15-ruby-4.0.9-linux-gnu-x86_64.sha256",
+          "url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/download/v0.17.15/tebako-runtime-0.17.15-ruby-4.0.9-linux-gnu-x86_64.sha256",
+          "sha256": "4d858ae03cf75373f727414982cd6e6225b377160d8f191a6aeacdff7bda7e59"
+        },
         "runs": [
           {
             "id": 44983654950,
             "url": "https://github.com/tamatebako/tebako-runtime-ruby/actions/runs/44983654950",
-            "sha": "3e25a6a45989351d9776d1855c6327502b85da73",
-            "conclusion": "success"
+            "sha": "3e25a6a4",
+            "conclusion": "expired",
+            "verified": false
           },
           {
             "id": 45000701327,
             "url": "https://github.com/tamatebako/tebako-runtime-ruby/actions/runs/45000701327",
-            "sha": "3e25a6a45989351d9776d1855c6327502b85da73",
-            "conclusion": "success"
+            "sha": "3e25a6a4",
+            "conclusion": "expired",
+            "verified": false
           }
         ]
       },
@@ -150,18 +166,27 @@
       ],
       "evidence": {
         "name": "E3",
+        "kind": "release",
+        "primary": {
+          "kind": "release",
+          "label": "v0.17.15 release record",
+          "url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.17.15",
+          "sha256": null
+        },
         "runs": [
           {
             "id": 45138271519,
             "url": "https://github.com/tamatebako/tebako-runtime-ruby/actions/runs/45138271519",
-            "sha": "3abe8c7d958c710278fdb6412f7e8d5fb0f9a4d3",
-            "conclusion": "success"
+            "sha": "3abe8c7d",
+            "conclusion": "expired",
+            "verified": false
           },
           {
             "id": 45138277368,
             "url": "https://github.com/tamatebako/tebako-runtime-ruby/actions/runs/45138277368",
-            "sha": "3abe8c7d958c710278fdb6412f7e8d5fb0f9a4d3",
-            "conclusion": "success"
+            "sha": "3abe8c7d",
+            "conclusion": "expired",
+            "verified": false
           }
         ]
       },
@@ -194,18 +219,27 @@
       ],
       "evidence": {
         "name": "E4",
+        "kind": "release",
+        "primary": {
+          "kind": "release",
+          "label": "v0.17.15 release record",
+          "url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.17.15",
+          "sha256": null
+        },
         "runs": [
           {
             "id": 45138283413,
             "url": "https://github.com/tamatebako/tebako-runtime-ruby/actions/runs/45138283413",
-            "sha": "3abe8c7d958c710278fdb6412f7e8d5fb0f9a4d3",
-            "conclusion": "success"
+            "sha": "3abe8c7d",
+            "conclusion": "expired",
+            "verified": false
           },
           {
             "id": 45138288574,
             "url": "https://github.com/tamatebako/tebako-runtime-ruby/actions/runs/45138288574",
-            "sha": "3abe8c7d958c710278fdb6412f7e8d5fb0f9a4d3",
-            "conclusion": "success"
+            "sha": "3abe8c7d",
+            "conclusion": "expired",
+            "verified": false
           }
         ]
       },

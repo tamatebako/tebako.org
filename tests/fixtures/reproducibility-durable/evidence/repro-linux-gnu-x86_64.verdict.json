@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "kind": "reproducibility",
+  "id": "repro-2026-12-28-v0.17.15-linux-gnu-x86_64",
+  "created_at": "2026-12-28T00:00:00Z",
+  "subject": [
+    {
+      "kind": "release",
+      "ref": "tfs:github:tamatebako/tebako-runtime-ruby:v0.17.15",
+      "commit": "0123456789abcdef0123456789abcdef01234567"
+    },
+    {
+      "kind": "tag",
+      "ref": "v0.17.15",
+      "commit": "0123456789abcdef0123456789abcdef01234567"
+    },
+    {
+      "kind": "artifact",
+      "ref": "tebako-runtime-0.17.15-ruby-4.0.9-linux-gnu-x86_64",
+      "sha256": "4d858ae03cf75373f727414982cd6e6225b377160d8f191a6aeacdff7bda7e59"
+    }
+  ],
+  "inputs": {
+    "runner": "github-actions ubuntu-24.04",
+    "toolchain": "fixture toolchain",
+    "os": "linux",
+    "triplet": "linux-gnu-x86_64",
+    "tebako_version": "0.17.15",
+    "source_commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "result": {
+    "status": "pass",
+    "checks": [
+      {
+        "name": "twin-run-compare",
+        "status": "pass",
+        "detail": "the rebuilt bytes match across two runs",
+        "digest": "3126316ebc4c6bcc8ff2071400609d754c383e4bb5a7d4b69bb32e72e233a18a"
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "name": "repro-linux-gnu-x86_64.log",
+      "sha256": "3126316ebc4c6bcc8ff2071400609d754c383e4bb5a7d4b69bb32e72e233a18a"
+    }
+  ],
+  "signature": {
+    "signed": true,
+    "classical": {
+      "asc": "repro-linux-gnu-x86_64.verdict.json.asc"
+    },
+    "pqc": {
+      "asc": "repro-linux-gnu-x86_64.verdict.json.pqc.asc"
+    }
+  }
+}
