@@ -59,7 +59,7 @@ describe('runtime coverage helpers', () => {
     const groups = sampleGroups()
     expect(groups[0].rows).toHaveLength(1)
     const cells = groups[0].rows[0].cells
-    const byTriplet = Object.fromEntries(cells.map((c) => [c.triplet, c]))
+    const byTriplet = Object.fromEntries(cells.map((c, i) => [TRIPLETS[i][0], c]))
     expect(byTriplet['x86_64-linux-gnu'].present).toBe(true)
     expect(byTriplet['x86_64-linux-gnu'].shardUrl).toContain(`${STEM}.manifest.json`)
     expect(byTriplet['aarch64-macos'].present).toBe(true)
