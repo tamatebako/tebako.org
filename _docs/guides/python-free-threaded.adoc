@@ -1,0 +1,159 @@
+---
+title: Free-threaded Python
+heading: Python without the GIL.
+lede: >-
+  tebako publishes CPython's free-threaded build as a sibling -ft runtime
+  line: the interpreter is built without the global interpreter lock, the
+  GIL is optional at run time, and PYTHON_GIL plus runtime introspection
+  make the effective state explicit.
+description: >-
+  The free-threaded Python runtime lines 3.14.7-ft and 3.15.3-ft: the
+  --disable-gil and --with-mimalloc build, PYTHON_GIL and
+  sys._is_gil_enabled(), the free-threaded ABI tag and how to pin it,
+  the free_threaded capability, platform coverage and named skips, and
+  why the -ft and -jit flavors never combine.
+---
+
+// normative: spec 05 §5 (the -label version component and flavor ordering),
+// spec 28 §8 (the flavor-line precedent); tamatebako/tebako-runtime-python's
+// build/lib/tebako_python_builder/python_version.rb owns the grammar,
+// capability token, and platform gates.
+
+== What the -ft line carries.
+
+A free-threaded Python runtime is a sibling release line with the `-ft`
+flavor suffix: `3.14.7-ft` and `3.15.3-ft`. It builds the same pristine
+CPython source as its plain twin with `--disable-gil` (PEP 703; officially
+supported from 3.14 under PEP 779) and an explicit `--with-mimalloc`,
+which CPython's configure requires for a free-threaded build. The
+experimental 3.13 free-threaded preview is accepted by the grammar floor
+but is not opened as a published line.
+
+The suffix is `-ft`, not CPython's ABI tag `t` (`3.14.7t`). The release
+line follows the version-component grammar, while the ABI tag stays in
+the ABI facet: the standard library directory is `lib/python3.14t`, the
+extension-module suffix carries `cpython-314t-…`, and the runtime
+manifest's ABI line is `3.14t`.
+
+Version ordering is fixed: a plain version ranks above a suffixed one, and
+two suffixes order lexicographically, so `3.14.7 > 3.14.7-jit > 3.14.7-ft`.
+A flavored line never wins a newest-satisfying pick over its plain twin,
+and a pure-language range such as `~> 3.14.0` resolves the plain line.
+Select a free-threaded line with an exact pin.
+
+== Run-time GIL control.
+
+The GIL is optional at run time. `PYTHON_GIL=0` runs without it,
+`PYTHON_GIL=1` keeps it, and `sys._is_gil_enabled()` reports the effective
+state from inside the process. A free-threaded interpreter answers
+`Py_GIL_DISABLED` from the build configuration as well.
+
+[source,console]
+----
+$ PYTHON_GIL=0 TEBAKO_PYTHON_VERSION=3.14.7-ft tebako run python -c 'import sys; print(sys._is_gil_enabled())'
+False
+$ PYTHON_GIL=1 TEBAKO_PYTHON_VERSION=3.14.7-ft tebako run python -c 'import sys; print(sys._is_gil_enabled())'
+True
+----
+
+The build's boot smoke checks both directions after importing the shipped
+`ssl`, `sqlite3`, `zlib`, and `hashlib` set: a `-ft` line reports
+`Py_GIL_DISABLED` and follows `PYTHON_GIL=0` and `PYTHON_GIL=1`, while a
+plain line reports the absence of the free-threaded build. C extensions
+loaded into a free-threaded interpreter must be built against the
+free-threaded ABI; the shipped standard-library set is checked against
+that requirement.
+
+== The capability declaration.
+
+A published `-ft` platform entry declares `capabilities: ["free_threaded"]`
+in its release manifest shard. The
+link:/docs/guides/runtime-capabilities/[runtime capabilities guide]
+describes the query and the vocabulary; the published
+link:/docs/reference/runtime-coverage/[runtime coverage matrix] renders
+the badge from the same declaration. The loader applies no Ruby JIT
+default to a Python line, so a free-threaded runtime derives `none` as
+its JIT policy.
+
+== Pin the line.
+
+A flavor line is selected by an exact pin through any tier of the version
+chain. The environment tier:
+
+[source,console]
+----
+$ TEBAKO_PYTHON_VERSION=3.14.7-ft tebako run python -c 'import sys; print(sys._is_gil_enabled())'
+----
+
+The project file tier:
+
+[source,yaml]
+----
+# .tebako-tools.yaml, at the project root
+python: "3.14.7-ft"
+----
+
+And a payload that requires free-threaded Python declares an exact
+constraint in its runtime requirement:
+
+[source,yaml]
+----
+runtime_requirement:
+  engine: python
+  constraint: "= 3.14.7-ft"
+----
+
+A pin that matches no published row fails by name rather than falling
+back to another line. The full version-chain grammar is in
+link:/docs/guides/shims/[Shims & versions].
+
+== Native extensions and the ABI line.
+
+A free-threaded build carries the `t` in its ABI: `sysconfig.get_config_var("EXT_SUFFIX")`
+names the extension suffix stem `cpython-314t-…`, and the runtime
+manifest's ABI line is `3.14t`. A payload with native extensions declares
+the matching ABI line (`~> 3.14.0`) and implementation (`cpython`) so
+resolution selects the free-threaded runtime only when its ABI matches;
+a pure-language payload's range matches the base language version and
+resolves the plain twin. The same rule applies to a payload pressed
+against this line: the line pin names `3.14.7-ft` exactly, and the slice
+keeps the ABI line it was built against.
+
+== Platform coverage and named skips.
+
+Free-threaded legs are published for the POSIX platforms the factory
+builds: linux-gnu, linux-musl, and macOS. Windows is skipped loudly —
+CPython's free-threaded Windows build is MSVC-only upstream, and the
+Windows MSYS (mingw) source series carries no free-threaded arm — so the
+coverage matrix shows no Windows cell for an `-ft` line and states that
+reason. The two published lines are `3.14.7-ft` and `3.15.3-ft`.
+
+== Why -jit and -ft never combine.
+
+The two Python flavors cannot share one line. CPython rejects
+`--enable-experimental-jit` with `--disable-gil` (3.14 configure stops;
+3.15 warns that the combination does not work correctly, GH-133171), and
+the version grammar rejects the combined spellings `-jit-ft` and `-ft-jit`
+by name at parse time. A workload that needs both chooses one axis: a
+multithreaded CPU-bound workload can use `-ft` with `PYTHON_GIL=0`, while
+a single-threaded CPU-bound workload can use a `-jit` line. The JIT lines
+and their switches are in
+link:/docs/guides/ruby-jit/[JIT across runtimes (Ruby, Python, PHP)].
+
+== Performance expectations.
+
+Free-threaded CPython is a different build, not an automatic speed-up.
+The benefit appears in CPU-bound Python threads that otherwise contend on
+the GIL; single-threaded workloads may see no gain or a regression from
+the free-threaded build's per-object overhead. Measure the workload with
+`PYTHON_GIL=0` and `PYTHON_GIL=1` before choosing the line, and remember
+that native extensions need free-threaded builds of their own.
+
+== Related reading.
+
+link:/docs/guides/ruby-jit/[JIT across runtimes (Ruby, Python, PHP)] ·
+link:/docs/guides/runtime-capabilities/[Runtime capabilities and JIT policy] ·
+link:/docs/guides/choose-runtime/[Choose and use a runtime] ·
+link:/docs/guides/shims/[Shims & versions] ·
+link:/docs/reference/runtime-coverage/[Runtime coverage] ·
+link:/docs/reference/environment/[Environment variables].

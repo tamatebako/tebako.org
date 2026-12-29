@@ -1,32 +1,74 @@
 ---
-title: Ruby JIT (YJIT and ZJIT)
-heading: Ruby JIT, on by default.
+title: JIT across runtimes (Ruby, Python, PHP)
+heading: JIT, by line and by default.
 lede: >-
-  tebako switches the Ruby runtime's JIT on for you — the runtime
-  manifest's declared capability selects ZJIT or YJIT, legacy manifests
-  fall back to the Ruby version, and every explicit choice is left
-  alone. Nothing needs to be compiled on your machine.
+  tebako switches Ruby's JIT compiler on for you, and publishes Python
+  and PHP JIT builds as sibling runtime lines that carry the compiler
+  and turn it on when chosen. Each runtime states what it declares in
+  its manifest, and nothing is compiled on your machine.
 description: >-
-  Which Ruby lines get which JIT by default, how the runtime capability
-  manifest decides it, how to check that it is on, how to opt out for a
-  packaged app or a managed run, how a slice owner sets a default in the
-  payload manifest, and what direct runtime-exe invocation does not do.
+  The tebako JIT matrix: which Ruby lines default to ZJIT or YJIT, the
+  Python -jit sibling lines and their platform coverage, the PHP OPcache
+  tracing-JIT -jit lines, how to check each JIT is active, how to opt
+  out or choose a compiler, how a slice owner sets a default, and what
+  direct runtime-exe invocation does not do.
 ---
 
 // normative: spec 17 §2.2a (the loader's default interpreter JIT policy).
 // The Ruby-side mechanisms are upstream: RUBY_ZJIT_ENABLE / RUBY_YJIT_ENABLE,
 // the --zjit / --yjit options, and RubyVM::ZJIT.enable / RubyVM::YJIT.enable.
+// Python flavor lines: tamatebako/tebako-runtime-python contract.yml and
+// build/lib/tebako_python_builder/python_version.rb. PHP flavor lines:
+// tamatebako/tebako-runtime-php README and PhpVersion.
 
 == The short version.
 
 A tebako Ruby runtime ships with its JIT compiler compiled in — YJIT on
 Ruby 3.1 and newer, ZJIT on Ruby 4.x — but upstream Ruby leaves both JITs
 switched off unless an environment variable or a command-line option asks
-for one. tebako's loaders make that choice for you at launch.
+for one. tebako's loaders make that choice for you at launch. Python and
+PHP publish their JIT builds as sibling **flavor lines** instead, where
+choosing the line is the opt-in and the runtime's own configuration turns
+the JIT on.
+
+[cols="1,2,2,3",options="header"]
+|===
+| Runtime | Line | How the JIT is on | Check
+
+| Ruby (ZJIT)
+| 4.1 and newer, POSIX
+| Loader default, `RUBY_ZJIT_ENABLE=1`
+| `RubyVM::ZJIT.enabled?`
+
+| Ruby (YJIT)
+| 3.1 through 4.0, POSIX
+| Loader default, `RUBY_YJIT_ENABLE=1`
+| `RubyVM::YJIT.enabled?`
+
+| Python (JIT)
+| `3.13.15-jit`, `3.14.7-jit`, `3.15.2-jit`, `3.15.3-jit`
+| Built with `--enable-experimental-jit`, on by default; `PYTHON_JIT=0` turns it off
+| `sys._jit.is_enabled()` on 3.14 and newer
+
+| Python (free-threaded)
+| `3.14.7-ft`, `3.15.3-ft`
+| Built with `--disable-gil`; `PYTHON_GIL=0` or `1` chooses the GIL at run time
+| `sys._is_gil_enabled()`
+
+| PHP
+| `8.4.29-jit`, `8.5.14-jit`, `8.6.1-jit`
+| The `-jit` line ships `php.ini` with OPcache CLI and tracing JIT on
+| `opcache_get_status()['jit']['on']`
+
+| Node.js, Bun, Java, JRuby, TruffleRuby, Julia, .NET
+| Every published line
+| The interpreter's own JIT is on by default
+| The interpreter's own report
+|===
 
 The runtime release manifest's additive `capabilities` array is the
-authority when it is present. The loader never picks a JIT the runtime
-did not declare:
+authority when it is present. The loader never picks a Ruby JIT the
+runtime did not declare:
 
 [cols="2,1,2"]
 |===
@@ -45,10 +87,11 @@ did not declare:
 | —
 |===
 
-Unknown capability strings are ignored with a named diagnostic, and a
-present but torn `capabilities` value declares nothing. A manifest with
-no `capabilities` field is a legacy manifest and keeps the version
-heuristic:
+`jit` names a runtime's own JIT engine, such as a Python or PHP `-jit`
+line, and selects no loader default. Unknown capability strings are
+ignored with a named diagnostic, and a present but torn `capabilities`
+value declares nothing. A manifest with no `capabilities` field is a
+legacy manifest and keeps the version heuristic:
 
 [cols="2,1,2"]
 |===
@@ -67,14 +110,17 @@ heuristic:
 | —
 |===
 
-Windows runtimes carry neither JIT: upstream Ruby's JIT support list has
-no Windows arm, and the published runtime manifest advertises no `yjit`
-or `zjit` capability there. The same manifest on macOS and Linux lists
-`capabilities: [yjit, zjit]` for Ruby 4.x, so tooling can inspect a
-runtime before running it. The link:/docs/guides/runtime-capabilities/[runtime capabilities guide] covers the vocabulary, diagnostics, and the `tebako runtime capabilities <engine>` query.
+Windows runtimes carry neither Ruby JIT: upstream Ruby's JIT support list
+has no Windows arm, and the published runtime manifest advertises no
+`yjit` or `zjit` capability there. The same manifest on macOS and Linux
+lists `capabilities: [zjit, yjit]` for Ruby 4.x, so tooling can inspect a
+runtime before running it. The
+link:/docs/guides/runtime-capabilities/[runtime capabilities guide]
+covers the vocabulary, diagnostics, and the
+`tebako runtime capabilities <engine>` query.
 
 No Rust toolchain is involved at run time. The JIT's compiler is built
-into the interpreter executable by the runtime factory, where the Rust
+into the interpreter executable by the runtime factory, where the build
 toolchain is present and pinned; the downloaded runtime is
 self-contained.
 
@@ -93,13 +139,6 @@ true
 `tebako runtime capabilities` reads the cached runtime manifests offline
 and reports each line's capabilities, ignored strings, diagnostics, and
 derived JIT default.
-
-[source,console]
-----
-$ tebako run ruby -e 'puts RUBY_DESCRIPTION; p RubyVM::ZJIT.enabled?'
-ruby 4.1.0 (2026-12-26 revision 747f8fedc5) +ZJIT +PRISM [arm64-darwin23]
-true
-----
 
 The `+ZJIT` (`+YJIT` on older lines) marker in `RUBY_DESCRIPTION` or
 `ruby -v` appears exactly when the JIT is enabled. `RubyVM::ZJIT.enabled?`
@@ -152,8 +191,9 @@ The loader exports the declared value unless the local user already has
 the same variable set, so a slice ships its intended default while the
 person running it keeps the final word. The same channel works for
 `RUBY_YJIT_ENABLE` and for other interpreter option defaults such as
-`PYTHON_JIT` and `JAVA_TOOL_OPTIONS`. Declaring either JIT variable —
-even as `"0"` — replaces the loader's built-in default for that run.
+`PYTHON_JIT`, `PYTHON_GIL`, and `JAVA_TOOL_OPTIONS`. Declaring either JIT
+variable — even as `"0"` — replaces the loader's built-in default for that
+run.
 
 == In code, or without the loader.
 
@@ -175,10 +215,10 @@ $ TEBAKO_RUNTIME_IMAGE=/path/lib.tfs \
 
 starts the interpreter directly. The driver inside it mounts the image
 and rewrites the arguments, but by design it does not choose interpreter
-options for you. That invocation behaves like stock
-upstream Ruby: JIT off until you ask for it with `RUBY_ZJIT_ENABLE=1`,
-`--zjit`, or the equivalent. For the default-on behaviour, launch the
-runtime through a pressed package, a shim, or `tebako run ruby`.
+options for you. That invocation behaves like stock upstream Ruby: JIT off
+until you ask for it with `RUBY_ZJIT_ENABLE=1`, `--zjit`, or the
+equivalent. For the default-on behaviour, launch the runtime through a
+pressed package, a shim, or `tebako run ruby`.
 
 == A note on performance.
 
@@ -194,49 +234,111 @@ posts; if a workload measures better with the other compiler, pick it
 explicitly with `RUBY_YJIT_ENABLE=1` (on Ruby 4.1) or `RUBY_ZJIT_ENABLE=1`
 (on Ruby 4.0).
 
-== Python and the other runtimes.
+== Python JIT lines.
 
-The loader default is Ruby-specific because the other runtimes either
-choose at build time or leave their JIT on by default.
-
-*Python.* CPython 3.13 added a copy-and-patch JIT (PEP 744), and tebako
-publishes it as a sibling runtime line with a `-jit` suffix:
-`3.13.15-jit` and `3.14.7-jit`, on the four linux-gnu and macOS platform
-keys. Those lines build CPython with `--enable-experimental-jit`, which
-compiles the JIT in and switches it on by default; choosing a `-jit` line
-is the opt-in, and the plain line is the same source built without the
-JIT. Turn it off with `PYTHON_JIT=0`. Name the jit line exactly in a
-requirement or pin (`= 3.14.7-jit`, or `python: "3.14.7-jit"`), because a
+CPython 3.13 added a copy-and-patch JIT (PEP 744), and tebako publishes
+it as sibling runtime lines with a `-jit` suffix: `3.13.15-jit`,
+`3.14.7-jit`, `3.15.2-jit`, and `3.15.3-jit`, on linux-gnu and macOS.
+Those lines build CPython with `--enable-experimental-jit`, which compiles
+the JIT in and switches it on by default; choosing a `-jit` line is the
+opt-in, and the plain line is the same source built without the JIT. Turn
+it off with `PYTHON_JIT=0`. Name the jit line exactly in a requirement or
+pin (`= 3.14.7-jit`, or `TEBAKO_PYTHON_VERSION=3.14.7-jit`), because a
 plain range such as `~> 3.14.0` resolves the plain line — the plain twin
-ranks above its flavor. Python 3.14 and newer answer from inside the
-process; 3.13 has no in-process introspection, so read the configure flag
-from `sysconfig`.
+ranks above its flavored sibling. Python 3.14 and newer answer from inside
+the process; 3.13 has no in-process introspection, so read the configure
+flag from `sysconfig`.
+
+The 3.15 JIT lines cover linux-gnu and macOS arm64. The macOS x86-64 leg
+is not published because LLVM 21 has no official macOS x86-64 prebuilt
+and a source build exceeds the build job's time bound; the LLVM toolchain
+is build-time only, so the shipped runtime gains no system dependency.
+Python `-jit` legs are not published on Windows or musl, because CPython's
+JIT target whitelist rejects `*-linux-musl` and admits MSVC Windows only.
 
 [source,console]
 ----
-$ TEBAKO_PYTHON_VERSION=3.14.7-jit tebako run python -c 'import sys; print(sys._jit.is_enabled())'
+$ TEBAKO_PYTHON_VERSION=3.15.3-jit tebako run python -c 'import sys; print(sys._jit.is_enabled())'
 True
-$ PYTHON_JIT=0 TEBAKO_PYTHON_VERSION=3.14.7-jit tebako run python -c 'import sys; print(sys._jit.is_enabled())'
+$ PYTHON_JIT=0 TEBAKO_PYTHON_VERSION=3.15.3-jit tebako run python -c 'import sys; print(sys._jit.is_enabled())'
 False
 ----
 
-There is no `-jit` line on Windows or musl: CPython's JIT target
-whitelist does not build there. Free-threaded Python builds are not
-published yet.
+== Python free-threaded lines.
 
-*Always-on JITs.* Node.js and Bun (V8 and JavaScriptCore), Java on
-HotSpot and GraalVM, JRuby and TruffleRuby (the JVM and Graal), Julia
-(LLVM), and .NET (CoreCLR) have their JIT on by default in the
-interpreter itself. tebako does not change that, and the opt-out switch
-is the interpreter's own (`--jitless`, `-Xint`, and so on).
+Free-threaded Python is the sibling `-ft` flavor: `3.14.7-ft` and
+`3.15.3-ft`, built with `--disable-gil` and an explicit `--with-mimalloc`.
+The GIL is optional at run time and follows `PYTHON_GIL`: `PYTHON_GIL=0`
+runs without it, `PYTHON_GIL=1` keeps it, and `sys._is_gil_enabled()`
+reports the effective state from inside the process. The runtime manifests
+declare the `free_threaded` capability, and the boot smoke checks both
+directions after importing the shipped `ssl`, `sqlite3`, `zlib`, and
+`hashlib` set. The
+link:/docs/guides/python-free-threaded/[free-threaded Python guide] covers
+the line grammar, the free-threaded ABI tag, and the pinning rules.
 
-*No JIT yet.* The PHP runtime builds the CLI without OPcache, so there is
-no PHP JIT to configure. R ships its bytecode compiler with no tracing
-JIT upstream, and Go, Rust, and Zig payloads are compiled ahead of time.
+The `-jit` and `-ft` flavors never combine on one line. CPython rejects
+`--enable-experimental-jit` with `--disable-gil` (GH-133171), and the
+version grammar rejects `-jit-ft` and `-ft-jit` by name at parse time.
+Free-threaded legs are published on linux-gnu, linux-musl, and macOS;
+Windows is skipped loudly because CPython's free-threaded Windows build is
+MSVC-only and the Windows MSYS source series carries no free-threaded arm.
+
+== PHP OPcache tracing JIT.
+
+PHP publishes its tracing JIT as the `-jit` sibling lines `8.4.29-jit`,
+`8.5.14-jit`, and `8.6.1-jit` on the five POSIX legs (linux-gnu x86-64,
+linux-musl x86-64 and arm64, macOS arm64 and x86-64). On 8.4 the line
+adds `--enable-opcache --enable-opcache-jit` and ships `opcache.so` as a
+shared Zend extension; on 8.5 and newer, upstream builds OPcache into the
+binary, so the line adds `--enable-opcache-jit` and the plain line carries
+`--disable-opcache-jit`. The `-jit` environment image ships `lib/php.ini`
+with `opcache.enable=1`, `opcache.enable_cli=1`, `opcache.jit=tracing`,
+and `opcache.jit_buffer_size=64M`; the plain line ships no `php.ini`.
+Choosing the `-jit` line therefore means the JIT is on. The release
+manifest declares the `jit` capability, and on musl legs it declares
+`[jit, musl]`.
+
+The boot smoke proves both directions: a `-jit` line reports
+`opcache_get_status()['jit']['on'] === true` with `opcache.jit=tracing`,
+and a plain line reports OPcache or the JIT absent. On 8.4 the extension
+and the status function are absent; on 8.5 and newer upstream always
+loads OPcache, but the plain line's CLI path is off and its binary carries
+no JIT. PHP's JIT uses the bundled DynASM generator, so the shipped
+runtime needs no LLVM or other system dependency. The `libtfs_preload`
+fcntl fix — forwarding `fcntl`'s variadic third argument at pointer width
+— makes OPcache's startup lock work under the preload shim, and the
+`-jit` lines route PHP's `fcntl` calls through that wrapper.
+
+JIT benefit is workload-dependent: CPU-heavy PHP loops gain, while
+I/O-bound request scripts may see little or no improvement — the same
+caveat as Ruby's JIT.
+
+[source,console]
+----
+$ TEBAKO_PHP_VERSION=8.6.1-jit tebako run php -r 'var_dump(opcache_get_status()["jit"]["on"]);'
+bool(true)
+$ TEBAKO_PHP_VERSION=8.4.29 tebako run php -r 'var_dump(function_exists("opcache_get_status"));'
+bool(false)
+----
+
+== Always-on JITs and runtimes without one.
+
+Node.js and Bun (V8 and JavaScriptCore), Java on HotSpot and GraalVM,
+JRuby and TruffleRuby (the JVM and Graal), Julia (LLVM), and .NET
+(CoreCLR) have their JIT on by default in the interpreter itself. tebako
+does not change that, and the opt-out switch is the interpreter's own
+(`--jitless`, `-Xint`, and so on).
+
+R ships its bytecode compiler with no tracing JIT upstream, and Go, Rust,
+and Zig payloads are compiled ahead of time.
 
 == Related reading.
 
 The dispatch chain is described in
 link:/docs/architecture/dispatch/[Dispatch], the handoff environment in
-link:/docs/reference/environment/[Environment variables], and runtime
-selection in link:/docs/guides/choose-runtime/[Choose and use a runtime].
+link:/docs/reference/environment/[Environment variables], runtime
+selection in
+link:/docs/guides/choose-runtime/[Choose and use a runtime], and
+free-threaded Python in
+link:/docs/guides/python-free-threaded/[Free-threaded Python].

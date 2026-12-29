@@ -97,7 +97,7 @@ The link:/docs/reference/runtime-coverage/[runtime coverage matrix] is the autho
 
 | PHP
 | `php`
-| The CLI interpreter, built from the php.net release tarballs.
+| The CLI interpreter, built from the php.net release tarballs, with `-jit` flavor lines carrying OPcache tracing JIT.
 
 | Julia
 | `julia`
@@ -112,7 +112,7 @@ The link:/docs/reference/runtime-coverage/[runtime coverage matrix] is the autho
 | The SDK muxer, repacked from Microsoft's per-RID SDK builds.
 |===
 
-For Ruby runtimes, the loader also picks the JIT compiler for the line: ZJIT on Ruby 4.1 and newer, YJIT on Ruby 3.1 through 4.0, unless the environment or the payload says otherwise. Python JIT builds are published as the `-jit` flavor lines, where the JIT is on by default; the always-on JIT runtimes need no switch. See link:/docs/guides/ruby-jit/[Ruby JIT (YJIT and ZJIT)] for the full comparison.
+For Ruby runtimes, the loader also picks the JIT compiler for the line: ZJIT on Ruby 4.1 and newer, YJIT on Ruby 3.1 through 4.0, unless the environment or the payload says otherwise. Python publishes its JIT as the `-jit` flavor lines (`3.13.15-jit`, `3.14.7-jit`, `3.15.2-jit`, `3.15.3-jit`), where the JIT is on by default, and its free-threaded build as the `-ft` flavor lines (`3.14.7-ft`, `3.15.3-ft`). PHP publishes an OPcache tracing-JIT `-jit` flavor line alongside its plain line. The always-on JIT runtimes need no switch. See link:/docs/guides/ruby-jit/[JIT across runtimes (Ruby, Python, PHP)] and link:/docs/guides/python-free-threaded/[Free-threaded Python] for the full comparison.
 
 == Pick a line, then pin it.
 
@@ -129,7 +129,7 @@ The runtime-own surface resolves an engine through the same version chain the sh
 python: "3.14.7"
 ----
 
-A pin is one full version (`3.14.7`), a range (`>= 3.14, < 3.15`), or a pessimistic range (`~> 3.14.0`), and a pin that matches no published row fails by name rather than falling back to another line. The chain's full grammar, including how a payload pin and a runtime pin interact, is in link:/docs/guides/shims/[Shims & versions].
+A pin is one full version (`3.14.7`), a range (`>= 3.14, < 3.15`), or a pessimistic range (`~> 3.14.0`), and a pin that matches no published row fails by name rather than falling back to another line. A flavor line is selected by an exact pin that names it: Python's `-jit` and `-ft` lines and PHP's `-jit` line never win a plain range, so name the line (`TEBAKO_PYTHON_VERSION=3.14.7-ft`, `TEBAKO_PYTHON_VERSION=3.15.3-jit`, `TEBAKO_PHP_VERSION=8.6.1-jit`, or an exact payload constraint). The chain's full grammar, including how a payload pin and a runtime pin interact, is in link:/docs/guides/shims/[Shims & versions].
 
 == Before you commit to a platform.
 

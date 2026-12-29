@@ -220,6 +220,26 @@ export function langVersion(version: string): string {
   return lang ?? version
 }
 
+// The flavor suffix a release-line version carries (`3.14.7-jit-0.3.9` →
+// `jit`; `3.14.7-ft-0.3.9` → `ft`; a plain line or a Ruby wrapper line →
+// ''). A flavor is a sibling release line, never a wrapper build.
+const RUNTIME_FLAVORS = new Set(['jit', 'ft'])
+
+export function flavorOf(version: string): string {
+  const parts = version.split('-')
+  const langIndex = parts.findIndex((p) => /^\d+(\.\d+)+$/.test(p))
+  if (langIndex === -1) return ''
+  const next = parts[langIndex + 1]
+  return next && RUNTIME_FLAVORS.has(next) ? next : ''
+}
+
+function flavorRank(flavor: string): number {
+  if (flavor === '') return 0
+  if (flavor === 'jit') return 1
+  if (flavor === 'ft') return 2
+  return 3
+}
+
 // The family's key: the language version's major.minor line (ruby/python
 // maintain several; the JS engines and javas use one).
 export function familyOf(lang: string): string {
@@ -287,22 +307,27 @@ const UNTESTED: CapabilityReading = {
   note: 'not read',
 }
 
-// Rows grouped by language family. The family's version is its newest
-// row (language version, then wrapper line), and a platform cell is
-// present when ANY row in the family publishes that platform — a
+// Rows grouped by language family and flavor line. The family's version
+// is its newest row (language version, then wrapper line), and a platform
+// cell is present when ANY row on that line publishes that platform — a
 // platform leg often lands on a later wrapper build, so reading only the
-// newest row would report a published platform as missing. The cell
+// newest row would report a published platform as missing. Flavor lines
+// (`-jit`, `-ft`) are sibling release lines and stay separate rows so
+// their capability badges are not hidden by the plain twin. The cell
 // links to the newest release that carries it.
 export function rowsFor(label: string, payload: Payload | undefined): MatrixRow[] {
   if (!payload?.versions) return []
-  const byFamily = new Map<string, VersionRow[]>()
+  const byFamily = new Map<string, Map<string, VersionRow[]>>()
   for (const row of payload.versions) {
     if (!isRecord(row.platforms)) continue
     const lang = langVersion(row.version)
     const fam = familyOf(lang)
-    const rows = byFamily.get(fam) ?? []
+    const flavor = flavorOf(row.version)
+    const byFlavor = byFamily.get(fam) ?? new Map<string, VersionRow[]>()
+    const rows = byFlavor.get(flavor) ?? []
     rows.push(row)
-    byFamily.set(fam, rows)
+    byFlavor.set(flavor, rows)
+    byFamily.set(fam, byFlavor)
   }
 
   function isNewer(a: VersionRow, b: VersionRow): boolean {
@@ -318,28 +343,32 @@ export function rowsFor(label: string, payload: Payload | undefined): MatrixRow[
 
   return [...byFamily.entries()]
     .sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([fam, rows]) => ({
-      runtime: label,
-      family: fam,
-      version: langVersion(newest(rows).version),
-      cells: TRIPLETS.map(([triplet, suffix]) => {
-        const covering = rows.filter(
-          (r) => isRecord(r.platforms) && triplet in r.platforms!,
-        )
-        const row = covering.length > 0 ? newest(covering) : null
-        const platform = row?.platforms?.[triplet]
-        const ref = row ? releaseRefOf(row, platform) : undefined
-        return {
-          present: row !== null,
-          releaseUrl: row ? releaseUrl(ref) : null,
-          shardUrl: row
-            ? shardUrl(ref, platform?.artifact, suffix) ??
-              shardUrl(row.release?.ref, platform?.artifact, suffix)
-            : null,
-          capabilities: UNTESTED,
-        }
-      }),
-    }))
+    .flatMap(([fam, byFlavor]) =>
+      [...byFlavor.entries()]
+        .sort(([a], [b]) => flavorRank(a) - flavorRank(b) || (a < b ? -1 : 1))
+        .map(([flavor, rows]) => ({
+          runtime: label,
+          family: fam,
+          version: `${langVersion(newest(rows).version)}${flavor ? `-${flavor}` : ''}`,
+          cells: TRIPLETS.map(([triplet, suffix]) => {
+            const covering = rows.filter(
+              (r) => isRecord(r.platforms) && triplet in r.platforms!,
+            )
+            const row = covering.length > 0 ? newest(covering) : null
+            const platform = row?.platforms?.[triplet]
+            const ref = row ? releaseRefOf(row, platform) : undefined
+            return {
+              present: row !== null,
+              releaseUrl: row ? releaseUrl(ref) : null,
+              shardUrl: row
+                ? shardUrl(ref, platform?.artifact, suffix) ??
+                  shardUrl(row.release?.ref, platform?.artifact, suffix)
+                : null,
+              capabilities: UNTESTED,
+            }
+          }),
+        })),
+    )
 }
 
 export interface CapabilityLoadOptions {

@@ -41,9 +41,11 @@ Examples from a published runtime shard:
   "sha256": "…",
   "size_bytes": 38683544,
   "abi": "arm64-darwin-23",
-  "capabilities": ["zjit", "free_threaded"]
+  "capabilities": ["zjit", "yjit"]
 }
 ----
+
+The JIT tokens separate the loader-selected Ruby compilers (`zjit`, `yjit`) from the runtime's own JIT switch (`jit`). A Python or PHP `-jit` line declares `jit`: its interpreter carries the JIT and turns it on by default, and the loader exports nothing for it. A Python free-threaded line declares `free_threaded`: it is built with `--disable-gil` and follows `PYTHON_GIL` at run time. `musl` marks a leg targeting the musl C library, `sdk` a release carrying the platform development SDK, and `windows_signed` a platform-signed Windows executable.
 
 The declaration is additive. Readers that predate the field ignore it. The loader, the query surfaces, and the published coverage matrix read the one vocabulary; a new runtime line or flavor is manifest data rather than a product-code special case. A manifest without the field is a legacy manifest.
 
@@ -70,7 +72,7 @@ The loaders (the bootstrap in standalone mode and the shim in managed mode) swit
 | —
 |===
 
-A runtime declaring both `zjit` and `yjit` receives ZJIT. `jit` names the generic engine JIT switch and selects no loader default. The loader never picks a JIT the runtime did not declare. The factory declares capabilities per platform entry, so the loader applies no host filter to a declared entry.
+A runtime declaring both `zjit` and `yjit` receives ZJIT. `jit` names the generic engine JIT switch and selects no loader default: a Python or PHP `-jit` line turns its own JIT on, and a Ruby runtime declaring only `jit` receives no loader default. The loader never picks a JIT the runtime did not declare. The factory declares capabilities per platform entry, so the loader applies no host filter to a declared entry.
 
 A manifest with no `capabilities` field keeps the shipped version heuristic:
 
@@ -131,7 +133,7 @@ Each row reports the engine, language version, tebako version, platform, whether
       "tebako_version": "0.18.0",
       "platform": "macos-arm64",
       "capabilities_declared": true,
-      "capabilities": ["zjit", "free_threaded"],
+      "capabilities": ["zjit", "yjit"],
       "ignored_capabilities": [],
       "diagnostics": [],
       "jit_policy": "zjit",
@@ -142,11 +144,12 @@ Each row reports the engine, language version, tebako version, platform, whether
 }
 ----
 
-`tebako inspect <runtime-dir>` and `tebako inspect --contract` expose the same capabilities on the contract card, including `capabilities_declared`, `ignored_capabilities`, and the named diagnostics. The published runtime coverage page renders the capability matrix from the published release cards, so the documentation does not maintain a hand-written table.
+A Python entry reports the same shape for its own build features: a `3.14.7-jit` line carries `"capabilities": ["jit"]` and a `jit_policy` of `none`, because the line's JIT is the interpreter's own; a `3.14.7-ft` line carries `"capabilities": ["free_threaded"]` and the same `none` policy. `tebako inspect <runtime-dir>` and `tebako inspect --contract` expose the same capabilities on the contract card, including `capabilities_declared`, `ignored_capabilities`, and the named diagnostics. The published runtime coverage page renders the capability matrix from the published release cards, so the documentation does not maintain a hand-written table.
 
 Windows runtimes carry neither Ruby JIT: upstream Ruby's JIT support list has no Windows arm, and the published manifest advertises no `yjit` or `zjit` capability there.
 
-See also: link:/docs/guides/ruby-jit/[Ruby JIT (YJIT and ZJIT)] ·
+See also: link:/docs/guides/ruby-jit/[JIT across runtimes (Ruby, Python, PHP)] ·
+link:/docs/guides/python-free-threaded/[Free-threaded Python] ·
 link:/docs/guides/runtimes/[A runtime's own commands] ·
 link:/docs/guides/choose-runtime/[Choose and use a runtime] ·
 link:/docs/reference/runtime-coverage/[Runtime coverage] ·
