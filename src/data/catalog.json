@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T11:59:44.337Z",
+  "generated_at": "2026-12-29T15:48:11.050Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 34,
   "payloads": [
@@ -634,40 +634,40 @@
           "triplets": {
             "aarch64-linux-gnu": {
               "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-gnu-arm64",
-              "size_bytes": null
+              "size_bytes": 109044936
             },
             "aarch64-linux-musl": {
               "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-musl-arm64",
-              "size_bytes": null
+              "size_bytes": 78240008
             },
             "aarch64-macos": {
               "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-macos-arm64",
-              "size_bytes": null
+              "size_bytes": 53165936
             },
             "aarch64-windows-ucrt": {
               "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-windows-ucrt-arm64",
-              "size_bytes": null
+              "size_bytes": 61240
             },
             "x86_64-linux-gnu": {
-              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-gnu-x86_64.tar.gz",
-              "size_bytes": null
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-gnu-x86_64",
+              "size_bytes": 111214120
             },
             "x86_64-linux-musl": {
               "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-musl-x86_64",
-              "size_bytes": null
+              "size_bytes": 81152072
             },
             "x86_64-macos": {
               "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-macos-x86_64",
-              "size_bytes": null
+              "size_bytes": 57852960
             },
             "x86_64-windows-ucrt": {
               "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-windows-ucrt64",
-              "size_bytes": null
+              "size_bytes": 97040
             }
           }
         },
-        "release_ref": "tfs:github:tamatebako/tebako-runtime-ruby:v0.18.0-oci-acceptance",
-        "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0-oci-acceptance",
+        "release_ref": "tfs:github:tamatebako/tebako-runtime-ruby:v0.18.0",
+        "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0",
         "signed": false,
         "entrypoints": [],
         "runtime_requirement": null
@@ -1141,7 +1141,7 @@
       "kind": "runtime",
       "engine": "php",
       "default_version": "8.6.1-0.1.3",
-      "version_count": 8,
+      "version_count": 11,
       "latest": {
         "version": "8.6.1-0.1.3",
         "platforms": {
