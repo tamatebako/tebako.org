@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import { REPRO, shortDigest } from '../lib/reproducibility'
+import { REPRO, shortDigest, shortHash } from '../lib/reproducibility'
+import type { ReproLeg, ReproPrimary, ReproVerdictArm } from '../lib/reproducibility'
 
 const generatedLabel = new Date(REPRO.generated_at).toLocaleDateString('en-US', {
   year: 'numeric',
@@ -8,11 +9,58 @@ const generatedLabel = new Date(REPRO.generated_at).toLocaleDateString('en-US', 
   day: 'numeric',
   timeZone: 'UTC',
 })
+
+interface PrimaryView {
+  href: string
+  title: string
+  kindLabel: string
+  lines: string[]
+}
+
+function armLabel(name: string, arm: ReproVerdictArm | null): string | null {
+  if (!arm) return null
+  return arm.keyid ? `${name} ${arm.keyid}` : name
+}
+
+function primaryView(primary: ReproPrimary): PrimaryView {
+  if (primary.kind === 'verdict') {
+    const arms = [
+      armLabel('classical', primary.signature.classical),
+      armLabel('PQC', primary.signature.pqc),
+    ].filter((a): a is string => a !== null)
+    const checks = primary.checks.length
+    const files = primary.evidence.length
+    return {
+      href: primary.url,
+      title: primary.id,
+      kindLabel:
+        primary.source === 'release' ? 'signed verdict · release asset' : 'signed verdict',
+      lines: [
+        `${primary.created_at.replace('T', ' ').replace(/Z$/, ' UTC')} · sha256 ${shortHash(primary.sha256)}`,
+        `signature: ${arms.join(' + ') || 'arm recorded'}`,
+        `result: ${primary.result} · ${checks} check${checks === 1 ? '' : 's'} · ${files} evidence file${files === 1 ? '' : 's'}`,
+      ],
+    }
+  }
+  return {
+    href: primary.url,
+    title: primary.label,
+    kindLabel: primary.kind === 'release-asset' ? 'published release asset' : 'release record',
+    lines: primary.sha256
+      ? [`sha256 ${shortHash(primary.sha256)}`]
+      : [`release ${REPRO.source.release.tag}`],
+  }
+}
+
+const legRows = REPRO.legs.map((leg: ReproLeg) => ({
+  leg,
+  primary: leg.evidence ? primaryView(leg.evidence.primary) : null,
+}))
 ---
 
 <BaseLayout
   title="Reproducibility — Tebako"
-  description="The per-leg reproducibility record of the tebako Ruby runtime: which platform legs carry a byte-identity proof, the twin-runs that prove them, and the dispatch that re-proves any published leg."
+  description="The per-leg reproducibility record of the tebako Ruby runtime: which platform legs carry a byte-identity proof, the durable signed verdicts and release records that prove them, and the dispatch that re-proves any published leg."
 >
   <section class="mx-auto max-w-7xl px-6 pb-20 pt-32">
     <p class="tb-eyebrow tb-animate-rise">玉手箱 REPRODUCIBILITY</p>
@@ -33,8 +81,9 @@ const generatedLabel = new Date(REPRO.generated_at).toLocaleDateString('en-US', 
       pipeline and compares the rebuilt bytes against the published record. This page renders the
       claim per leg of the{' '}
       <a href={REPRO.source.release.url} class="text-[var(--tb-c-accent)] hover:underline">{REPRO.source.release.tag}</a>{' '}
-      release line from a checked-in data file whose every cited run is re-verified live on each
-      regeneration.
+      release line from a checked-in data file whose evidence is re-verified on each
+      regeneration — durable signed verdicts when the release publishes them, and the recorded
+      twin-run proof otherwise.
     </p>
 
     <div class="tb-animate-rise tb-delay-3 tb-card mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 p-6">
@@ -55,10 +104,10 @@ const generatedLabel = new Date(REPRO.generated_at).toLocaleDateString('en-US', 
         The claim, leg by leg.
       </h2>
       <p class="mt-3 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
-        One row stands per platform leg of the release line. A proven row names the twin-run that
-        proves it — two builds of the same tree on independent runners, compared byte for byte — and
-        a pending row says pending and points at the dispatch that proves a leg; no row says
-        anything in between.
+        One row stands per platform leg of the release line. A proven row cites its durable signed
+        verdict — the immutable release asset URL and its digest — or, where no verdict is published
+        yet, the immutable release record; a CI run reference stays secondary. A pending row says
+        pending and points at the dispatch that proves a leg; no row says anything in between.
       </p>
       <div class="tb-prose mt-6 overflow-x-auto">
         <table>
@@ -71,7 +120,7 @@ const generatedLabel = new Date(REPRO.generated_at).toLocaleDateString('en-US', 
             </tr>
           </thead>
           <tbody>
-            {REPRO.legs.map((leg) => (
+            {legRows.map(({ leg, primary }) => (
               <tr>
                 <td class="whitespace-nowrap">
                   <p class="font-medium text-[var(--tb-c-text-1)]">{leg.label}</p>
@@ -105,18 +154,40 @@ const generatedLabel = new Date(REPRO.generated_at).toLocaleDateString('en-US', 
                     <p class="mt-2 max-w-md text-xs leading-relaxed text-[var(--tb-c-text-3)]">{leg.note}</p>
                   )}
                 </td>
-                <td class="whitespace-nowrap">
-                  {leg.evidence ? (
+                <td class="min-w-56">
+                  {leg.evidence && primary ? (
                     <>
-                      <p class="text-sm text-[var(--tb-c-text-2)]">{leg.evidence.name} twin-run</p>
-                      {leg.evidence.runs.map((r) => (
-                        <p class="mt-1 font-[var(--font-mono)] text-xs">
-                          <a href={r.url} class="text-[var(--tb-c-accent)] hover:underline">
-                            run {r.id}
-                          </a>{' '}
-                          <span class="text-[var(--tb-c-text-3)]" title={r.sha}>· {r.sha.slice(0, 7)}</span>
+                      <p class="font-[var(--font-mono)] text-[10px] uppercase tracking-wider text-[var(--tb-c-text-3)]">
+                        {primary.kindLabel}
+                      </p>
+                      <p class="mt-1 font-[var(--font-mono)] text-xs">
+                        <a href={primary.href} class="break-all text-[var(--tb-c-accent)] hover:underline">
+                          {primary.title}
+                        </a>
+                      </p>
+                      {primary.lines.map((line) => (
+                        <p class="mt-1 font-[var(--font-mono)] text-[11px] leading-snug text-[var(--tb-c-text-3)]">
+                          {line}
                         </p>
                       ))}
+                      {leg.evidence.runs.length > 0 && (
+                        <div class="mt-2 border-t border-[var(--tb-c-divider)] pt-2">
+                          <p class="font-[var(--font-mono)] text-[10px] uppercase tracking-wider text-[var(--tb-c-text-3)]">
+                            CI runs · secondary
+                          </p>
+                          {leg.evidence.runs.map((r) => (
+                            <p class="mt-1 font-[var(--font-mono)] text-[11px]">
+                              <a href={r.url} class="text-[var(--tb-c-text-3)] hover:underline">
+                                run {r.id}
+                              </a>{' '}
+                              <span class="text-[var(--tb-c-text-3)]" title={r.sha}>
+                                · {r.sha.slice(0, 7)}
+                                {r.conclusion === 'expired' ? ' · expired' : ''}
+                              </span>
+                            </p>
+                          ))}
+                        </div>
+                      )}
                     </>
                   ) : (
                     <a
@@ -234,23 +305,27 @@ const generatedLabel = new Date(REPRO.generated_at).toLocaleDateString('en-US', 
       <div class="mt-3 max-w-3xl space-y-3 text-sm leading-relaxed text-[var(--tb-c-text-3)]">
         <p>
           The claim and its scope are authored in the Ruby runtime factory's docs/reproducible.md,
-          and the evidence of record is the factory's CI. This page renders a checked-in data
-          file, and the site build never fetches.
+          and the evidence of record is the factory's verification runs and their durable signed
+          verdicts. This page renders a checked-in data file, and the site build never fetches.
         </p>
         <p>
           A generator script produces the data file and holds it to the factory's record on every
           run: the recorded legs and their exe scopes must match the factory's own per-leg table
-          cell for cell, reproduce.yml must still carry the documented dispatch inputs, and every
-          cited run must be completed, green, and on the recorded commit in the GitHub API. The
-          proven unsigned Linux leg is additionally anchored against the published release's
-          sha256 sidecar, so the page cannot drift from the bytes the release actually serves. A
-          failed check fails the regeneration and leaves the committed file untouched.
+          cell for cell, and reproduce.yml must still carry the documented dispatch inputs. Its
+          primary evidence is a durable signed verdict from the release's own assets or a local
+          evidence directory: the verdict's shape is validated against schema 1, its sha256 sidecar
+          and every declared evidence file digest are checked, and a signed verdict must carry its
+          signature arm. When a leg has no durable verdict yet, the generator falls back to the
+          recorded twin-run path and checks each cited run in the GitHub API; that run reference is
+          kept secondary, and the primary citation is the immutable release asset or release record.
+          The proven unsigned Linux leg is additionally anchored against the published release's
+          sha256 sidecar. A failed check fails the regeneration and leaves the committed file
+          untouched.
         </p>
         <p>
           The data file regenerates daily and on dispatch from the factory, and the drift lands as
-          a data-only pull request. A reproduce.yml verdict does not write to this page today;
-          wiring the workflow's verdict feed into the data file is the designed next step, so that
-          a fresh verdict updates the record without a human edit.
+          a data-only pull request. A signed verdict published as a release asset is picked up on
+          the next regeneration, so a fresh verdict updates the record without a human edit.
         </p>
       </div>
     </section>

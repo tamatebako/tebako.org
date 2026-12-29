@@ -5,86 +5,30 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
 // (tebako-packages/registry's tpkg-registry.yaml — the CI-generated roll-up
 // of every runtime factory's own registry). A ✓ cell links to the
 // release whose tag the registry row names — the evidence, one hop away.
-// The site rebuilds daily, so the matrix is never older than a day; the
-// page it replaced was verified by hand on a date and aged from the moment
-// it merged. A failed or malformed fetch degrades to the prose sections
-// with a notice — the build never fails on a network blip.
+// Capability badges are read from the release's published manifest shard
+// (`<stem>.manifest.json`), fetched once per unique shard URL per build
+// and cached in-process; a missing, legacy, or malformed shard degrades
+// to an unbadged cell with a notice, never a failed build. The site
+// rebuilds daily, so the matrix is never older than a day; the page it
+// replaced was verified by hand on a date and aged from the moment it
+// merged. A failed or malformed registry fetch degrades to the prose
+// sections with a notice — the build never fails on a network blip.
+
+import {
+  CAPABILITY_DIMENSION_AXIS,
+  RUNTIMES,
+  TRIPLETS,
+  capabilityLabel,
+  loadCapabilities,
+  rowsFor,
+} from '../../../lib/runtime-coverage'
+import type {
+  FamilyGroup,
+  Payload,
+} from '../../../lib/runtime-coverage'
 
 const REGISTRY_URL =
   'https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml'
-
-interface PlatformRow {
-  artifact?: string
-  sha256?: string
-  oci?: string
-}
-
-interface VersionRow {
-  version: string
-  platforms?: Record<string, PlatformRow>
-  release?: { ref?: string }
-}
-
-interface Payload {
-  name: string
-  kind?: string
-  engine?: string
-  versions?: VersionRow[]
-}
-
-interface RuntimeSpec {
-  payload: string
-  label: string
-}
-
-// The current runtime payload names in the aggregate. The legacy
-// tebako-runtime-java-temurin name still rides the aggregate's history —
-// the openjdk payload is the current java row and the only one shown.
-const RUNTIMES: RuntimeSpec[] = [
-  { payload: 'ruby', label: 'Ruby (MRI)' },
-  { payload: 'python', label: 'Python (CPython)' },
-  { payload: 'node', label: 'Node.js' },
-  { payload: 'bun', label: 'Bun' },
-  { payload: 'openjdk', label: 'Java (Temurin)' },
-  { payload: 'openjdk-graalvm', label: 'Java (GraalVM)' },
-  { payload: 'jruby', label: 'JRuby' },
-  { payload: 'truffleruby', label: 'TruffleRuby (native)' },
-  { payload: 'truffleruby-jvm', label: 'TruffleRuby (JVM)' },
-  { payload: 'php', label: 'PHP' },
-  { payload: 'julia', label: 'Julia' },
-  { payload: 'r', label: 'R' },
-  { payload: 'dotnet', label: '.NET' },
-]
-
-// The platform axis: canonical triplet → the release-asset suffix → the
-// human label, in the page's column order.
-const TRIPLETS: Array<[string, string, string]> = [
-  ['aarch64-macos', 'macos-arm64', 'macOS arm64'],
-  ['x86_64-macos', 'macos-x86_64', 'macOS x86-64'],
-  ['x86_64-linux-gnu', 'linux-gnu-x86_64', 'Linux x86-64 (glibc)'],
-  ['aarch64-linux-gnu', 'linux-gnu-arm64', 'Linux arm64 (glibc)'],
-  ['x86_64-linux-musl', 'linux-musl-x86_64', 'Linux x86-64 (musl)'],
-  ['aarch64-linux-musl', 'linux-musl-arm64', 'Linux arm64 (musl)'],
-  ['x86_64-windows-ucrt', 'windows-ucrt64', 'Windows x86-64'],
-  ['aarch64-windows-ucrt', 'windows-ucrt-arm64', 'Windows arm64'],
-]
-
-interface Cell {
-  present: boolean
-  releaseUrl: string | null
-}
-
-interface MatrixRow {
-  runtime: string
-  family: string
-  version: string
-  cells: Cell[]
-}
-
-interface FamilyGroup {
-  runtime: string
-  rows: MatrixRow[]
-}
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -102,100 +46,6 @@ async function fetchRegistry(): Promise<Payload[] | null> {
   }
 }
 
-// A row's language version: the composite `<lang>-<wrapper>` shard-era
-// spelling reduces to the language part (tpkg::versions::language_part's
-// rule — the first dash-separated segment that parses as a version).
-function langVersion(version: string): string {
-  const parts = version.split('-')
-  const lang = parts.find((p) => /^\d+(\.\d+)+$/.test(p))
-  return lang ?? version
-}
-
-// The family's key: the language version's major.minor line (ruby/python
-// maintain several; the JS engines and javas ride one).
-function familyOf(lang: string): string {
-  const m = lang.match(/^(\d+\.\d+)/)
-  return m ? m[1] : lang
-}
-
-// Segment-wise numeric compare for dotted versions ("0.17.4" > "0.2.0",
-// never a string sort). Non-numeric segments compare by string.
-function cmpVersions(a: string, b: string): number {
-  const pa = a.split(/[.-]/)
-  const pb = b.split(/[.-]/)
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const x = pa[i] ?? ''
-    const y = pb[i] ?? ''
-    const nx = /^\d+$/.test(x) ? Number(x) : NaN
-    const ny = /^\d+$/.test(y) ? Number(y) : NaN
-    if (!Number.isNaN(nx) && !Number.isNaN(ny) && nx !== ny) return nx - ny
-    if (Number.isNaN(nx) !== Number.isNaN(ny)) return Number.isNaN(nx) ? 1 : -1
-    if (Number.isNaN(nx) && Number.isNaN(ny) && x !== y) return x < y ? -1 : 1
-  }
-  return 0
-}
-
-// A row's wrapper line: the registry version with the language part
-// dropped ("24.22.1-2.8.64" → "2.8.64"; a plain "34.0.1" → "").
-function wrapperVersion(version: string, lang: string): string {
-  return version === lang ? '' : version.replace(`${lang}-`, '')
-}
-
-// Rows grouped by language family. The family's version is its newest
-// row (language version, then wrapper line), and a platform cell is
-// present when ANY row in the family publishes that platform — a
-// platform leg often lands on a later wrapper build, so reading only the
-// newest row would report a published platform as missing. The cell
-// links to the newest release that carries it.
-function rowsFor(label: string, payload: Payload | undefined): MatrixRow[] {
-  if (!payload?.versions) return []
-  const byFamily = new Map<string, VersionRow[]>()
-  for (const row of payload.versions) {
-    if (!isRecord(row.platforms)) continue
-    const lang = langVersion(row.version)
-    const fam = familyOf(lang)
-    const rows = byFamily.get(fam) ?? []
-    rows.push(row)
-    byFamily.set(fam, rows)
-  }
-
-  function isNewer(a: VersionRow, b: VersionRow): boolean {
-    const la = langVersion(a.version)
-    const lb = langVersion(b.version)
-    const byLang = cmpVersions(la, lb)
-    if (byLang !== 0) return byLang > 0
-    return cmpVersions(wrapperVersion(a.version, la), wrapperVersion(b.version, lb)) > 0
-  }
-
-  const newest = (rows: VersionRow[]): VersionRow =>
-    rows.reduce((a, b) => (isNewer(b, a) ? b : a))
-
-  return [...byFamily.entries()]
-    .sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([fam, rows]) => ({
-      runtime: label,
-      family: fam,
-      version: langVersion(newest(rows).version),
-      cells: TRIPLETS.map(([triplet]) => {
-        const covering = rows.filter(
-          (r) => isRecord(r.platforms) && triplet in r.platforms,
-        )
-        const row = covering.length > 0 ? newest(covering) : null
-        return {
-          present: row !== null,
-          releaseUrl: row ? releaseUrl(row.release?.ref) : null,
-        }
-      }),
-    }))
-}
-
-function releaseUrl(ref: string | undefined): string | null {
-  if (!ref) return null
-  const m = ref.match(/^tfs:github:([^:]+):([^:]+)$/)
-  if (!m) return null
-  return `https://github.com/${m[1]}/releases/tag/${m[2]}`
-}
-
 const registry = await fetchRegistry()
 const groups: FamilyGroup[] | null = registry
   ? RUNTIMES.map((spec) => ({
@@ -204,10 +54,24 @@ const groups: FamilyGroup[] | null = registry
     })).filter((g) => g.rows.length > 0)
   : null
 
+const capabilityStats = groups
+  ? await loadCapabilities(groups)
+  : { unavailable: 0, torn: 0, legacy: 0, fetched: 0 }
+const unreadableCapabilityCells = capabilityStats.unavailable + capabilityStats.torn
+
+const CAPABILITY_MEANINGS: Record<string, string> = {
+  JIT: 'the platform entry declares a JIT engine (ZJIT, YJIT, or the generic JIT switch)',
+  'Free-threaded': 'the runtime was built with the free-threaded interpreter option',
+  musl: 'the runtime targets or links the musl C library',
+  SDK: 'the runtime release carries the platform development SDK',
+  'Windows-signed': 'the Windows executable carries the platform signature',
+}
+
 const toc = [
   { id: 'why-this-page-exists', title: 'Why this page exists' },
   { id: 'the-platform-axis', title: 'The platform axis' },
   { id: 'the-matrix', title: 'The matrix' },
+  { id: 'the-capabilities', title: 'Capability dimensions' },
   { id: 'the-named-gaps', title: 'The named gaps' },
 ]
 ---
@@ -218,7 +82,7 @@ const toc = [
   title="Runtime coverage"
   heading="Every runtime, every platform, one table."
   lede="A tebako runtime is published per engine, per version line, and per platform triplet. This page is the grid of what exists: every published cell, and for every unpublished cell the reason it is unpublished."
-  description="The runtime coverage matrix: every tebako runtime engine and version line against the eight platform triplets, each published cell linking to the release that proves it, each gap named."
+  description="The runtime coverage matrix: every tebako runtime engine and version line against the eight platform triplets, each published cell linking to the release that proves it and carrying the capabilities its release card declares, each gap named."
   toc={toc}
 >
   <div class="tb-prose mt-16">
@@ -262,16 +126,21 @@ const toc = [
       A check mark means the language line is published on that platform
       and links to the newest release carrying it. A platform published on
       an earlier wrapper build of the same line still counts, so a cell
-      that is late to a line's patch cadence is not shown as missing. An
+      that is late to a line's patch cadence is not shown as missing. A
+      published cell also carries the capability badges its release card
+      declares; each badge links to the manifest shard it was read from. An
       em dash means no release in the aggregate publishes that line on
-      that platform, and the reason is stated in the next section. The
-      matrix is generated
+      that platform, and the reason is stated in the named gaps section. The
+      matrix and its capability badges are generated
       at site build time from the aggregate registry
       (<code>tebako-packages/registry</code>, the CI-generated roll-up of
-      every runtime factory's own registry) and the site rebuilds daily —
-      it is never older than a day. Once the cell you need is known,
+      every runtime factory's own registry) and the published release
+      manifest shards, and the site rebuilds daily — it is never older than
+      a day. Once the cell you need is known,
       <a href="/docs/guides/choose-runtime/">Choose and use a runtime</a>
-      shows how to run, pin, and package against it.
+      shows how to run, pin, and package against it, and
+      <a href="/docs/guides/runtime-capabilities/">Runtime capabilities and JIT policy</a>
+      explains how the loader reads the same declaration.
     </p>
     {
       groups === null ? (
@@ -302,11 +171,41 @@ const toc = [
                   {row.cells.map((cell) => (
                     <td>
                       {cell.present ? (
-                        cell.releaseUrl ? (
-                          <a href={cell.releaseUrl}>✓</a>
-                        ) : (
-                          '✓'
-                        )
+                        <>
+                          {cell.releaseUrl ? (
+                            <a href={cell.releaseUrl} title="Release evidence">✓</a>
+                          ) : (
+                            '✓'
+                          )}
+                          {cell.capabilities.tokens.length > 0 && (
+                            <span class="ml-1 inline-flex flex-wrap gap-1 align-middle">
+                              {cell.capabilities.tokens.map((token) =>
+                                (cell.capabilities.sourceUrl ?? cell.releaseUrl) ? (
+                                  <a
+                                    href={cell.capabilities.sourceUrl ?? cell.releaseUrl ?? undefined}
+                                    class="rounded border border-[var(--tb-c-divider)] px-1 font-[var(--font-mono)] text-[10px] leading-tight text-[var(--tb-c-text-2)] no-underline"
+                                    title={`${capabilityLabel(token)}: declared in the release manifest shard`}
+                                  >
+                                    {capabilityLabel(token)}
+                                  </a>
+                                ) : (
+                                  <span class="rounded border border-[var(--tb-c-divider)] px-1 font-[var(--font-mono)] text-[10px] leading-tight text-[var(--tb-c-text-2)]">
+                                    {capabilityLabel(token)}
+                                  </span>
+                                ),
+                              )}
+                            </span>
+                          )}
+                          {(cell.capabilities.state === 'unavailable' ||
+                            cell.capabilities.state === 'torn') && (
+                            <span
+                              class="ml-1 font-[var(--font-mono)] text-[10px] text-[var(--tb-c-text-3)]"
+                              title={cell.capabilities.note ?? 'release card could not be read'}
+                            >
+                              ?
+                            </span>
+                          )}
+                        </>
                       ) : (
                         '—'
                       )}
@@ -319,6 +218,51 @@ const toc = [
         </table>
       )
     }
+
+    {unreadableCapabilityCells > 0 && (
+      <p>
+        <em>
+          {unreadableCapabilityCells} published cell
+          {unreadableCapabilityCells === 1 ? '' : 's'} carried a release
+          manifest shard that could not be read or read as a capability
+          declaration at build time; those cells show a question mark and
+          are re-read on the next build. The coverage check marks above
+          still stand.
+        </em>
+      </p>
+    )}
+
+    <h2 id="the-capabilities">Capability dimensions</h2>
+    <p>
+      Each badge names one capability the platform entry's release manifest
+      shard declares. The vocabulary is fixed by the runtime manifest
+      schema, and the badge order follows it. A published cell with no
+      badge either declares no capabilities or comes from a release card
+      predating the field; the shard itself is the authority in both cases.
+      The badges are read at build time from the published release cards
+      and each links to the card that carries it.
+    </p>
+    <table>
+      <thead>
+        <tr><th>Dimension</th><th>Capability tokens</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        {CAPABILITY_DIMENSION_AXIS.map((dimension) => (
+          <tr>
+            <td>{dimension.label}</td>
+            <td>
+              {dimension.tokens.map((token, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <code>{token}</code>
+                </>
+              ))}
+            </td>
+            <td>{CAPABILITY_MEANINGS[dimension.label]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
 
     <h2 id="the-named-gaps">The named gaps</h2>
     <p>

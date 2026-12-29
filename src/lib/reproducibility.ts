@@ -19,10 +19,82 @@ export interface ReproRun {
   url: string
   sha: string
   conclusion: string
+  // verified: the run was re-checked in the API; false marks an expired
+  // run kept as secondary metadata (not evidence).
+  verified?: boolean
 }
+
+export interface ReproVerdictArm {
+  asc: string
+  keyid: string | null
+  present: boolean
+}
+
+export interface ReproVerdictSignature {
+  classical: ReproVerdictArm | null
+  pqc: ReproVerdictArm | null
+}
+
+export interface ReproVerdictCheck {
+  name: string
+  status: string
+  detail: string
+  digest?: string
+}
+
+export interface ReproVerdictEvidenceFile {
+  name: string
+  sha256: string
+}
+
+export interface ReproVerdictInputs {
+  runner: string
+  toolchain: string
+  os: string
+  triplet: string
+  tebako_version: string
+  source_commit: string
+}
+
+export interface ReproVerdictSubject {
+  kind: string
+  ref: string
+  commit?: string
+  sha256?: string
+}
+
+export interface ReproVerdictPrimary {
+  kind: 'verdict'
+  id: string
+  url: string
+  sha256: string
+  sidecar: 'verified' | 'absent'
+  source: 'local' | 'release'
+  signed: boolean
+  result: string
+  created_at: string
+  signature: ReproVerdictSignature
+  checks: ReproVerdictCheck[]
+  evidence: ReproVerdictEvidenceFile[]
+  inputs: ReproVerdictInputs
+  subject: ReproVerdictSubject[]
+}
+
+export interface ReproReleasePrimary {
+  kind: 'release' | 'release-asset'
+  label: string
+  url: string
+  sha256: string | null
+}
+
+export type ReproPrimary = ReproVerdictPrimary | ReproReleasePrimary
 
 export interface ReproEvidence {
   name: string
+  kind: 'verdict' | 'release'
+  primary: ReproPrimary
+  // Secondary CI-run metadata. The page never renders a run URL as the
+  // primary citation; durable verdict legs carry an empty list.
   runs: ReproRun[]
 }
 
@@ -56,8 +128,14 @@ export interface ReproData {
     workflow: string
     runs: string
     release: { tag: string; url: string; ruby_version: string }
+    evidence?: {
+      mode: 'durable' | 'mixed' | 'legacy'
+      verdicts_cited: number
+      verdicts_loaded: number
+      directory: string | null
+    }
   }
-  counts: { proven: number; pending: number }
+  counts: { proven: number; pending: number; durable?: number }
   legs: ReproLeg[]
 }
 
@@ -68,4 +146,8 @@ export const REPRO = raw as unknown as ReproData
 // the ellipsis says the rendering is a prefix, never the whole digest.
 export function shortDigest(d: ReproDigest): string {
   return `${d.complete ? d.value.slice(0, 12) : d.value}…`
+}
+
+export function shortHash(value: string): string {
+  return `${value.slice(0, 12)}…`
 }
