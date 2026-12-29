@@ -52,9 +52,9 @@ Releases published from the signing go-live onward carry detached OpenPGP signat
 * one `<artifact>.asc` next to every released part — the tebako tool
   binaries, the runtime executables, and the payload images — made by
   the classical key's signing subkey;
-* one `<artifact>.pqc.asc` beside it, made by the anchor's PQC arm, as
-  the dual-signature rollout reaches each repository's publish workflow —
-  the current state is stated in the verification walk below;
+* one `<artifact>.pqc.asc` beside it, made by the anchor's PQC arm, on a
+  dual-armed release — the shard's additive `pqc_signature: {keyid, asc}`
+  pin declares the arm, and a declared arm must ship and verify;
 * one `<artifact>.sha256.asc` over every per-asset `.sha256` sidecar
   (plus its `.pqc.asc` on the armed line), so the digest anchor itself is
   authenticated — the release index is the published asset set plus its
@@ -182,9 +182,11 @@ A tampered artifact prints `tebako-2.8.102-macos-arm64: INVALID SIGNATURE (class
 
 === The .pqc.asc signature: the composite arm.
 
-The dual-signature transition adds a second detached signature, `<asset>.pqc.asc`, made by the anchor key's post-quantum arm. The anchor is published above, and the composite arm reaches each repository's publish workflow one by one: the v2.8.102 product release and the v0.17.23 runtime release carry the classical arm only.
+Dual-armed releases carry a second detached signature, `<asset>.pqc.asc`, made by the anchor key's post-quantum arm (the ML-DSA-65+Ed25519 signing subkey listed above). The anchor is published above, and the dual-signature rollout reaches each release line: the current product and runtime releases carry both arms, while older releases such as the v2.8.102 product release and the v0.17.23 runtime release used in this walk carry the classical arm only.
 
-The verify side is already in place. `tebako-pkg verify` looks for `.pqc.asc` beside the artifact, and its vendored post-quantum-capable build of the library reads the v6 anchor key today. General-purpose OpenPGP tools lag the anchor. GnuPG 2.5.21 refuses the v6 key — `gpg: packet(6) with unknown version 6`, and the import fails with `Invalid keyring`. A classical build of librnp, one linked without post-quantum support such as rnp 0.18.1 over Botan 3.12, cannot load the key either: the library call `rnp_import_keys` returns `Bad format`. Until a given tool learns the v6 key format, that tool verifies the classical arm, and the tebako tools verify the composite arm.
+A release shard declares each arm it ships: `signature: {keyid, asc}` for the classical `.asc` and the additive `pqc_signature: {keyid, asc}` for the `.pqc.asc`. A consumer verifies every declared arm fail closed — both declared means both must verify, a declared arm whose asset does not fetch is exit 71 naming the arm, and a signer or keyid that does not match is exit 72. On an OCI registry the `.pqc.asc` sibling is pushed under its digest-derived tag `sha256-<signed-blob-digest>.pqc.asc`.
+
+The verify side is already in place. `tebako-pkg verify` looks for `.pqc.asc` beside the artifact, and its vendored post-quantum-capable build of the library reads the v6 anchor key today. General-purpose OpenPGP tools lag the anchor. GnuPG 2.5.21 refuses the v6 key — `gpg: packet(6) with unknown version 6`, and the import fails with `Invalid keyring`. A classical build of librnp, one linked without post-quantum support such as rnp 0.18.1 over Botan 3.12, cannot load the key either: the library call `rnp_import_keys` returns `Bad format`. Until a given tool learns the v6 key format, that tool verifies the classical arm, and the tebako tools verify the composite arm. A tebako build without the PQC capability reports a declared PQC arm as unverified with a loud warning and a journal record, and fails closed under `TEBAKO_REQUIRE_SIGNED=1`.
 
 === The build-provenance attestation.
 

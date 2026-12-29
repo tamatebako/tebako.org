@@ -4,6 +4,7 @@ import {
   RUNTIMES,
   TRIPLETS,
   capabilityLabel,
+  flavorOf,
   loadCapabilities,
   readCapabilities,
   releaseUrl,
@@ -105,6 +106,42 @@ describe('runtime coverage helpers', () => {
     expect(capabilityLabel('free_threaded')).toBe('free-threaded')
     expect(RUNTIMES.map((r) => r.payload)).toContain('ruby')
     expect(TRIPLETS).toHaveLength(8)
+  })
+
+  it('keeps flavor lines in their own matrix rows', () => {
+    expect(flavorOf('3.14.7-0.3.9')).toBe('')
+    expect(flavorOf('3.14.7-jit-0.3.9')).toBe('jit')
+    expect(flavorOf('3.14.7-ft-0.3.9')).toBe('ft')
+    expect(flavorOf('8.4.29-jit-0.1.3')).toBe('jit')
+    expect(flavorOf('4.0.9-0.17.15')).toBe('')
+
+    const rows = rowsFor('Python (CPython)', {
+      name: 'python',
+      versions: [
+        {
+          version: '3.14.7-0.3.9',
+          release: { ref: RELEASE },
+          platforms: { 'x86_64-linux-gnu': { artifact: STEM } },
+        },
+        {
+          version: '3.14.7-jit-0.3.9',
+          release: { ref: RELEASE },
+          platforms: { 'x86_64-linux-gnu': { artifact: `${STEM}-jit` } },
+        },
+        {
+          version: '3.14.7-ft-0.3.9',
+          release: { ref: RELEASE },
+          platforms: { 'x86_64-linux-gnu': { artifact: `${STEM}-ft` } },
+        },
+      ],
+    })
+    expect(rows.map((r) => r.version)).toEqual(['3.14.7', '3.14.7-jit', '3.14.7-ft'])
+    for (const row of rows) {
+      const linux = row.cells.find((_, i) => TRIPLETS[i][0] === 'x86_64-linux-gnu')!
+      const suffix = row.version.includes('-') ? `-${row.version.split('-')[1]}` : ''
+      expect(linux.present).toBe(true)
+      expect(linux.shardUrl).toContain(`${STEM}${suffix}.manifest.json`)
+    }
   })
 })
 

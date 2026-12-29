@@ -60,8 +60,8 @@ const capabilityStats = groups
 const unreadableCapabilityCells = capabilityStats.unavailable + capabilityStats.torn
 
 const CAPABILITY_MEANINGS: Record<string, string> = {
-  JIT: 'the platform entry declares a JIT engine (ZJIT, YJIT, or the generic JIT switch)',
-  'Free-threaded': 'the runtime was built with the free-threaded interpreter option',
+  JIT: 'the platform entry declares a JIT engine (Ruby ZJIT or YJIT, or the default-on JIT of a Python or PHP -jit line)',
+  'Free-threaded': 'the runtime was built with the free-threaded interpreter option (a Python -ft line)',
   musl: 'the runtime targets or links the musl C library',
   SDK: 'the runtime release carries the platform development SDK',
   'Windows-signed': 'the Windows executable carries the platform signature',
@@ -136,7 +136,13 @@ const toc = [
       (<code>tebako-packages/registry</code>, the CI-generated roll-up of
       every runtime factory's own registry) and the published release
       manifest shards, and the site rebuilds daily — it is never older than
-      a day. Once the cell you need is known,
+      a day. Flavor lines — Python's <code>-jit</code> and
+      <code>-ft</code> siblings and PHP's <code>-jit</code> siblings — are
+      shown as their own rows and carry the <code>jit</code> and
+      <code>free_threaded</code> badges from the same cards. The
+      <a href="/docs/guides/ruby-jit/">JIT matrix</a> and
+      <a href="/docs/guides/python-free-threaded/">free-threaded Python guide</a>
+      explain how to select each line. Once the cell you need is known,
       <a href="/docs/guides/choose-runtime/">Choose and use a runtime</a>
       shows how to run, pin, and package against it, and
       <a href="/docs/guides/runtime-capabilities/">Runtime capabilities and JIT policy</a>
@@ -297,9 +303,32 @@ const toc = [
       <li>
         <strong>PHP on Windows and Linux arm64</strong> — the factory publishes
         five POSIX legs (Linux glibc and musl x86-64, Linux musl arm64, macOS
-        arm64 and x86-64). The Windows leg waits on the runtime's file-IO
+        arm64 and x86-64); the <code>-jit</code> flavor lines share those five
+        legs. The Windows leg waits on the runtime's file-IO
         family materialize tier in the environment image, and the Linux arm64
         (glibc) leg is not in the factory's matrix yet.
+      </li>
+      <li>
+        <strong>Python JIT lines on musl and Windows</strong> — CPython's JIT
+        target whitelist rejects <code>*-linux-musl</code> and admits MSVC
+        Windows only, so the <code>-jit</code> lines publish on linux-gnu and
+        macOS and are skipped loudly on musl and Windows.
+      </li>
+      <li>
+        <strong>Python 3.15 JIT on macOS x86-64</strong> — LLVM 21 has no
+        official macOS x86-64 prebuilt and no Homebrew x86-64 bottle, and a
+        source build exceeds the build job's bound; the
+        <code>3.15.2-jit</code> and <code>3.15.3-jit</code> lines cover
+        linux-gnu and macOS arm64. This is a factory provisioning gap, not an
+        upstream target rejection.
+      </li>
+      <li>
+        <strong>Free-threaded Python on Windows</strong> — CPython's
+        free-threaded Windows build is MSVC-only upstream and the
+        windows-msys (mingw) source series carries no free-threaded arm, so the
+        <code>-ft</code> lines publish on linux-gnu, linux-musl, and macOS
+        only. A combined <code>-jit -ft</code> line does not exist, because
+        CPython rejects the two configure flags together (GH-133171).
       </li>
       <li>
         <strong>Julia on Linux arm64, Linux musl, and Windows arm64</strong> —

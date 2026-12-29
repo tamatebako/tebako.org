@@ -137,6 +137,10 @@ manifest, which gives one verify path for all. The release index
 (manifest.json) is signed too; resolvers verify the index signature before
 trusting its hashes, which closes the swap-the-manifest gap. The release
 side shipped with v2.6.0: the release workflows produce the signatures.
+On dual-armed lines a second detached signature, `<artifact>.pqc.asc`, is
+made by the anchor's composite ML-DSA-65+Ed25519 arm; the shard's additive
+`pqc_signature: {keyid, asc}` pin declares it, and consumers verify every
+declared arm fail closed.
 
 === 3. tpkg trailer v2
 

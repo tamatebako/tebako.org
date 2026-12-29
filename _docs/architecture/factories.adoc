@@ -236,6 +236,15 @@ deliberately, never silently:
   triplet and the product release only, never on the ruby version, so one
   unit serves every ruby leg on that triplet.
 
+* A runtime factory may also publish each leg's runtime bundle to an OCI
+  registry: when its `OCI_REPO` configuration names
+  `tfs+oci://<host>/<repo>`, the publish leg pushes the bundle artifact
+  with the shard JSON in its annotation and the signature siblings under
+  their digest-derived tags. The git-host release remains the primary
+  reference, and consumers opt into the OCI copy with a `channel: oci`
+  registry declaration. The link:/docs/guides/oci-registry/[OCI registry
+  guide] covers the publish shape and the consumption rules.
+
 * The product resolves runtimes through the **release index**. Press-time
   (the packager fetching a runtime to build against) and run-time (the
   bootstrap or shim fetching at first run) are different moments with

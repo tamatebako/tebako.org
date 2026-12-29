@@ -8,7 +8,8 @@ lede: >-
 description: >-
   This page describes tebako verification: the SHA-256 sidecar anchor,
   the verify-at-install semantics, tebako inspect --verify, tebako-pkg
-  validate and sign, and the TEBAKO_REQUIRE_SIGNED hardened mode.
+  validate and sign, hybrid classical and post-quantum signature arms,
+  and the TEBAKO_REQUIRE_SIGNED hardened mode.
 ---
 
 == The anchor: the .sha256 sidecar.
@@ -68,6 +69,48 @@ $ tebako-pkg verify --key-file ./acme-press.pub ./acme-fonts-2.1.0.tfs
 The flag is `--key-file`. The tool's usage line currently prints
 `--keyring`; the parser accepts `--key-file` only.
 ====
+
+== Hybrid signatures: classical and PQC arms.
+
+A signed registry row may declare two detached signature arms. The
+classical arm is `signature: {keyid, asc}` over the `<artifact>.asc`. The
+post-quantum arm is the additive `pqc_signature: {keyid, asc}` over
+`<artifact>.pqc.asc`, made by the anchor's composite ML-DSA-65+Ed25519
+signing subkey. Pre-hybrid rows carry only `signature` and verify exactly
+as before; consumers that do not understand the additive key ignore it.
+
+[source,yaml]
+----
+signature: {keyid: "<classical key primary keyid>", asc: "acme-tool-1.4.0-macos-arm64.tfs.asc"}
+pqc_signature: {keyid: "<PQC key primary keyid>", asc: "acme-tool-1.4.0-macos-arm64.tfs.pqc.asc"}
+----
+
+Each `keyid` names the signer's primary key ID (16 lowercase hex). The two
+pins name one key when one dual-mode key signs both arms, or each arm's own
+key primary during the dual-key transition. On an OCI release reference the
+`.asc` and `.pqc.asc` locators are not authored: they derive as the sibling
+digest-tags `sha256-<signed-blob-digest>.asc` and
+`sha256-<signed-blob-digest>.pqc.asc`.
+
+Every declared arm is verified fail closed. Both arms declared means both
+must verify, with no downgrade to the classical arm when the PQC arm is
+declared:
+
+* A declared arm whose asset cannot be fetched is exit 71, naming the arm.
+* A declared arm whose signature does not validate is exit 71.
+* A signer outside the trusted set, or a keyid that does not match the
+  pinned primary after resolution, is exit 72.
+
+A row that declares no `pqc_signature` behaves exactly as before. A build
+whose OpenPGP library has no PQC capability reports a declared PQC arm as
+unverified: it prints a loud warning, records `event=pqc-arm-unverified` in
+the journal, and continues only when the classical arm authenticated the
+artifact. Under `TEBAKO_REQUIRE_SIGNED=1` the missing capability fails
+closed with exit 71. When both arms verify, the journal records both
+keyids.
+
+The link:/docs/reference/trust-anchor/[trust anchor] page lists the root
+keys and their classical and post-quantum arms.
 
 == Hardened environments.
 
