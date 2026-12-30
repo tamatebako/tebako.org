@@ -250,7 +250,11 @@ $ tebako add-registry <ref> --mirror-index https://mirror.corp.internal/tebako
 
 The mirror is a cache and accelerator, never an authority: an unreachable mirror falls back to the registry's own reference, and every fetched object is verified client-side. Its verification covers the pointer, signed root snapshot, object digests and signatures, revision monotonicity, and the inclusion of every signed status row, so a mirror cannot suppress a yank or walk a client back to an earlier revision. Link:/docs/guides/registries/[Run your own registries] covers the layout, the verbs, and the error classes.
 
-See also: link:/docs/guides/verify/[Verify integrity] ·
+For a government or regulated receiving site, a declarative configuration profile can be baked into the bundle with `tebako bundle create --profile <file>` and prepared with `tebako profile validate <file>`, then attested into a signed package completion certificate with `tebako bundle attest` and re-checked on the isolated host with `tebako completion verify`. The issuing engineer and receiving auditor walkthrough is in link:/docs/guides/airgap-govt/[Air-gap government receiving]; the same deliveries can be checked with no tebako installation at all using link:/docs/guides/tebako-verify/[Verify on the receiving side].
+
+See also: link:/docs/guides/airgap-govt/[Air-gap government receiving] ·
+link:/docs/guides/tebako-verify/[Verify on the receiving side] ·
+link:/docs/guides/verify/[Verify integrity] ·
 link:/docs/guides/registries/[Run your own registries] ·
 link:/docs/guides/oci-registry/[Host packages on your own OCI registry] ·
 link:/docs/guides/enterprise-networks/[Enterprise networks] ·

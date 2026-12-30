@@ -85,6 +85,8 @@ export const DOCS_SECTIONS: DocsSection[] = [
       { label: 'Enterprise networks', href: '/docs/guides/enterprise-networks/', status: 'live' },
       { label: 'Host packages on your own OCI registry', href: '/docs/guides/oci-registry/', status: 'live' },
       { label: 'Air-gapped distribution', href: '/docs/guides/airgap/', status: 'live' },
+      { label: 'Air-gap government receiving', href: '/docs/guides/airgap-govt/', status: 'live' },
+      { label: 'Verify on the receiving side', href: '/docs/guides/tebako-verify/', status: 'live' },
       { label: 'Shims & versions', href: '/docs/guides/shims/', status: 'live' },
       { label: 'Set a jail policy', href: '/docs/guides/jails/', status: 'live' },
       { label: "Run code you don't trust", href: '/docs/guides/untrusted-code/', status: 'live' },
