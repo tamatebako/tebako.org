@@ -49,6 +49,10 @@ export default defineConfig({
     '/blog/2026-11-11-tebako-v2-8-76-scanned-once-per-build': '/blog/2026-12-28-tebako-v2-8-train-digest/#v2-8-76',
     '/blog/2026-11-14-tebako-v2-8-79-directory-the-helper-lands-in': '/blog/2026-12-28-tebako-v2-8-train-digest/#v2-8-79',
     '/blog/2026-11-15-tebako-v2-8-78-shim-claim-tiers': '/blog/2026-12-28-tebako-v2-8-train-digest/#v2-8-78-shim-claim',
+    // The releases that open and close the 2.8 span, folded into the same digest (2026-12-30).
+    '/blog/2026-09-13-tebako-v2-8-2-release': '/blog/2026-12-28-tebako-v2-8-train-digest/#v2-8-2',
+    '/blog/2026-12-26-tebako-v2-8-111-release': '/blog/2026-12-28-tebako-v2-8-train-digest/#v2-8-111',
+    '/blog/2026-12-30-tebako-v2-8-112-release': '/blog/2026-12-28-tebako-v2-8-train-digest/#v2-8-112',
     '/docs/architecture/features': '/docs/architecture/overview/',
     '/docs/architecture/rust-track': '/docs/architecture/repositories/',
     '/docs/architecture/pipeline': '/docs/architecture/factories/',
