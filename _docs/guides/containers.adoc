@@ -1,0 +1,185 @@
+---
+title: Containers (Docker & Podman)
+heading: Run a package in a container jail.
+lede: >-
+  A tebako package is an ordinary unprivileged executable: no FUSE, no
+  daemon, no root, no extra capabilities. A container is the natural outer
+  sandbox for a payload you do not trust, and tebako's own jail is the
+  inner policy. This guide gives the hardened run profile for Docker and
+  Podman, the minimal image, and the air-gap wiring.
+description: >-
+  How to run tebako packages inside Docker or Podman as the outer OS
+  sandbox: hardened flags (read-only rootfs, cap-drop, no-new-privileges,
+  network none, pids/memory/cpu limits), a minimal Dockerfile per libc
+  family, fat versus lean packages, air-gapped images, and the exact
+  caveats (libc match, writable TEBAKO_HOME, dynamic children, seccomp
+  for the kernel-hardened jail tier).
+---
+
+// normative: docs/container-jail.md in tamatebako/tebako (repo-side
+// companion), spec 08 (jails, resource axis, kernel-hardened tier),
+// spec 16 §6 (offline bundles), spec 38 (OCI distribution). The
+// container is the L3 outer sandbox of the agent-substrate layering;
+// tebako's jail is the inner L1/L2 policy.
+
+== Why containers work.
+
+Tebako v2 serves its images in-process through the runtime driver and the
+preload interposer (libtfs-preload). It opens no `/dev/fuse`, starts no
+daemon, needs no setuid helper and no Linux capabilities. The package
+binary therefore runs unchanged under an unprivileged container with a
+read-only root filesystem, `--cap-drop=ALL`, and `no-new-privileges` —
+the container supplies the outer OS sandbox (namespaces, cgroups,
+seccomp), while `TEBAKO_JAIL`, the resource axis, and the kernel-hardened
+tier stay the inner, per-payload policy.
+
+The two layers are complementary: the container bounds everything the
+kernel refuses, including static binaries and raw syscalls; the tebako
+jail makes each denial a named, journaled event the package's audit
+ledger records.
+
+== The hardened run profile.
+
+The same flags work for rootless Podman and Docker. Podman rootless is
+the closer match to tebako's daemonless, rootless posture and is the
+better default on air-gapped and government hosts; Docker works
+identically when a daemon is acceptable.
+
+[source,bash]
+----
+# Podman (rootless). Docker: identical flags, with
+# --security-opt no-new-privileges:true instead of no-new-privileges.
+podman run --rm \
+  --read-only --tmpfs /tmp --tmpfs /run \
+  --user 65534:65534 --cap-drop=ALL \
+  --security-opt no-new-privileges \
+  --network none \
+  --pids-limit 256 --memory 512m --cpus 2 \
+  -e TEBAKO_HOME=/var/lib/tebako -e TEBAKO_OFFLINE=1 \
+  -v tebako-home:/var/lib/tebako \
+  -v "$PWD/mypkg:/app/mypkg:ro" \
+  myimage /app/mypkg --args
+----
+
+What each flag buys:
+
+* `--read-only` + tmpfs — the package mounts its images in memory and
+  never writes beside itself; only `TEBAKO_HOME` (journal, locks, tmp)
+  needs to be writable.
+* `--user 65534:65534 --cap-drop=ALL --security-opt no-new-privileges` —
+  no root, no ambient capabilities, no privilege gain inside the
+  container; tebako needs none of them.
+* `--network none` — the outer guarantee that the run cannot reach a
+  network; pair it with `TEBAKO_OFFLINE=1` so any download path refuses
+  by name before a socket is even opened (see the air-gap guide).
+* `--pids-limit`, `--memory`, `--cpus` — cgroups bound the whole
+  container tree (including `setsid` escapees the POSIX rlimit cannot
+  follow); tebako's own resource axis (`cpu_seconds`, `wall_seconds`,
+  `processes`, `memory`) bounds the payload tree from the inside.
+
+== Base images.
+
+Match the runtime line to the base's libc; the shipped binaries dynamic-link
+to nothing else (the release ship-gate `ldd` whitelist).
+
+|===
+| runtime line | dynamic surface (only) | known-good bases | notes
+
+| `linux-gnu`
+| the glibc surface: `ld-linux-{x86-64,aarch64}.so.2`, `libc.so.6`,
+  `libm.so.6`, `libpthread.so.0`, `libdl.so.2`, `librt.so.1`
+| `debian:stable-slim` (or `debian:12`, `ubuntu:20.04`/`22.04`/`24.04`),
+  `gcr.io/distroless/cc-debian12`
+| products are built inside `ubuntu:20.04`, so the **glibc floor is 2.31** —
+  any base carrying glibc 2.31 or newer and its loader works. Not alpine,
+  not `scratch`, not static busybox (musl or no loader).
+
+| `linux-musl`
+| the musl surface: `ld-musl-{x86_64,aarch64}.so.1`,
+  `libc.musl-{x86_64,aarch64}.so.1`
+| `alpine:3.21` (the CI ship-gate base)
+| built in `alpine:3.21`; another musl base works only if it has the musl
+  loader (alpine:3.21 is the tested one). Not debian/ubuntu.
+
+| `macos-*`
+| `libSystem` and the system libraries
+| no container runtime — use Seatbelt (`sandbox-exec`) as the outer sandbox
+| —
+
+| `windows-ucrt64`
+| Windows system DLLs + ucrt
+| a Windows container base (e.g. `nanoserver`) is untested in CI; the
+  tested outer sandboxes are Job Objects / AppContainer on the host
+| —
+|===
+
+The base needs no shell, no package manager, no interpreter, no curl, no
+compiler, no FUSE and no `/dev/fuse`: put the package binary at the
+`ENTRYPOINT` and nothing else. The build containers (`ubuntu:20.04` for the
+glibc floor, `alpine:3.21` for musl) are the factory's build floor, not a
+requirement on your runtime base — a newer glibc base is fine.
+
+== A minimal image.
+
+Use the base whose libc matches the runtime line. The runtime is
+hermetic otherwise — it carries its own libraries and interpreter — but
+the dynamic loader always comes from the base image.
+
+[source,dockerfile]
+----
+# glibc line (linux-gnu). For linux-musl swap the base for alpine.
+FROM debian:stable-slim
+COPY mypkg /usr/local/bin/mypkg
+RUN useradd -r tebako && mkdir -p /var/lib/tebako && chown tebako /var/lib/tebako
+USER tebako
+ENV TEBAKO_HOME=/var/lib/tebako TEBAKO_OFFLINE=1
+ENTRYPOINT ["/usr/local/bin/mypkg"]
+----
+
+== Fat, lean, and air-gapped containers.
+
+* **Fat packages** embed the runtime in the image and need no cache or
+  network at all — the simplest shape for an immutable container.
+* **Lean packages** resolve their runtime from the store. In a sealed
+  container, pre-seed `TEBAKO_HOME` with a bundle created on a connected
+  host (`tebako bundle create … --output …` on the build machine, then
+  carry the bundle as a read-only layer/volume and run `tebako bundle
+  verify` + `tebako bundle install --home /var/lib/tebako` offline inside
+  the container, or mount the pre-installed tree read-write for the
+  journal and read-only for payloads).
+* **Image transport into an air-gapped site**: carry the image as an
+  `oci-archive` (`podman save` / `docker save`) or, for the registry
+  route, as an OCI image layout; verify the bundle/digests on arrival
+  before any container starts. The air-gapped distribution guide covers
+  the bundle and registry routes in full.
+
+== Caveats, named.
+
+* **Static children bypass interposition.** The cooperative jail
+  interposes libc symbols; a fully static binary in the payload sees the
+  host filesystem/network directly in that tier. Use a dynamic
+  interpreter (normal payloads) or select the kernel-hardened tier
+  (`;hardened` in the jail policy on Linux) / rely on the container's
+  `--network none` as the outer bound.
+* **Kernel-hardened tier vs the container's seccomp profile.** The L2
+  tier arms Landlock and a seccomp-bpf filter from inside the process;
+  a container runtime's default seccomp allow-list may block those
+  syscalls. If the `;hardened` policy refuses by name inside the
+  container, run with a custom seccomp allow-list that admits the
+  Landlock/seccomp syscalls — never `seccomp=unconfined` on a host you
+  care about.
+* **gVisor / Kata.** Syscall sandboxes change the seccomp/Landlock
+  surface; verify the `;hardened` tier there before relying on it.
+* **No FUSE, no privileges needed.** If a recipe asks for
+  `--privileged`, `/dev/fuse`, or `CAP_SYS_ADMIN`, it is not needed for
+  tebako — remove it.
+
+== Verify it.
+
+On a machine with the container engine, the recipe above on a real fat
+package proves the loop: the package runs with no network, the run
+writes its journal into the mounted `TEBAKO_HOME`, and an attempted
+socket connection fails. The companion acceptance (linux-gnu and
+linux-musl container smoke with the hardened flags) lives in the
+repository's container guide and CI; see the reference page for the
+exact checks.
