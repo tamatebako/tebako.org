@@ -89,6 +89,7 @@ export const DOCS_SECTIONS: DocsSection[] = [
       { label: 'Set a jail policy', href: '/docs/guides/jails/', status: 'live' },
       { label: "Run code you don't trust", href: '/docs/guides/untrusted-code/', status: 'live' },
       { label: 'Containers (Docker & Podman)', href: '/docs/guides/containers/', status: 'live' },
+      { label: 'Agent tool cookbook', href: '/docs/guides/agent-cookbook/', status: 'live' },
       { label: 'MCP gateway (tebako mcp)', href: '/docs/guides/mcp/', status: 'live' },
       { label: 'Verify integrity', href: '/docs/guides/verify/', status: 'live' },
       { label: 'Audit ledger & telemetry', href: '/docs/guides/audit/', status: 'live' },
