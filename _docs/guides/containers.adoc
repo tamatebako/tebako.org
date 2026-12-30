@@ -50,7 +50,7 @@ identically when a daemon is acceptable.
 # Podman (rootless). Docker: identical flags, with
 # --security-opt no-new-privileges:true instead of no-new-privileges.
 podman run --rm \
-  --read-only --tmpfs /tmp --tmpfs /run \
+  --read-only --tmpfs /tmp:rw,exec --tmpfs /run \
   --user 65534:65534 --cap-drop=ALL \
   --security-opt no-new-privileges \
   --network none \
@@ -65,7 +65,10 @@ What each flag buys:
 
 * `--read-only` + tmpfs — the package mounts its images in memory and
   never writes beside itself; only `TEBAKO_HOME` (journal, locks, tmp)
-  needs to be writable.
+  needs to be writable. Keep `exec` on `/tmp` (`--tmpfs /tmp:rw,exec`):
+  the runtime launcher materializes the interpreter under its exec
+  directory (`/tmp/tebako-exec-*` by default) and executes it, and
+  Docker's tmpfs defaults to `noexec`.
 * `--user 65534:65534 --cap-drop=ALL --security-opt no-new-privileges` —
   no root, no ambient capabilities, no privilege gain inside the
   container; tebako needs none of them.
