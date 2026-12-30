@@ -35,6 +35,47 @@ features, including simplified deployment, enhanced security, and consistent
 application performance across different environments.
 
 
+== What "supporting a Ruby version" means
+
+A packaged application carries its own Ruby interpreter, so adding a Ruby
+version to Tebako is not a runtime switch: it means the patched static build
+of that interpreter compiles on every target platform, the patch set applies
+to its source tree, native extensions build against it, and the packaged
+image runs with it. Tebako builds the target Ruby from source, so a new
+release line has to be validated end to end before it can be offered as a
+packaging target.
+
+v0.8.0 adds Ruby 3.3.3 and 3.3.4 to that set, on Ubuntu, Alpine, macOS and
+Windows. A package built against Ruby 3.3 carries the interpreter inside it:
+the machine that runs the package does not need Ruby installed, and does not
+need to match the Ruby version the developer used.
+
+== How a version lands in Tebako
+
+A new Ruby version arrives through the same path as any other: the target
+Ruby source is fetched, the Tebako patches are applied, the interpreter is
+built with static libraries, and the packaging tests run against the new
+build on each platform. Until that passes, the version is not offered as a
+target. When it does, the daily packaging commands do not change — the
+version is a value given to the press command, and the package it produces
+carries that interpreter.
+
+This is why Tebako releases that add a Ruby version mention the exact patch
+levels: 3.3.3 and 3.3.4 here. The patch level is the interpreter that ends
+up inside the package, so it is part of the package's identity rather than
+an implementation detail.
+
+== Platforms and builds
+
+The release covers Ubuntu and other glibc-based Linux distributions, Alpine
+Linux with musl, macOS and Windows. On Linux the interpreter is linked
+statically so the package does not rely on the target's Ruby or on a shared
+library the target may not have; the `--patchelf` option extends forward
+compatibility for older glibc builds. On macOS and Windows the same static
+build model applies, with the platform's own toolchain. The result is one
+executable per platform, pressed on that platform, carrying the same
+application.
+
 == A short recap of Tebako
 
 Tebako is a specialized tool designed to streamline the deployment of Ruby
@@ -63,6 +104,22 @@ on different operating systems, including Ubuntu, Alpine, macOS, and Windows.
 This allows you to deploy your Ruby application consistently across various
 environments, without worrying about platform-specific dependencies.
 
+
+== Where the package runs
+
+The same release lists the platforms a Ruby 3.3 package can be built for:
+Ubuntu and other glibc-based Linux distributions, Alpine Linux with musl,
+macOS, and Windows. The Linux and macOS targets ship a statically linked
+interpreter in a DwarFS image; the Windows target uses the MinGW `ucrt64`
+toolchain. The platform matrix is what makes the single-file promise hold:
+the user picks the executable that matches the machine, and everything else
+travels inside it.
+
+Upgrading is a re-press. The Tebako gem is updated with `gem install tebako`,
+and a package built against a new Ruby version is produced by pressing the
+application with that target. Existing packages keep the interpreter they
+were built with — they are self-contained by construction, so a Ruby release
+does not change them until the application is pressed again.
 
 == Contact information
 

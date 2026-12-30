@@ -30,6 +30,24 @@ ____
 one Ruby application => one Tebako image
 ____
 
+== What Tebako packages
+
+Tebako takes a Ruby application — a script, a bundled project, a gem or a
+gem's source — and packages it with its runtime into a single executable.
+The executable carries a patched, statically linked Ruby interpreter and an
+embedded, read-only, highly compressed DwarFS filesystem containing the
+application, its gems and its prebuilt native extensions. The interpreter's
+IO calls are routed to the DwarFS access layer instead of the host
+filesystem, so the program reads its files out of the image in place: no
+mount, no extraction to disk, no Ruby installation on the target machine.
+
+On the build machine, a host Ruby runs the Tebako gem; the target Ruby is
+built from source with static libraries and patches, and the application is
+installed into a pristine tree before the image is packed. That model
+already worked on Linux and macOS, and Windows is the platform where it
+needed the most work: the toolchain, the static libraries and the build
+scripts all differ from the Unix family.
+
 == Windows support at v0.6.0
 
 Prior to v0.6.0, Tebako supported packaging for the platforms:
@@ -47,6 +65,39 @@ As of today, Tebako officially supports the following platforms:
 * macOS platforms
 * Windows 2019, Windows 2022 targets using MinGW `ucrt64` toolchain
 
+
+== What v0.6.0 is, and is not
+
+Windows support in v0.6.0 is real but deliberately bounded, and the release
+notes say so. Only Ruby 3.1.4 is supported on Windows at this point. Gems
+whose native extensions use advanced or non-standard build systems are not
+supported yet; known examples include `libmspack` and `seven_zip_ruby`. The
+Windows target is the MinGW `ucrt64` toolchain on Windows 2019 and Windows
+2022, not the MSVC line. Those limits are the edge of what the release
+tested, not a hidden condition: the release names the two gems it knows do
+not build, and says the list will be updated as further cases are found.
+
+What the release does establish is that the packaging model carries to
+Windows at all. A packaged application runs without a Ruby installation on
+the machine, without a package manager, and without a separate runtime
+directory: the executable is the application.
+
+== What a Windows package is
+
+A Windows package is a single `.exe` that runs the application without a
+Ruby installation on the machine. It carries the same two pieces as the
+packages on the other platforms: the patched, statically linked Ruby
+interpreter and an embedded DwarFS filesystem holding the application, its
+gems and any prebuilt native extensions. The interpreter reads its files out
+of the embedded image, so the user does not unpack an archive or install a
+prerequisite: the `.exe` is the program.
+
+The difference is the build side. On Windows the target Ruby is built with
+the MinGW `ucrt64` toolchain, and the packaging machine needs RubyInstaller's
+development environment plus the MSYS2 packages that provide the build
+tools and static libraries. That is the same arrangement the Linux and macOS
+builds use — a host Ruby drives the build, the target Ruby is compiled and
+packed — adapted to the Windows toolchain.
 
 == Trying out Tebako on Windows
 
@@ -67,6 +118,12 @@ pacman -S git tar bison flex toolchain make cmake
 
 gem install tebako
 ----
+
+The commands set up the MSYS2/UCRT64 environment and install the build
+tools and libraries Tebako needs to compile the target Ruby: a C/C++
+toolchain, CMake, bison and flex, Boost, fmt and glog, libyaml and the rest
+of the static dependencies. The first setup is the long part; once it is
+done, packaging is a one-line `tebako press`.
 
 == Current limitations
 
