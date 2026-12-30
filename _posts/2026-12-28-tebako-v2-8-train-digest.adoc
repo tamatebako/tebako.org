@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "tebako v2.8.9 to v2.8.103: the interpreter line becomes the unit of a tebako release"
+title:  "tebako v2.8.2 to v2.8.112: operability, interpreter lines and the air-gap release"
 date:   2026-12-28 12:00:00 +0800
 categories:
   - tebako
@@ -12,36 +12,52 @@ author:
   social_links:
     - https://github.com/tamatebako
 excerpt: >-
-  Between v2.8.9 and v2.8.103 the 2.8 line made the interpreter line the
-  unit of a tebako release: one payload version can ship per interpreter
-  line, a slice binds to the line it was built against, and the runtime
-  library carries that line onto every host the project serves. The same
-  span repaired the reader that fetches the registry listing the lines,
-  the boot path under a deny jail, and the bun line that reaches every
-  POSIX host — and this digest carries the per-version record of the
-  releases between, from the composition spectrum of v2.8.28 to the shim
-  claim of v2.8.78.
+  Between v2.8.2 and v2.8.112 the 2.8 line moved from operability — a
+  doctor verb, the corporate-network trust bridge, offline bundles and
+  per-platform releases — to making the interpreter line the unit of a
+  tebako release: one payload version can ship per interpreter line, a
+  slice binds to the line it was built against, and the runtime library
+  carries that line onto every host the project serves. The span repaired
+  the reader that fetches the registry listing the lines, the boot path
+  under a deny jail, and the bun line that reaches every POSIX host, and
+  closed with v2.8.111 (Ruby's JIT on by default, a release index that is
+  the release) and v2.8.112 (air-gap profiles, completion certificates, a
+  compliance plane, and a gateway for agents) — with the per-version
+  record of the releases between.
 ---
 
-= tebako v2.8.9 to v2.8.103: the interpreter line becomes the unit of a tebako release
+= tebako v2.8.2 to v2.8.112: operability, interpreter lines and the air-gap release
 
-Tebako v2.8.9 shipped on 2026-09-17 and tebako v2.8.103 on 2026-12-14.
-Between them the 2.8 line made the interpreter line a thing a payload
-names: one payload version can ship per interpreter line, a slice binds to
-the line it was built against, and the runtime library carries that line
-onto every host the project serves. The same span repaired the two places
-where the line's machinery met the host — the reader that fetches the
-registry listing the lines, and the boot path taken under a deny jail.
+Tebako v2.8.2 shipped on 2026-09-13 and tebako v2.8.112 on 2026-12-30.
+The span opened with the operability release: a `tebako doctor` verb that
+diagnoses a machine in five sections, a trust bridge that honors a
+corporate proxy's CA without a rebuild, offline bundles with signed
+system installers, and a release pipeline that ships per platform. From
+v2.8.9 it made the interpreter line a thing a payload names: one payload
+version can ship per interpreter line, a slice binds to the line it was
+built against, and the runtime library carries that line onto every host
+the project serves. The same span repaired the two places where the
+line's machinery met the host — the reader that fetches the registry
+listing the lines, and the boot path taken under a deny jail.
 
-The releases in between are recorded version by version further down:
-v2.8.28's composition spectrum, the entrypoint and syscall repairs of
-v2.8.62 through v2.8.64, the offline bundle of v2.8.74, the launch-time
-scan of v2.8.76, the helper directory of v2.8.79, and the shim claim of
-v2.8.78. Around them the
+The span closes with two releases that widen what a tebako release
+carries. v2.8.111 turns the matching Ruby JIT compiler on by default in
+every loader, replaces the aggregate release index with per-asset signed
+sidecars, and fixes nested-package boot. v2.8.112 is the air-gap release:
+declarative profiles that travel inside the bundle, signed completion
+certificates, an offline compliance plane, a stdio MCP gateway for agents,
+and a kernel-hardened jail tier.
+
+The releases in the span are recorded version by version further down:
+v2.8.2's operability release, v2.8.28's composition spectrum, the
+entrypoint and syscall repairs of v2.8.62 through v2.8.64, the offline
+bundle of v2.8.74, the launch-time scan of v2.8.76, the helper directory
+of v2.8.79, the shim claim of v2.8.78, and the two releases that close
+the span, v2.8.111 and v2.8.112. Around them the
 https://github.com/tamatebako/tebako/releases[release list] lists every
 version, the
-https://github.com/tamatebako/tebako/compare/v2.8.9...v2.8.103[compare
-view from v2.8.9 to v2.8.103] shows the code delta of the whole span, and
+https://github.com/tamatebako/tebako/compare/v2.8.2...v2.8.112[compare
+view from v2.8.2 to v2.8.112] shows the code delta of the whole span, and
 the closing list names the feature articles written across it.
 
 == One payload, more than one interpreter line
@@ -211,10 +227,138 @@ declares a preload shim no longer dies under a deny jail at boot.
 
 == The rest of the line, version by version
 
-Eight releases between v2.8.28 and v2.8.79 each carry one subject worth
-recording in full, and the records below are where those subjects now
-live. Each is anchored at the version it names, so a link to any of the
-folded per-version posts lands on its own record.
+Eleven releases — v2.8.2 that opens the span, eight between v2.8.28 and
+v2.8.79, and the two that close it, v2.8.111 and v2.8.112 — each carry
+one subject worth recording in full, and the records below are where
+those subjects now live. Each is anchored at the version it names, so a
+link to any of the folded per-version posts lands on its own record.
+
+[[v2-8-2]]
+=== v2.8.2: doctor, the corporate-network trust bridge, offline bundles, and per-platform releases
+
+tebako v2.8.2 has shipped. The theme is operability: most of what shipped is
+about the days after install — diagnosing a machine, living behind a
+corporate proxy, distributing to machines with no network, and (for
+payload publishers) a release pipeline that no longer wedges itself.
+(v2.8.2 supersedes v2.8.0 and v2.8.1, whose tag runs hit five
+first-contact bugs in the brand-new installer legs — code that only a
+tag had ever exercised; the fixes are part of this release.)
+
+=== `tebako doctor`: one verb, five sections, named verdicts
+
+The doctor verb is the first command to run when anything misbehaves:
+
+[source,console]
+----
+$ tebako doctor
+store      ok   3 runtimes, 5 payloads, locks healthy
+dispatch   ok   4 shims resolve, PATH contains ~/.tebako/shims
+network    ok   registry endpoints reachable
+trust      note 1 unsigned payload (metanorma 1.16.8) — allowed, journaled
+registries ok   2 registries fresh
+no problems found
+----
+
+Every line is a named verdict — `ok`, `note`, or `problem` — and the
+exit code is 0 for healthy, 1 with a problem count, so it scripts
+cleanly into CI preflight. `tebako doctor --json` prints the same report
+as a machine-readable document. The dispatch section is the shim layer's
+own diagnostics rendered in place; the store, network, and trust planes
+are the CLI's. The verb is read-only end to end: doctor never repairs;
+it reports.
+
+=== The trust bridge: your proxy's CA, honored without a rebuild
+
+The most common enterprise failure used to be a TLS interception wall:
+the corporate proxy re-signs everything, the payload's embedded root
+store does not know the proxy's CA, and every fetch inside the payload
+dies with a certificate error. The answer used to be a custom runtime
+build; it no longer is.
+
+A payload can now declare `network: tls_roots: platform` (or the user
+sets `TEBAKO_TLS_PLATFORM_ROOTS=1`), and the runtime driver merges the
+image's bundled roots with the operating system's own trust store —
+Keychain on macOS, the Windows certificate store, the system bundle on
+Linux — into one verified bundle, exported to the interpreter the way
+its TLS stack expects it. Ruby's openssl honors `SSL_CERT_FILE`; the
+JVM gets the append it understands
+(`-Djavax.net.ssl.trustStoreType=Windows-ROOT` on Windows). The merge
+happens once, at boot, in-process; nothing is fetched, nothing shells
+out, and the default stays the hermetic image roots — this is opt-in
+per payload and per machine.
+
+The full recipe is the
+link:/docs/guides/enterprise-networks/[enterprise networks guide].
+
+=== Offline bundles and signed system installers
+
+Two distribution shapes serve machines that never touch the network,
+or that should not have to:
+
+*`tebako bundle`* assembles a payload's whole dependency closure —
+payloads, runtimes, registry registrations, preferences — into one
+directory, optionally as a tarball. Copy it to the target, install from
+it, run. It draws from the local store and refuses a partial closure by
+name, so an incomplete bundle fails on the packager's desk, not the
+user's:
+
+[source,console]
+----
+$ tebako bundle metanorma --output ./mn-bundle --archive tar.gz
+bundled metanorma 1.16.9 -> ./mn-bundle/metanorma-1.16.9-macos-arm64.tar.gz
+----
+
+*The release page now carries signed system installers* — an MSI on
+Windows and a pkg on macOS — alongside the tarballs and the shell
+installer. The MSI is Azure Trusted Signing-backed, the pkg is
+Developer ID-signed and notarized; both install the same four binaries
+the other channels do.
+
+=== Releases ship per platform now
+
+This change is for payload publishers, and for everyone who has watched
+a release sit unpublished because one architecture's build machine
+failed.
+
+The old pipeline had a rendezvous: every platform leg finished, then a
+final pass aggregated their artifacts into shared index files and
+re-uploaded them. Two consequences followed: one broken leg blocked every
+platform, and the aggregation pass had to mutate published assets —
+hence the delete-then-replace wedge, in which a re-uploaded name trips
+the forge's immutability rules and the release dies at the finish line.
+
+The rendezvous is gone. Each platform leg publishes exactly the assets
+it owns — the payload, its checksum sidecar, a small manifest shard —
+each signed in the same invocation, each written once and never
+mutated. The index consumers need is derived from the release's own
+asset listing plus the shards, not stored as a shared file. A broken
+leg now blocks that leg. The rest of the matrix ships.
+
+The user-visible half is in this release: the shim and bootstrap read
+the per-platform shards first and fall back to the old monolithic
+indexes, so older releases keep working untouched. Publishers also gain
+a loud withdrawal mechanism — a yanked version is marked in the
+registry and refused by name, instead of vanishing silently.
+
+=== Also in this release
+
+* Registries are platform-conditioned: a registry row can declare which
+  triplets it serves, and dispatch skips rows that cannot run on the
+  local platform. A stale registry cache now serves with a warning
+  instead of failing closed when the refresh cannot complete.
+* Variant-suffixed versions (say, a build against a newer interpreter
+  line) sort below their plain sibling — the plain release stays the
+  default; the variant is an explicit choice.
+* `tebako press` consumes the signed runtime factory line by default.
+
+To adopt v2.8.2, upgrade the CLI and run `tebako doctor` to confirm the
+upgrade took. A payload behind a TLS-intercepting proxy declares
+`network: tls_roots: platform` (or the user sets
+`TEBAKO_TLS_PLATFORM_ROOTS=1`) to merge the operating system's trust store
+into the runtime's bundle, and an offline site uses `tebako bundle` to
+carry a payload's whole dependency closure in one directory or tarball.
+The full verification story is in the
+link:/blog/2026-09-10-tebako-v2-trust-chain-live/[trust chain post].
 
 [[v2-8-28]]
 === v2.8.28: one composition spectrum — fat, lean, and everything between
@@ -656,6 +800,264 @@ spawn half has its own feature article,
 link:/blog/2026-11-12-tebako-v2-8-78-spawn-stays-in-jail/[the spawn that
 stays in the jail, and the PATH that asks first].
 
+[[v2-8-111]]
+=== v2.8.111: Ruby's JIT on by default, a release index that is the release, and nested packages that boot cleanly
+
+
+Release v2.8.111 is published. It makes the right Ruby JIT compiler the
+default when a package starts, replaces the aggregate release index with
+per-asset signed sidecars, and fixes the nested-package boot on Linux.
+The release also moves the default runtime line to 0.18.0 with Ruby
+4.1.0 and lands three pieces of supply-chain and platform groundwork.
+
+=== Ruby's JIT compilers, on by default
+
+Upstream Ruby 4.1 compiles YJIT and ZJIT into the interpreter on POSIX
+platforms, but leaves both idle until you turn one on. Most people never
+pass the flag, so most packaged applications ran without the compiler
+that was already inside the interpreter. Starting with v2.8.111, every
+tebako loader — a pressed package, a managed shim, or `tebako run ruby` —
+selects the compiler that matches the interpreter line:
+
+[cols="1,1,1"]
+|===
+| Runtime line | Default | Handoff variable
+
+| Ruby 4.1 and later
+| ZJIT
+| `RUBY_ZJIT_ENABLE=1`
+
+| Ruby 3.1 through 4.0
+| YJIT
+| `RUBY_YJIT_ENABLE=1`
+
+| Ruby 3.0 and earlier, Windows, other languages
+| none
+| —
+|===
+
+Nothing compiles on your machine. Ruby's build only includes the JIT
+compilers when a Rust toolchain is present at compile time, and the
+runtime factory builds every runtime with its own pinned toolchain. The
+published runtime carries both compilers as ordinary interpreter code,
+and it needs no Rust, no compiler, and no download at run time.
+
+The default is a default, not a mandate. Explicit choices always win:
+
+[source,console]
+----
+$ RUBY_ZJIT_ENABLE=0 ./myapp                 # turn the JIT off
+$ RUBYOPT=--disable=jit ./myapp             # turn it off for either line
+$ RUBY_YJIT_ENABLE=1 ./myapp                # Ruby 4.1: choose YJIT instead
+$ tebako run ruby --disable=jit -e 'p 1'    # runtime-own surface: same switches
+----
+
+A payload author can set the same variables in the slice manifest's
+`interp_env` map, so a slice ships its intended default while the person
+running it keeps the final word. Nested packages do not conflict over the
+value: a loader-supplied default carries a marker, and an inner package
+replaces it with its own line's choice.
+
+One path keeps upstream's convention: launching a runtime executable
+directly, with `TEBAKO_RUNTIME_IMAGE` set and no loader in front, starts
+the interpreter the way upstream does. JIT stays off there until you ask
+for it. Use a pressed package, a shim, or `tebako run ruby` to get the
+default.
+
+The new [Ruby JIT guide](/docs/guides/ruby-jit/) explains every switch,
+what each line supports, and how to check what is active.
+
+=== A release index that is the release itself
+
+Every tebako release through v2.8.110 published two aggregate files:
+`SHA256SUMS` and `manifest.json`. Both had to be composed after every
+platform finished, signed in one place, and uploaded last, and GitHub
+releases do not allow replacing an uploaded asset cleanly. A retry or a
+parallel publish could therefore leave a release whose index disagreed
+with its own assets.
+
+Starting with v2.8.111, the release index is the published asset set. Each
+asset carries its own `<asset>.sha256` sidecar, written once, alongside
+its `.asc` and `.pqc.asc` signatures, and every consumer resolves an
+asset through that sidecar. The aggregate `SHA256SUMS` and `manifest.json`
+files are retired, and a release-time guard fails any release that puts
+one back or ships an asset without its sidecar. The same rule applies to
+the runtime and tool releases that follow.
+
+=== Nested packages boot cleanly on every platform
+
+A pressed package spawned from inside another pressed package inherited
+the outer runtime's mount table and preload shim through the environment.
+On Linux the inner interpreter booted on top of the outer mounts and
+crashed before its own code ran. The bootstrap now removes the outer
+runtime's namespace before applying its own handoff, keeping only
+`TEBAKO_HOME` and `TEBAKO_OFFLINE`. The acceptance fixture that
+reproduces the sequence ships in the same release
+(https://github.com/tamatebako/tebako/issues/1304[tebako#1304]).
+
+=== Default runtime 0.18.0 and Ruby 4.1.0
+
+The product resolves the 0.18.0 runtime line by default, with Ruby 4.1.0
+as the current interpreter. Press a payload against the line with the
+ruby selector, or let a requirement resolve it:
+
+[source,console]
+----
+$ tebako press -R 4.1.0 --root . -p myapp
+$ tebako install ruby
+----
+
+=== Groundwork in the same release
+
+* **WASI foundation.** The `wasm32-wasi` platform axis, a LimniFS-only
+  `tfs` build for `wasm32-wasip1`, explicit caller open-flag translation
+  at the VFS boundary, and the wasm bootstrap contract layer
+  (https://github.com/tamatebako/tebako/issues/1309[tebako#1309]).
+* **Keyless CI signing design.** The OIDC-backed signing exchange: a
+  self-operated authority verifies each job's GitHub Actions token and
+  returns the same detached signatures the verifier already trusts,
+  leaving the verifier and the bootstrap untouched
+  (https://github.com/tamatebako/tebako/issues/1276[tebako#1276]).
+* **Witness verification hardening.** The registry ledger gains the
+  leading-gap law, empty-tree consistency rules, and a public-log
+  evidence runbook (https://github.com/tamatebako/tebako/issues/1272[tebako#1272],
+  https://github.com/tamatebako/tebako/issues/1295[tebako#1295]).
+
+To adopt v2.8.111, upgrade the CLI and re-press payloads: a pressed
+package embeds its bootstrap at press time, so the JIT default and the
+nested-package fix reach it only on the next press. The
+https://github.com/tamatebako/tebako/releases/tag/v2.8.111[product
+release] lists the assets, each with its own `.sha256` sidecar.
+
+[[v2-8-112]]
+=== v2.8.112: an air-gap release — profiles, completion certificates, a compliance plane, and a gateway for agents
+
+
+Release v2.8.112 is published. It is the first tebako release aimed at
+the whole delivery question rather than the packaging question alone:
+pre-packaging configuration that travels inside the bundle, a signed
+answer to a receiving authority's checklist, and a compliance bundle that
+verifies with no network at all. Around that it lands the pieces an
+agent-first deployment needs — an MCP stdio gateway, bounded invocation,
+a structured audit ledger — and the pieces an operator needs: a
+kernel-hardened jail tier, a container recipe, OCI attachments, and a
+benchmark harness.
+
+=== Pre-packaging configuration that travels with the bundle
+
+An air-gapped site cannot fetch a certificate authority, a mirror, or a
+policy at install time — and it should not have to edit files after
+delivery. A declarative profile is the answer:
+
+[source,yaml]
+----
+schema_version: 1
+id: org-airgap
+environment:
+  LANG: en_US.UTF-8
+trust:
+  extra_ca: [corp-root.pem]
+  anchors: ["<40 or 64 hex fingerprint>"]
+jail: deny;...
+files:
+  - path: etc/myapp.conf
+    mode: "0600"
+registries:
+  - tfs+file:///srv/mirror
+----
+
+`tebako profile validate` checks the file fail-closed and names the field
+it refuses. `tebako bundle create --profile` stages the profile, its
+files, the CA PEMs and the anchor pins inside the bundle and renders the
+applied `config.yaml`; `tebako bundle verify --profile-report` proves the
+staged bytes still match the manifest; `tebako bundle install` applies
+modes, CAs and anchors atomically, offline, and journals
+`event=profile-applied`. The shim then exports the profile's environment
+defaults (operator environment and explicit per-tool settings still win)
+and composes the profile jail with the payload's own request — strictly,
+never less.
+
+=== A signed answer to the receiving authority's checklist
+
+A government receiving station does not want a README; it wants an
+artifact that says, in a checkable form, that every required item is
+present. A checklist names the checks — bundle integrity, both signature
+arms, pinned trust, SBOM, advisory freshness, provenance, reproducibility
+verdict, profile digest, jail policy, required files, locales, licences,
+forbidden binaries — and
+
+[source,console]
+----
+$ tebako bundle attest app-bundle.tar.gz \
+    --checklist templates/checklists/govt.yaml \
+    --out app-completion
+$ tebako completion verify app-completion.tar.gz --anchors signer.pub
+----
+
+produces `completion.json`, a deterministic `COMPLETION.txt` (and HTML),
+the evidence copies with per-asset `.sha256` sidecars, and classical plus
+post-quantum signatures. Any missing or invalid item fails closed with
+every finding named (exit 83); the verifier runs offline with no store, no
+home and no network. The guide is
+link:/docs/guides/airgap/[air-gapped distribution], and the reference
+checklist ships in the repository as `templates/checklists/govt.yaml`.
+
+=== The compliance plane, offline
+
+`tebako compliance bundle` assembles a CycloneDX SBOM, provenance, an
+advisory snapshot and OpenVEX into one signed artifact; `tebako compliance
+verify` validates it with no network. The resolvers now understand
+signed quarantine and yank row states and map them to VEX, so a withdrawn
+version is refused by name rather than discovered at run time. The audit
+ledger gained structured per-call events, JSONL export and OTLP delivery,
+and a durable verdict verifier that checks the signed evidence a CI lane
+published without asking anyone to trust a run log.
+
+=== The agent substrate
+
+`tebako mcp` is a stdio MCP gateway over the installed shims: an agent
+harness discovers tools, calls them, and every call lands in the journal.
+The daily surface grew with it — `tebako init` writes an editable
+Tebakofile from a detected project, `tebako which <command>` explains
+what a name resolves to, `tebako init-shell` puts the shims on PATH,
+`tebako completions` covers the shell, and `tebako doctor` reports the
+store, dispatch, network, trust and registry health. The
+link:/docs/guides/agent-cookbook/[agent tool cookbook] lists the
+one-liners, and `docs/agent-cookbook.md` in the repository is its source
+of truth.
+
+=== Hardened jail, and the container as the outer sandbox
+
+The jail gained an additive kernel tier: `hardened` (or `hardened=kernel`)
+arms Landlock and a seccomp-bpf filter in the driver on Linux, on top of
+the cooperative preload enforcement — and composition is monotone, so a
+payload cannot weaken what the operator asked for. On every platform the
+link:/docs/guides/containers/[container jail guide] documents the
+hardened Docker and Podman profile: read-only root, all capabilities
+dropped, `no-new-privileges`, no network, pids/memory/CPU limits, a
+writable `TEBAKO_HOME`, and base images matched to the runtime line by
+libc — `debian:12` or `distroless/cc-debian12` for `linux-gnu`,
+`alpine:3.21` for `linux-musl`. No daemon, no FUSE and no capability is
+needed.
+
+=== Registries, OCI and the machine
+
+A signed static registry index can be served from any object store or CDN
+(a Cloudflare-compatible deployment is documented), and OCI distribution
+gained a loopback TLS / internal-CA acceptance path plus additive
+SBOM/provenance/VEX attachments that mirror the signatures. `tebako
+press` now reads lockfiles first across ecosystems, omnizip replaced the
+last TAR/zstd/gzip code in the TFS reader, and a controlled cross-system
+benchmark harness with a signed report runs in CI so the numbers can be
+reproduced rather than claimed.
+
+To adopt v2.8.112, upgrade the CLI and re-press payloads to pick up the
+new loader and the hardened jail tier. Existing bundles stay valid; a
+bundle that carries a profile is a new, additive shape, and `bundle
+verify` reads both. The
+https://github.com/tamatebako/tebako/releases/tag/v2.8.112[product
+release] lists the assets.
+
 == What to adopt from this span
 
 Tebako CLI 2.8.102 and older cannot read the official aggregate registry.
@@ -691,6 +1093,28 @@ gets the v2.8.74 notices: a registration that will shadow an existing
 command says so, and a claim that should no longer be there can be
 removed by name.
 
+Three more adoptions close the span. An operator of a v2.8.1 or older
+install upgrades and runs `tebako doctor`, which reports five named
+verdicts — `ok`, `note` or `problem` — and exits `1` on a problem so it
+scripts into CI preflight; a payload behind a TLS-intercepting proxy
+declares `network: tls_roots: platform` rather than carrying a custom
+runtime build, and an offline site carries the dependency closure with
+`tebako bundle`. Anyone who ships Ruby payloads
+re-presses to pick up the v2.8.111 JIT default — ZJIT on Ruby 4.1 and
+later, YJIT on Ruby 3.1 through 4.0, with explicit `RUBY_ZJIT_ENABLE`,
+`RUBY_YJIT_ENABLE` and `RUBYOPT` settings always winning — and to get
+the nested-package boot fix on Linux. The v2.8.111 release also retires
+the aggregate `SHA256SUMS` and `manifest.json` files: every asset now
+carries its own `<asset>.sha256` sidecar beside its `.asc` and `.pqc.asc`
+signatures, and a release-time guard fails any release that ships an
+asset without one. An air-gapped site moves to v2.8.112:
+`tebako profile validate` checks a declarative profile fail-closed,
+`tebako bundle create --profile` stages it inside the bundle,
+`tebako bundle attest` answers a checklist with a signed completion
+certificate, and `tebako compliance bundle` assembles an SBOM,
+provenance, an advisory snapshot and OpenVEX into one artifact that
+verifies offline.
+
 == Where to verify
 
 The v2.8.103 release listing runs to 300 assets; every released part
@@ -701,15 +1125,18 @@ or `tebako-pkg verify`, and the attestation check — is on the
 link:/docs/reference/trust-anchor/[trust-anchor page] under "Verifying
 what you downloaded".
 
-The compare view from v2.8.9 to v2.8.103 covers the span:
-https://github.com/tamatebako/tebako/compare/v2.8.9...v2.8.103. Each of
-the two versions has its own view,
-https://github.com/tamatebako/tebako/compare/v2.8.8...v2.8.9[v2.8.8 to
-v2.8.9] and
-https://github.com/tamatebako/tebako/compare/v2.8.102...v2.8.103[v2.8.102
-to v2.8.103], and the
+The compare view from v2.8.2 to v2.8.112 covers the span:
+https://github.com/tamatebako/tebako/compare/v2.8.2...v2.8.112. The two
+ends have their own views,
+https://github.com/tamatebako/tebako/compare/v2.8.1...v2.8.2[v2.8.1 to
+v2.8.2] and
+https://github.com/tamatebako/tebako/compare/v2.8.111...v2.8.112[v2.8.111
+to v2.8.112], and the
 https://github.com/tamatebako/tebako/releases[release list] is the
-per-version record of the whole line.
+per-version record of the whole line. v2.8.111's release is
+https://github.com/tamatebako/tebako/releases/tag/v2.8.111[here] and
+v2.8.112's is
+https://github.com/tamatebako/tebako/releases/tag/v2.8.112[here].
 
 == Versions in this span
 
@@ -720,6 +1147,10 @@ release dates.
 [cols="1,1,3",options="header"]
 |===
 | Version | Date | Headline change
+
+| <<v2-8-2,v2.8.2>>
+| 2026-09-13
+| doctor, the corporate-network trust bridge, offline bundles, and per-platform releases
 
 | [[v2-8-9]]https://github.com/tamatebako/tebako/releases/tag/v2.8.9[v2.8.9]
 | 2026-09-17
@@ -784,4 +1215,12 @@ release dates.
 | [[v2-8-103]]https://github.com/tamatebako/tebako/releases/tag/v2.8.103[v2.8.103]
 | 2026-12-14
 | a registry over one megabyte reads again, a deny jail no longer blocks the boot, and bun runs on every POSIX host
+
+| <<v2-8-111,v2.8.111>>
+| 2026-12-26
+| Ruby's JIT on by default, a release index that is the release, and nested packages that boot cleanly
+
+| <<v2-8-112,v2.8.112>>
+| 2026-12-30
+| an air-gap release: profiles, completion certificates, a compliance plane, and a gateway for agents
 |===
