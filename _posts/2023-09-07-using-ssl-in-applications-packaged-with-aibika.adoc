@@ -162,6 +162,52 @@ Another, more "traditional", option would be to create an OpenSSL configuration
 `OpenURI`, `URI`, `Net::HTTP` down to the OpenSSL instance.
 
 
+== Why the packaged program cannot find certificates
+
+Aibika's stub extracts the Ruby interpreter and the application into a
+temporary directory whose layout mirrors a Ruby installation, then runs the
+program from there. The virtual environment is isolated from the host by
+design: the packaged `openssl` gem looks for its trust store relative to its
+own installation prefix, and in the package that prefix is the temporary
+directory, not the host's Ruby installation. The root certificates live on
+the host — in the Windows certificate store, or in the `cacert.pem` that came
+with the host Ruby — and the packaged process has no reason to look there.
+
+The error is the one OpenSSL gives when it finds no issuer for the chain:
+`certificate verify failed (unable to get local issuer certificate)`. Nothing
+is wrong with the TLS library or with the network; the process simply has no
+root to anchor the verification.
+
+== Option 2: use the host's trust store
+
+The second approach leaves the certificates where the host keeps them and
+tells the packaged program where to find them. That fits a deployment where
+the machine's trust policy is the authority — an enterprise whose proxy
+re-signs traffic with its own CA puts that CA in the operating system's
+store, and the packaged application should follow it. The mechanism is the
+one Ruby's OpenSSL already understands: `SSL_CERT_FILE` points at a PEM
+bundle and `SSL_CERT_DIR` at a directory of hashed certificates. Setting
+either in the environment before the program starts is enough for the
+packaged `openssl` to use it in place of its compiled-in default.
+
+The trade is the opposite of the bundled-certificate route. The trust set now
+varies from machine to machine, which is what an enterprise policy wants and
+what a portable single file does not. A host with an outdated or missing
+store produces exactly the same failure the package started with — only now
+the cause is the host, not the packaging.
+
+== Choosing between the two
+
+If the goal is a self-contained executable with no external dependencies,
+bundle the CA file. It pins the trust set inside the package, makes the
+package behave identically on every machine, and keeps the promise of the
+packaging tool. The cost is maintenance: the bundled file has to be refreshed
+when the root program changes, and the packager owns that update. If the goal
+is to follow the machine's trust policy — a corporate CA, an internal
+mirror — use the host store and treat the certificate path as configuration
+supplied by the environment. Most applications that talk to public HTTPS
+endpoints in a packaged form take the first route.
+
 == Conclusion
 
 While Aibika does its best to ensure that each image contains all the files

@@ -65,6 +65,44 @@ Benefits of this "gems first" workflow:
 - Clear audit trail for each release
 - Proper dependency resolution during packaging
 
+== What the runner list actually says
+
+The confusion about macOS Intel is understandable: GitHub's hosted runner
+names do not track the macOS marketing version a reader might expect.
+`macos-13` is the x86_64 macOS runner, and it is available to public and
+private repositories alike; the ARM runners are the `macos-14` and later
+names. The Tebako documentation already covered this, and the
+link:https://github.com/tamatebako/tebako-samples[tebako-samples] repository
+carries a workflow file for the `macos-13` job that builds a package and
+uploads it as an artifact. Copying that workflow is the whole setup: no
+physical machine, no local macOS installation and no hand-maintained build
+host.
+
+For anyone maintaining a cross-platform release, the practical advice is to
+check the runner list in GitHub's documentation before assuming a platform
+is missing. A hosted runner that exists is cheaper than a build machine in a
+closet, and it is updated by the provider rather than by whoever last
+touched the machine.
+
+== Why "gems first" is the intended order
+
+The sequence is not a limitation of Tebako; it is the release discipline the
+project follows itself. Metanorma, the project Tebako was first built for,
+releases its gems to RubyGems and then builds the Tebako packages from those
+released gems. The binary distribution is therefore built from exactly the
+same source that a user would install with `gem install`, and the versions
+match by construction.
+
+The benefits are worth naming. The package and the gem install the same
+functionality, so an issue report describes one product rather than two. The
+version a package carries is the version RubyGems serves, which keeps
+version tracking and the audit trail clean. Dependency resolution during
+packaging works against the published gems, the same ones a user's
+environment would resolve. And for pre-release testing, publishing a
+prerelease gem such as a `.alpha` to RubyGems before pressing the package is
+the supported path — the alternative, packaging unreleased source, would put
+a binary in the field that no registry record describes.
+
 == What Brad got right (and his contributions)
 
 Brad has opened several insightful issues and contributed fixes to Tebako:
@@ -75,6 +113,20 @@ Brad has opened several insightful issues and contributed fixes to Tebako:
 - *PR #213:* Fixed documentation typos for Windows installation
 
 His findings about Tebako's efficient binary sizes (just 14-15MB for terminalwire-exec) and cross-platform support highlight what makes Tebako special.
+
+== What a build sample looks like
+
+A minimal macOS Intel build job installs the Tebako gem, runs `tebako setup`
+once in the runner (cached between runs), presses the application for the
+x86_64 target, and uploads the resulting executable. The same shape applies
+to the other platforms: a Linux job uses a glibc or musl runner, a macOS ARM
+job uses the ARM runner, and a Windows job uses the `ucrt64` toolchain.
+Because a package is built on the platform it targets, the matrix of jobs is
+the matrix of platforms the release supports.
+
+The tebako-samples repository exists to make that matrix copyable. Its
+workflows are the reference for a first-time setup, and they are kept in
+step with the supported runners and Ruby versions.
 
 == Packaging improvements coming soon
 

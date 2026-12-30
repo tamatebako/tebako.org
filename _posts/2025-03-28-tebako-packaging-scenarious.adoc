@@ -120,6 +120,41 @@ In this case:
 * The entry point follows the same logic as in the Gem Packaging scenario
   (`<memfs root>/bin/<entry point>`).
 
+=== How the packager chooses
+
+The scenario is not a command-line option because the root folder already
+says what the application is. A directory with a `Gemfile` and no `.gemspec`
+is a bundled project; a directory with a `.gemspec` is a gem; a directory
+with both is a bundled gem's source; a directory with `.gem` files is a set
+of prebuilt gems; anything else is a script. Tebako reads the same files a
+Ruby developer would read, and applies the same Ruby commands — `bundle
+install`, `gem build`, `gem install` — inside the pristine environment.
+
+That is also why the entry point means different things in different
+scenarios. For a script or a bundled project, the entry point is a Ruby file
+in the copied root folder (`<memfs root>/local/<entry point>`). For a gem or
+a bundled gem, the entry point is one of the gem's executables, which the
+installation places in the binary folder (`<memfs root>/bin/<entry point>`).
+The packager does not guess between the two: the presence of the gem files
+selects the path.
+
+=== Where each scenario fits
+
+A simple script covers small utilities and one-file tools. A bundled project
+is the common shape for Rails, Sinatra and other applications that describe
+their dependencies with Bundler. Gem packaging builds a gem from its source
+inside the image and installs it, so the package carries a built, installed
+gem rather than a working copy. The bundled-gem scenario combines the two:
+Bundler resolves the dependencies first, then the gem is built and installed.
+Prebuilt gems cover the case where the `.gem` files already exist and only
+need installing.
+
+The scenarios are mutually exclusive by construction. A root folder with two
+or more `.gemspec` files is rejected, because the packager cannot tell which
+gem is the application. Within the prebuilt-gems scenario, the `.gem` files in
+the folder are installed in turn, and the entry point names the executable to
+run.
+
 === No Magic, Just Standard Ruby Behavior
 When asked why we do not provide an option for the user to select a
 packaging scenario, we explain that doing so would introduce potential

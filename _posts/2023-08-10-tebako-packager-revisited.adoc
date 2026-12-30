@@ -30,6 +30,12 @@ ____
 Every image contains all the files the application needs to run and has no
 dependencies other than what is included in the targeted operating system.
 
+An image is not an archive that unpacks itself. The application runs from the
+embedded filesystem in place: the interpreter reads its libraries, gems and
+source out of the image, so nothing is written to the target before the
+program starts and nothing is left behind after it exits. The only thing the
+target provides is the operating system.
+
 In fact, the Tebako algorithm is very simple.
 To create an executable package, Tebako executes five tasks:
 
@@ -93,6 +99,23 @@ These functions are split across five Tebako components and sub-components:
 require modification when running in Tebako environment (task 4, partially)
 
 |===
+
+== Two Rubies, and what each is for
+
+The table makes it plain that two Rubies take part in every build. The host
+Ruby is the one already installed on the build machine: it runs the Tebako gem
+and drives the steps. Its version requirements are deliberately loose — Tebako
+runs on Ruby 2.7 and every 3.x release. The target Ruby is the one Tebako
+fetches, patches and compiles. It must match an exact supported version
+(0.5.4 supports 2.7.7, 3.0.6, 3.1.4 and 3.2.2), because the patches apply to
+that source tree and the resulting interpreter is shipped inside the package.
+
+Keeping those two apart is also what makes the setup reusable. The expensive
+part — building the target Ruby and the DwarFS access layer with minimal
+dependencies — depends only on the platform and the target Ruby version, not
+on the application. A team sets it up once with `tebako setup`, or lets the
+first `tebako press` do it implicitly, and then every press is a short run
+over the application's own files.
 
 The description above shows that two copies of Ruby are used when creating the
 Tebako image:

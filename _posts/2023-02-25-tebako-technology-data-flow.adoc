@@ -46,6 +46,43 @@ DwarFS access layer, thus eliminating a need for fuse drivers or any other
 additional support from the operating system.
 
 
+== The problem an executable packager solves
+
+Ruby does not ship a way to hand an application to someone who is not a Ruby
+programmer. A user needs the right interpreter, RubyGems, and a build
+environment for any extension; a developer either writes installation
+instructions for every target or builds native installers for each operating
+system and, on Linux, each distribution. Container images close part of the
+gap, but they need a container runtime on the target and add a layer between
+a command and its execution.
+
+An executable packager takes the other route: one file per application, per
+platform, with everything the program needs inside it. The tools that
+attempted this before — Traveling Ruby, OCRA and ruby-packer — each solved
+part of the problem and left another part open: fixed interpreter versions,
+a Windows-only technology, or an interpreter bundled with the packager
+itself. Tebako keeps the single-file contract and lets the application
+choose its Ruby version, its gems and its native extensions, within the set
+of platforms the tool supports.
+
+== What the package is
+
+The output is a single executable binary: a patched, statically linked Ruby
+interpreter with an embedded DwarFS filesystem. DwarFS is a read-only,
+highly compressed filesystem; embedding it in the binary gives the
+application a file tree it can read at native speed without a mount, a FUSE
+driver, or any other support from the host. The interpreter's IO calls are
+rerouted to the DwarFS access layer, `libdwarfs`, which answers a call either
+from the embedded image or from the host when the path is outside it.
+
+Building that binary is where the real work sits. Ruby and the libraries it
+needs are compiled statically, so the executable has no dependency on the
+target's Ruby installation or on a package manager. The application is
+installed into a pristine source tree using the same Ruby tooling it would
+use on a developer machine — `bundle install`, `gem build`, `gem install` —
+and that tree is then packed into the DwarFS image. The final link produces
+the one file the user runs.
+
 == Tebako packaging data flow
 
 Building the Tebako package is a complex procedure that consists of 6 steps, as

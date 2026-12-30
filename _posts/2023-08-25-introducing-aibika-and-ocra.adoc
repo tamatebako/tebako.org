@@ -47,6 +47,25 @@ user-space mounted-disk experience with minimal intervention, we have decided to
 publish our enhanced fork of Ocra in the meantime.
 
 
+== What was wrong with Ocra, in detail
+
+Ocra's last release, 1.3.11, dates from 2020, and the Ruby world moved on.
+Ocra did not work with Ruby 3.x and placed restrictions on the version of
+_rubygems_ that could be used, so a build script had to stay on an older
+Ruby to keep packaging. The self-extracting layout Ocra produces also drew
+anti-virus attention, with packaged applications sometimes quarantined or
+deleted by the endpoint protection on the target machine. Those three
+problems — an unsupported tool, Ruby 3.x, and a packaging model modern
+security tooling distrusts — are why the project needed a successor rather
+than a pinned old tool.
+
+Aibika starts from the Metanorma-enhanced fork of Ocra and modernizes it for
+Ruby 2.7 through 3.2 on Windows 2019 and 2022. Its first release is 1.3.12,
+continuing Ocra's version line. The packaging model is unchanged — the same
+self-extracting executable — and the command-line interface stays compatible
+with Ocra 1.3.11, so a build script migrates by replacing `ocra` calls with
+`aibika` calls and nothing else.
+
 == What is Aibika?
 
 Aibika is a direct descendant of Ocra and provides the same feature set and
@@ -70,6 +89,36 @@ _rubygems_ that could be used. Aibika released these restrictions without any
 changes to the packaging script.
 
 
+== How Aibika builds an executable
+
+Aibika does not need a description of what to package; it watches the
+program. When you run `aibika script.rb`, it loads the target script with
+`Kernel#load` and lets it run, observing every file the program requires or
+loads with `Kernel#require` and `Kernel#load`. That is why the README asks a
+packaged program to require all of its dependencies when it is invoked
+without arguments: anything loaded during that run is recorded and included,
+and code that is only loaded conditionally — behind an option or a
+configuration branch — is not seen unless the detection run actually takes
+that branch.
+
+The output is one executable file. Aibika compiles a C stub into the `.exe`
+and appends a custom opcode format to it: instructions to create directories,
+save files, set environment variables and run programs. When the executable
+starts, the stub unpacks the Ruby interpreter and the application's files
+into a temporary directory that mirrors the layout of a Ruby installation,
+with the application's own source in a `src` subdirectory, and then runs the
+program. The directory is removed when the program exits; `--debug-extract`
+keeps it for inspection.
+
+Libraries get a few special rules. Everything loaded through `Kernel#require`
+during the detection run is included. When a file from a RubyGem is
+detected, Aibika includes the required files from that gem and, by default,
+the gem's other non-script files — but not the documentation, C sources or
+test files. `Kernel#autoload` declarations are followed during detection so
+the autoloaded modules are included, and DLLs are detected from the Ruby
+installation. A gem's dependency on the Ruby standard library is covered by
+the files that were actually loaded.
+
 == What does the name Aibika mean?
 
 "Ocra" happens to be a wordplay on "okra", the plant name, so the name
@@ -89,6 +138,69 @@ is used to uniformize the spread of fibers. Without this mucus in the
 solution, fibers will quickly get excluded from the solution, resulting in
 fibers not scattered evenly.
 
+
+== Supported Ruby versions and platforms
+
+Aibika packages for Windows only. Its supported Ruby versions for packaging
+are 2.7.7, 3.0.6, 3.1.4 and 3.2.2, on Windows 2019 and Windows 2022; the
+project exercises the combinations in GitHub Actions. A build machine needs a
+working Ruby installation and a MinGW environment; the packaged executable
+needs nothing but Windows.
+
+== Detection modes and the options that control them
+
+Automatic detection is right for most programs, and when it is not, the
+`--gem-*` options set how much of each gem is taken. Four gem content
+detection modes are available:
+
+* **minimal** — only the scripts that were loaded;
+* **guess** (the default) — loaded scripts plus the best guess at the other
+  files the gem needs;
+* **all** — loaded scripts, other scripts and other files, except extras;
+* **full** — everything found in the gem directory.
+
+The file groups those modes talk about are the gem's `.rb` and `.rbw`
+scripts, its extras (C and C++ sources, object files, tests, specs and
+READMEs) and its remaining data files. The mode can be set for all gems or
+for particular gems. Three switches take detection out of the equation
+entirely: `--no-dep-run` skips running the program during the build,
+`--no-autoload` stops the autoload following, and `--no-autodll` disables
+DLL detection.
+
+The rest of the options shape the executable. By default the package is
+compressed with LZMA (`--no-lzma` turns it off), and the output defaults to
+`<scriptname>.exe` (`--output` renames it). A `.rb` script becomes a console
+application and a `.rbw` becomes a windowed application without a console;
+`--windows` and `--console` force either. `--icon`, `--chdir-first`, and
+`--debug` set the icon, the working directory at start and verbose debugging,
+and `--innosetup` feeds the executable to an Inno Setup script to produce an
+installer. Additional DLLs from the Ruby bindir can be named with `--dll`,
+and `--add-all-core` includes every core Ruby library rather than only the
+files that were loaded.
+
+== Packaging an application that detects poorly
+
+An application or framework complicated enough to confuse automatic
+dependency resolution can be packaged by hand. `--no-dep-run` skips running
+the program during the build — with it, `--gem-full` is required, otherwise
+the gems' non-script files are not included, and `--add-all-core` is likely
+needed for the Ruby core libraries. Dependencies can come from a Bundler
+Gemfile with `--gemfile`: Aibika includes the gems it names and their
+dependencies, assuming they are installed in the system rather than locally
+vendored by `bundle package`. A Rails application can be packaged without
+running it at build time by pointing at its script and directory, adding the
+core libraries and the Gemfile, and passing the server command after `--`.
+
+== Where it sits in the Tebako story
+
+The Tebako project's goal is a full-fledged, cross-platform executable
+packager, and its Windows port is the piece that took the longest to build.
+Aibika is the interim answer for Windows: a maintained, Ruby 3.x-capable
+successor to Ocra that keeps shipping today while Tebako's own Windows
+support is completed. The project uses it to build the Metanorma single
+binary for Windows, so it is exercised on a real, complex application rather
+than only on samples. When Tebako's Windows support is ready, Aibika users
+migrate to it; until then, Aibika is the supported Windows packaging path.
 
 == Using Aibika
 
@@ -196,6 +308,52 @@ and packaging command is:
 Of course, this method works better in case of a complex application with
 dynamically loaded features.
 
+
+== What the packaged environment looks like
+
+The packaged application runs in an extracted environment, and a few details
+of that environment are worth knowing before a program is packaged. Aibika
+does not change the current working directory when the program starts; use
+`--chdir-first` or change directory in the script itself. The executable's
+own path is available in the `AIBIKA_EXECUTABLE` environment variable, and
+the temporary location of the script can be read from `$0`. Aibika also does
+not set up the include path: a program that requires additional source files
+from its own directory needs `$:.unshift File.dirname($0)` at the start.
+
+Two further rules follow from the extraction model. Avoid modifying load
+paths at run time — paths given with `-I` or `RUBYLIB` may not be preserved,
+and Aibika may place the sources in directories other than the ones a
+developer would expect. And avoid absolute paths in the code and in the
+`aibika` invocation, because the program is not running from the directory
+it was built in. An application that uses `.rbw` or `--windows` should be
+checked against `rubyw.exe` before it is packaged. One more environment
+detail catches HTTPS clients: the package runs isolated from the host's
+certificate store, so an application that verifies TLS certificates may need
+to carry a CA bundle — see link:/blog/2023-09-07-using-ssl-in-applications-packaged-with-aibika/[Using SSL in applications packaged with Aibika].
+
+== What a packaged application sees
+
+A packaged application is a normal Ruby program with the interpreter inside
+the executable. It runs `require` against the bundled libraries, reads its
+data files from the extracted directory, and opens files and network
+connections the way it would outside the package. What changes is where its
+own files are: they are extracted at start into a temporary directory rather
+than living in a project directory next to the script, so the program should
+locate its resources relative to `$0` (or the `AIBIKA_EXECUTABLE` path)
+rather than to a hard-coded working directory. Programs written that way —
+and most command-line tools are — package without changes.
+
+== Getting the package to the user
+
+The executable is self-contained: the Ruby interpreter, the application
+source and the libraries it needs are all in the file, so distributing the
+application means distributing that one file.
+
+The output of `aibika` is the `.exe` itself; there is nothing else to ship.
+It can be copied to a share, attached to a release, or wrapped in an
+installer with `--innosetup`. The executable runs on the Windows machine
+without Ruby, without the gems and without the MinGW toolchain that built
+it — those live on the packaging machine, not on the user's.
 
 == Other options
 

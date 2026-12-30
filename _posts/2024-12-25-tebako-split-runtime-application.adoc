@@ -76,6 +76,174 @@ With v0.11.0, we have decoupled the runtime from the application, allowing the
 creation of a standalone runtime package that can be reused across various
 applications.
 
+The split does not change what Tebako packages; it changes how the pieces
+are delivered. The same press command, the same root folder and the same
+entry point produce the same installed application tree — the difference is
+whether that tree is embedded in the same file as the interpreter or kept
+in its own package.
+
+== What is in each package
+
+A runtime package is the reusable half. It carries the Ruby interpreter and
+everything the interpreter needs to run: the statically linked runtime and
+its dependencies, built for one Ruby version and one target platform. It
+does not contain any application code. An application package is the other
+half: the application's code and resources, installed and packed the same
+way a bundle was before, plus the entry point that names what to run. It
+does not contain an interpreter.
+
+The runtime is the program that starts an application package; the handoff itself is described in the next section.
+
+== What the application package carries
+
+The application side is the same installation Tebako has always performed,
+without the interpreter. Depending on what the root folder contains, Tebako
+treats the application as a simple script, a bundled project with a
+Gemfile, a gem with a gemspec, a bundled gem, or a set of prebuilt `.gem`
+files; it installs it into a pristine tree with the same Ruby commands the
+scenario calls for, and packs that tree into the image. The entry point is
+named with `-e` and is either a script in the root (for a script or a
+bundled project) or one of the gem's executables (for the gem scenarios).
+
+Two things are therefore separate in the files on disk: the interpreter
+(the runtime package) and the installed application tree (the application
+package). Neither contains the other, and the application package is much
+smaller than a bundle package as a result, because it no longer repeats the
+Ruby runtime and its dependencies.
+
+== Running an application on a runtime
+
+The runtime package is the program that starts the application. Invoked on
+its own it accepts `--tebako-run <application package>`, and everything
+after that is passed to the application as its arguments:
+
+[source,sh]
+----
+$ tebako-runtime-package --tebako-run tebako-application-package Maxim
+Hello, Maxim!
+----
+
+The runtime resolves the application package path itself, so the two files
+do not have to live in the same directory: the runtime can be installed in
+a shared location and the application package shipped wherever it belongs.
+A deployment can update the runtime package in that one location and every
+application started through it picks up the new runtime, while the
+application packages remain unchanged.
+
+== How the press commands differ
+
+All four modes are selected with the same `press` command and the `-m` flag;
+the rest of the flags are the ones Tebako already uses. `-o` names the
+output, `-R` picks the target Ruby version for a runtime package, `-r` names
+the root folder of the application, and `-e` names the entry point inside
+that root.
+
+[source,bash]
+----
+$ tebako press -m runtime -o tebako-runtime-package -R {ruby-ver}
+$ tebako press -m application -o tebako-application-package -e hello.rb -r test
+$ tebako press -m bundle -o hello -e hello.rb -r test
+$ tebako press -m both -o hello -e hello.rb -r test
+----
+
+The flag set around the modes is the same long-lived Tebako surface a build
+script already uses — `-r/--root`, `-e/--entry-point`, `-o/--output`,
+`-p/--prefix` for the packaging work area, `-R/--Ruby` for the target
+version, and `-l/--log-level` for verbosity. A build script that presses with
+the bundle mode keeps working; adding `-m runtime` or `-m application` is
+the change.
+
+== Choosing a mode
+
+The mode is a deployment decision, and each one fits a different shape of
+distribution.
+
+*Choose bundle* when the application is shipped as one file to machines
+that have no tebako runtime installed. It is the classic Tebako executable:
+the runtime is inside the package, the program starts with no external
+dependency, and the file is the whole distribution. This is also the default
+mode, which is why moving to v0.11.0 does not change how an existing package
+is built or run.
+
+*Choose runtime and application* when several applications share one Ruby,
+or when runtime updates should not require repackaging every application. The
+runtime package is built once and published to a location the applications
+can reach; each application is pressed against it and shipped as a small
+package. Updating the interpreter then means replacing one runtime package
+rather than rebuilding every application.
+
+*Choose both* when the same pipeline produces the runtime and its
+applications together — for example a release job that builds the runtime
+for the platform, presses each application, and publishes the set. The two
+packages are produced in one invocation, so the runtime and the applications
+in the release are guaranteed to be built from the same source tree.
+
+== Modes at a glance
+
+[cols="1,2,3",options="header"]
+|===
+| Mode | Produces | Use when
+
+| `bundle`
+| One executable with the runtime and the application together (the default).
+| The application ships alone, or the classic single file is the contract.
+
+| `runtime`
+| A runtime package with the Ruby interpreter and its dependencies.
+| Several applications will share one interpreter, or runtime updates should
+  ship once.
+
+| `application`
+| An application package with the code and resources, run on a runtime package.
+| The runtime is already built and shared; only the application changes.
+
+| `both`
+| A runtime package and an application package in one invocation.
+| A release builds the runtime and its applications together.
+|===
+
+== A worked example, step by step
+
+The example in the previous section builds a one-line Ruby program. A real
+deployment follows the same four steps with a larger root folder. First
+press the runtime once for the target Ruby version and keep the output under
+a stable name. Second press the application with `-m application`, naming
+the root and the entry point; the output is the application package. Third,
+run it through the runtime with `--tebako-run`, passing the arguments the
+application expects. Fourth, distribute the runtime package and the
+application packages separately: the runtime to a shared location or an
+installer, the applications wherever they are needed.
+
+Because the two packages are separate files, their release cadences can
+differ. A bug fix in the application is a new application package; a
+security update in the interpreter is a new runtime package; neither forces
+the other to be rebuilt. That independence is the practical meaning of the
+decoupling.
+
+== What to expect from updates
+
+The split changes how a release is composed as much as how it is deployed: a
+release note that used to describe one package now describes a runtime
+package and the application packages pressed against it, each with its own
+version and its own change.
+
+With the split, a change to the application and a change to the runtime are
+independent events. Re-pressing an application produces a new application
+package that runs on the same runtime; rebuilding a runtime produces a new
+runtime package that runs the same applications. A deployment can therefore
+pin the runtime and roll application packages forward, or update the runtime
+without touching the application packages at all.
+
+== When to keep the bundle
+
+The decoupling is a choice, not a replacement. A bundle package remains the
+right answer when the application is the only thing being shipped, when the
+target machine should need nothing except the executable, or when an existing
+distribution pipeline already treats the single file as the unit. Since
+bundle is the default mode, a project can adopt the split for one
+application and keep the rest on the classic shape; the two package shapes
+coexist in the same release.
+
 == Benefits of the new feature
 
 === Enhanced flexibility
@@ -232,6 +400,21 @@ specific needs while reducing redundant effort.
 For detailed instructions and examples, please refer to our
 https://github.com/tamatebako/tebako[documentation].
 
+== What stays compatible
+
+The bundle mode is the default and reproduces the pre-v0.11.0 behaviour: the
+same single executable, with the runtime and the application together. An
+existing build script that calls `tebako press` without `-m` produces the
+same package shape it did before. The new modes are additive: they add two
+package shapes and the command that runs an application on a runtime, and
+they leave the classic one in place.
+
+A runtime package and an application package are both executable artefacts
+with the same platform requirements as a bundle package, so the platform
+matrix does not change. A runtime built for a platform runs application
+packages for that same platform; the application package is not portable
+across platforms any more than the bundle was.
+
 == Conclusion
 
 The release of Tebako v0.11.0 marks a significant milestone in our mission to
@@ -244,7 +427,6 @@ deployment processes.
 We encourage you to explore this new feature and share your feedback with us.
 Your insights are invaluable as we continue to enhance Tebako to better serve
 the developer community.
-
 
 == Feedback and contacts
 
