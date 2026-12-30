@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T12:32:59.353Z",
+  "generated_at": "2026-12-30T11:52:37.365Z",
   "source": {
     "doc": "https://github.com/tamatebako/tebako-runtime-ruby/blob/main/docs/reproducible.md",
     "workflow": "https://github.com/tamatebako/tebako-runtime-ruby/actions/workflows/reproduce.yml",
