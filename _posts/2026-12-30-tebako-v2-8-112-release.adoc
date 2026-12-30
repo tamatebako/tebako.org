@@ -1,0 +1,167 @@
+---
+layout: post
+title:  "tebako v2.8.112: an air-gap release — profiles, completion certificates, a compliance plane, and a gateway for agents"
+date:   2026-12-30 12:00:00 +0800
+categories:
+  - tebako
+  - release
+  - compliance
+  - airgap
+author:
+  name: The Tebako team
+  email: open.source@ribose.com
+  social_links:
+    - https://github.com/tamatebako
+excerpt: >-
+  v2.8.112 is the release for the places where the network is not
+  available and the auditor is in the room. A bundle now carries a
+  declarative profile, a checklist can be answered with a signed
+  completion certificate, and a compliance bundle with SBOM, VEX and
+  provenance verifies offline. The release also adds a stdio MCP gateway
+  for agent harnesses, structured audit events with OTLP export, yank and
+  quarantine states in the resolvers, a kernel-hardened jail tier, a
+  container jail recipe, and a cross-system benchmark harness.
+---
+
+Release v2.8.112 is published. It is the first tebako release aimed at
+the whole delivery question rather than the packaging question alone:
+pre-packaging configuration that travels inside the bundle, a signed
+answer to a receiving authority's checklist, and a compliance bundle that
+verifies with no network at all. Around that it lands the pieces an
+agent-first deployment needs — an MCP stdio gateway, bounded invocation,
+a structured audit ledger — and the pieces an operator needs: a
+kernel-hardened jail tier, a container recipe, OCI attachments, and a
+benchmark harness.
+
+== Pre-packaging configuration that travels with the bundle
+
+An air-gapped site cannot fetch a certificate authority, a mirror, or a
+policy at install time — and it should not have to edit files after
+delivery. A declarative profile is the answer:
+
+[source,yaml]
+----
+schema_version: 1
+id: org-airgap
+environment:
+  LANG: en_US.UTF-8
+trust:
+  extra_ca: [corp-root.pem]
+  anchors: ["<40 or 64 hex fingerprint>"]
+jail: deny;...
+files:
+  - path: etc/myapp.conf
+    mode: "0600"
+registries:
+  - tfs+file:///srv/mirror
+----
+
+`tebako profile validate` checks the file fail-closed and names the field
+it refuses. `tebako bundle create --profile` stages the profile, its
+files, the CA PEMs and the anchor pins inside the bundle and renders the
+applied `config.yaml`; `tebako bundle verify --profile-report` proves the
+staged bytes still match the manifest; `tebako bundle install` applies
+modes, CAs and anchors atomically, offline, and journals
+`event=profile-applied`. The shim then exports the profile's environment
+defaults (operator environment and explicit per-tool settings still win)
+and composes the profile jail with the payload's own request — strictly,
+never less.
+
+== A signed answer to the receiving authority's checklist
+
+A government receiving station does not want a README; it wants an
+artifact that says, in a checkable form, that every required item is
+present. A checklist names the checks — bundle integrity, both signature
+arms, pinned trust, SBOM, advisory freshness, provenance, reproducibility
+verdict, profile digest, jail policy, required files, locales, licences,
+forbidden binaries — and
+
+[source,console]
+----
+$ tebako bundle attest app-bundle.tar.gz \
+    --checklist templates/checklists/govt.yaml \
+    --out app-completion
+$ tebako completion verify app-completion.tar.gz --anchors signer.pub
+----
+
+produces `completion.json`, a deterministic `COMPLETION.txt` (and HTML),
+the evidence copies with per-asset `.sha256` sidecars, and classical plus
+post-quantum signatures. Any missing or invalid item fails closed with
+every finding named (exit 83); the verifier runs offline with no store, no
+home and no network. The guide is
+link:/docs/guides/airgap/[air-gapped distribution], and the reference
+checklist ships in the repository as `templates/checklists/govt.yaml`.
+
+== The compliance plane, offline
+
+`tebako compliance bundle` assembles a CycloneDX SBOM, provenance, an
+advisory snapshot and OpenVEX into one signed artifact; `tebako compliance
+verify` validates it with no network. The resolvers now understand
+signed quarantine and yank row states and map them to VEX, so a withdrawn
+version is refused by name rather than discovered at run time. The audit
+ledger gained structured per-call events, JSONL export and OTLP delivery,
+and a durable verdict verifier that checks the signed evidence a CI lane
+published without asking anyone to trust a run log.
+
+== The agent substrate
+
+`tebako mcp` is a stdio MCP gateway over the installed shims: an agent
+harness discovers tools, calls them, and every call lands in the journal.
+The daily surface grew with it — `tebako init` writes an editable
+Tebakofile from a detected project, `tebako which <command>` explains
+what a name resolves to, `tebako init-shell` puts the shims on PATH,
+`tebako completions` covers the shell, and `tebako doctor` reports the
+store, dispatch, network, trust and registry health. The
+link:/docs/guides/agent-cookbook/[agent tool cookbook] lists the
+one-liners, and `docs/agent-cookbook.md` in the repository is its source
+of truth.
+
+== Hardened jail, and the container as the outer sandbox
+
+The jail gained an additive kernel tier: `hardened` (or `hardened=kernel`)
+arms Landlock and a seccomp-bpf filter in the driver on Linux, on top of
+the cooperative preload enforcement — and composition is monotone, so a
+payload cannot weaken what the operator asked for. On every platform the
+link:/docs/guides/containers/[container jail guide] documents the
+hardened Docker and Podman profile: read-only root, all capabilities
+dropped, `no-new-privileges`, no network, pids/memory/CPU limits, a
+writable `TEBAKO_HOME`, and base images matched to the runtime line by
+libc — `debian:12` or `distroless/cc-debian12` for `linux-gnu`,
+`alpine:3.21` for `linux-musl`. No daemon, no FUSE and no capability is
+needed.
+
+== Registries, OCI and the machine
+
+A signed static registry index can be served from any object store or CDN
+(a Cloudflare-compatible deployment is documented), and OCI distribution
+gained a loopback TLS / internal-CA acceptance path plus additive
+SBOM/provenance/VEX attachments that mirror the signatures. `tebako
+press` now reads lockfiles first across ecosystems, omnizip replaced the
+last TAR/zstd/gzip code in the TFS reader, and a controlled cross-system
+benchmark harness with a signed report runs in CI so the numbers can be
+reproduced rather than claimed.
+
+== Upgrading
+
+Upgrade the CLI, then re-press payloads to pick up the new loader and the
+hardened jail tier. Existing bundles stay valid; a bundle that carries a
+profile is a new, additive shape, and `bundle verify` reads both.
+
+[source,console]
+----
+$ tebako --version
+$ tebako press -R 4.1.0 --root . -p myapp
+----
+
+== Get the release
+
+* Product release: https://github.com/tamatebako/tebako/releases/tag/v2.8.112
+* Air-gap bundles and checklists: link:/docs/guides/airgap/[air-gapped distribution]
+* Compliance: link:/docs/guides/compliance/[CRA compliance] · link:/docs/guides/compliance-bundle/[build a compliance bundle]
+* Audit and verdicts: link:/docs/guides/audit/[audit ledger] · link:/docs/guides/evidence-verdicts/[signed verification verdicts]
+* Containers: link:/docs/guides/containers/[containers]
+* Agent tools: link:/docs/guides/agent-cookbook/[agent tool cookbook] · link:/docs/guides/mcp/[MCP gateway]
+
+Thank you to everyone who filed reports, reproduced bugs and sent
+patches across the 2.8 line — every release since the v2 line has been
+shaped by them.
