@@ -6,6 +6,7 @@ import TreasureBox from '../components/TreasureBox.vue'
 import HiddenGem from '../components/HiddenGem.astro'
 import WisdomGem from '../components/WisdomGem.astro'
 import { SITE } from '../config/site'
+import { softwareApplicationJsonLd } from '../lib/jsonld'
 import { CATALOG } from '../lib/catalog'
 
 const runtimePayloads = CATALOG.payloads.filter(
@@ -113,7 +114,7 @@ const trust = [
 ]
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={[softwareApplicationJsonLd()]}>
   <section class="relative overflow-hidden pt-32 pb-16 lg:flex lg:items-center">
     <div
       class="pointer-events-none absolute inset-0 select-none"

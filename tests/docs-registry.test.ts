@@ -117,6 +117,32 @@ describe('docs registry (src/config/docs.ts)', () => {
     }
   })
 
+  it('the guides section clusters every entry into one labelled group, in flat order', () => {
+    const guides = DOCS_SECTIONS.find((s) => s.id === 'guides')!
+    expect(guides.groups?.map((g) => g.label)).toEqual([
+      'Start',
+      'Package & ship',
+      'Run safely',
+      'Air-gap & compliance',
+      'Agents & tools',
+    ])
+    const grouped = guides.groups!.flatMap((g) => g.entries)
+    const homes = guides.entries.filter((e) => e.href === guides.homeHref)
+    expect(guides.entries.slice(0, homes.length)).toEqual(homes)
+    expect(guides.entries.slice(homes.length)).toEqual(grouped)
+    expect(new Set(grouped.map((e) => e.href)).size).toBe(grouped.length)
+  })
+
+  it('the guides index page links every registered guide', () => {
+    const guides = DOCS_SECTIONS.find((s) => s.id === 'guides')!
+    const index = readFileSync(join(ROOT, 'src/pages/docs/guides/index.astro'), 'utf8')
+    const missing = guides.entries
+      .filter((e) => e.href !== guides.homeHref)
+      .filter((e) => !index.includes(`href: '${e.href}'`))
+      .map((e) => e.href)
+    expect(missing).toEqual([])
+  })
+
   it('statuses are only live | planned', () => {
     for (const sec of DOCS_SECTIONS) {
       for (const e of sec.entries) {

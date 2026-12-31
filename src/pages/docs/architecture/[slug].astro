@@ -21,6 +21,7 @@ const toc = extractToc(html)
   lede={entry.data.lede}
   description={entry.data.description}
   toc={toc}
+  markdownHref={`${href.replace(/\/$/, '')}.md`}
 >
   <div class="tb-prose mt-16" set:html={html} />
 </DocsLayout>

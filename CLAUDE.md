@@ -9,16 +9,26 @@ Every docs page and blog post is an **AsciiDoc collection entry** (`.adoc` file)
 ```
 content                          rendering                    gates (CI)
 _docs/architecture/  25 .adoc →  [slug].astro (thin wrapper) → astro check
-_docs/guides/        15 .adoc →  [slug].astro (thin wrapper) → vitest (39 tests)
+_docs/guides/        37 .adoc →  [slug].astro (thin wrapper) → vitest
 _docs/reference/     20 .adoc →  [slug].astro (thin wrapper) → build
 _posts/              35 .adoc →  blog/[slug].astro           → link checker
 ```
 
 Three deep modules hold the system:
 
-- **`src/config/docs.ts`** — the docs registry: sections, order, labels, hrefs, shipped/planned status. Navigation, breadcrumbs, numbering, and prev/next derive from it. `tests/docs-registry.test.ts` asserts its invariants against the filesystem.
+- **`src/config/docs.ts`** — the docs registry: sections, order, labels, hrefs, shipped/planned status. The guides section clusters its entries into labelled `groups` (`Start`, `Package & ship`, `Run safely`, `Air-gap & compliance`, `Agents & tools`); `entries` stays the flat reading order derived from them. Navigation, breadcrumbs, numbering, and prev/next derive from it. `tests/docs-registry.test.ts` asserts its invariants against the filesystem.
 - **`src/config/series.ts`** — the blog series registry: a reading order over chapters. An entry is either a whole post (`/blog/<slug>/`) or an anchored chapter inside one (`/blog/<slug>/#<anchor>`) — the three tutorials each carry five chapters in a single article. A post may still declare membership in frontmatter (`series` + `series_post`), and the adoc loader then renders the series box at build time. `tests/series.test.ts` pins every entry to its post file and anchor.
 - **`src/content/loaders/adoc-loader.ts`** — converts .adoc to HTML: frontmatter extraction, series-block injection, Asciidoctor conversion. `tests/adoc-loader.test.ts` covers 14 unit tests including the `__tpkg__` emphasis trap.
+
+The machine-readable surface is emitted by `scripts/emit-docs-md.mjs` at build time
+from the `astro:build:done` hook in `astro.config.mjs`: a Markdown endpoint at
+`/docs/<section>/<slug>.md` for every `_docs/**` page (linked from the page's
+`<link rel="alternate" type="text/markdown">`), plus `/llms.txt` and `/llms-full.txt`
+listing every docs page. JSON-LD builders live in `src/lib/jsonld.ts`: `Organization`
+and `WebSite` on every page through `BaseLayout`, `SoftwareApplication` on the
+homepage, `BreadcrumbList` on docs pages, and `FAQPage` on `/faq` (the FAQ entries are
+shared in `src/config/faq.ts`). `tests/machine-surface.test.ts` and
+`tests/jsonld.test.ts` pin the endpoints, llms.txt coverage, and the JSON-LD blocks.
 
 The payload catalog (`/catalog/`) is a different kind of page: it renders a
 checked-in generated data file, never a build-time fetch. `tools/build-catalog.mjs`

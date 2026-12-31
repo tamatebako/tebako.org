@@ -2,6 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro'
 import DocsNav from '../../../components/docs/DocsNav.astro'
 import { getSection } from '../../../config/docs'
+import { breadcrumbListJsonLd } from '../../../lib/jsonld'
 
 // The registry order is grouped: contiguous runs share a theme. The hub
 // renders one grid per group with the theme as its header — numbering,
@@ -51,6 +52,10 @@ const DESCRIPTIONS: Record<string, string> = {
 <BaseLayout
   title="Architecture — Tebako"
   description="The tebako architecture: the three-part package model, the wire format, the runtime, the VFS, the store, trust, and every subsystem."
+  jsonLd={[breadcrumbListJsonLd([
+    { name: 'Docs', url: '/docs/' },
+    { name: 'Architecture', url: '/docs/architecture/' },
+  ])]}
 >
   <section class="mx-auto max-w-5xl px-6 pb-24 pt-32">
     <p class="tb-eyebrow">ARCHITECTURE</p>
