@@ -1,0 +1,87 @@
+{
+  "benchmark_verdict_schema": 1,
+  "schema_version": 1,
+  "kind": "benchmark",
+  "id": "competitive-bench-20261231T000000Z-01234567",
+  "created_at": "2026-12-31T00:00:00Z",
+  "subject": [
+    { "kind": "artifact", "ref": "tebako-python", "commit": "0123456789abcdef0123456789abcdef01234567", "sha256": "1111111111111111111111111111111111111111111111111111111111111111" }
+  ],
+  "inputs": {
+    "runner": "github-actions ubuntu-24.04",
+    "toolchain": "fixture",
+    "os": "linux",
+    "triplet": "linux-gnu-x86_64",
+    "tebako_version": "2.8.112",
+    "source_commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "result": { "status": "inconclusive", "checks": ["tebako-python", "pyinstaller-python"] },
+  "evidence": [
+    { "name": "rows.json", "sha256": "2222222222222222222222222222222222222222222222222222222222222222" },
+    { "name": "methodology.json", "sha256": "3333333333333333333333333333333333333333333333333333333333333333" }
+  ],
+  "signature": {
+    "signed": true,
+    "classical": { "asc": "competitive-bench-20261231T000000Z-01234567.verdict.json.asc" },
+    "pqc": { "asc": "competitive-bench-20261231T000000Z-01234567.verdict.json.pqc.asc" }
+  },
+  "competitive": {
+    "schema_version": 1,
+    "suite": "competitive-v1",
+    "methodology_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "families": [{ "id": "python", "description": "Deterministic pure-stdlib Python app.", "fixture": "fixtures/python", "entry": "main.py" }],
+    "competitors": [
+      { "id": "pyinstaller", "label": "PyInstaller", "pin": "6.", "present": false, "reason_code": "competitor-absent", "reason": "competitor-absent: pyinstaller — probe 'pyinstaller --version' could not be spawned", "families": ["python"], "observed": [] }
+    ],
+    "rows": [
+      {
+        "id": "tebako-python",
+        "mechanism": "tebako",
+        "family": "python",
+        "status": "ok",
+        "present": true,
+        "versions": { "tebako": "2.8.112" },
+        "posture": { "offline_run": { "status": "pass", "detail": "exit 0 with the proxy environment closed" } },
+        "rerun": "benchmarks/competitive/run.sh --row tebako:python --out out/competitive-tebako-python",
+        "measurements": {
+          "build_time_s": 1.5,
+          "cold_start_ms": 120,
+          "warm_start_ms": 40,
+          "warm_iterations": 3,
+          "peak_rss_bytes": 1048576,
+          "cpu_time_s": 0.1,
+          "cpu_user_s": 0.08,
+          "cpu_sys_s": 0.02,
+          "size": { "packed_bytes": 204800, "uncompressed_bytes": null, "notes": ["the in-image uncompressed total is not measured by this lane"] }
+        }
+      },
+      {
+        "id": "pyinstaller-python",
+        "mechanism": "pyinstaller",
+        "family": "python",
+        "status": "unavailable",
+        "present": false,
+        "reason_code": "competitor-absent",
+        "reason": "competitor-absent: pyinstaller — probe 'pyinstaller --version' could not be spawned",
+        "versions": {},
+        "posture": {}
+      }
+    ],
+    "honest_wins": [
+      { "winner": "docker", "aspect": "kernel isolation", "detail": "Docker/OCI gets kernel-level isolation; tebako's jail is a userland VFS policy." },
+      { "winner": "pyinstaller", "aspect": "Python packaging breadth", "detail": "PyInstaller hooks cover the PyPI native-extension graph." }
+    ],
+    "tebako_wins": [
+      { "winner": "tebako", "aspect": "single-file no-daemon delivery", "detail": "A stitched tebako package runs as one executable with no daemon." }
+    ],
+    "artifacts": [
+      { "name": "rows.json", "sha256": "2222222222222222222222222222222222222222222222222222222222222222", "url": "https://github.com/tamatebako/tebako/releases/download/v2.8.112/rows.json" }
+    ],
+    "citation": {
+      "rule": "Cite the immutable artifact URL plus its sha256 digest and the code or release tag.",
+      "artifact_url": "https://raw.githubusercontent.com/tamatebako/tebako/bench-history/competitive/latest/competitive-verdict.json",
+      "report_url": "https://github.com/tamatebako/tebako/blob/bench-history/competitive/latest/competitive-page.md",
+      "report_sidecar": "https://raw.githubusercontent.com/tamatebako/tebako/bench-history/competitive/latest/competitive-page.md.sha256"
+    }
+  }
+}

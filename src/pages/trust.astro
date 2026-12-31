@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import CommandBlock from '../components/CommandBlock.astro'
+import CraEvidenceMap from '../components/CraEvidenceMap.astro'
+import { CRA_EVIDENCE_MAP, DEEP_GUIDES, TRUST_CHAIN, VERIFY_RECIPES } from '../config/trust'
+
+const plannedRows = CRA_EVIDENCE_MAP.filter((r) => r.status === 'planned').length
+---
+
+<BaseLayout
+  title="Trust — Tebako"
+  description="The tebako trust chain from the root key to the signed verdicts, how to verify what you downloaded, and the CRA countdown with the evidence each obligation needs."
+>
+  <section class="mx-auto max-w-7xl px-6 pb-16 pt-32">
+    <p class="tb-eyebrow tb-animate-rise">玉手箱 TRUST</p>
+    <h1 class="tb-animate-rise tb-delay-1 mt-3">Trust you can verify offline.</h1>
+    <p class="tb-animate-rise tb-delay-2 mt-4 max-w-3xl text-lg leading-relaxed text-[var(--tb-c-text-2)]">
+      Every tebako artifact carries a digest anchor, a detached signature in two arms, a bill of
+      materials, and a build attestation, and the verification happens at fetch and install —
+      never on every run. This page is the entry point: the chain of trust in one list, the
+      commands that check what you downloaded, and the evidence map for the EU Cyber Resilience
+      Act.
+    </p>
+    <div class="tb-animate-rise tb-delay-3 mt-6 flex flex-wrap gap-3">
+      <a href="/airgap/" class="tb-btn tb-btn-ghost">Air-gap hub</a>
+      <a href="/compliance/" class="tb-btn tb-btn-ghost">Compliance hub</a>
+      <a href="/docs/guides/verify/" class="tb-btn tb-btn-ghost">Verify integrity guide</a>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="chain">
+    <p class="tb-eyebrow mb-3">THE CHAIN OF TRUST</p>
+    <h2 id="chain" class="mb-3 text-3xl">One root, two arms, one chain per asset.</h2>
+    <p class="mb-10 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      Each step answers a different question, and each has a named failure rather than a silent
+      fallback. An unsigned artifact installs and runs with a warning; verification of anything
+      signed is always strict.
+    </p>
+    <ol class="space-y-6">
+      {TRUST_CHAIN.map((step, i) => (
+        <li class="tb-card flex gap-5 p-6">
+          <span class="shrink-0 font-[var(--font-display)] text-3xl font-medium text-[var(--tb-c-text-accent)] opacity-70" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <div>
+            <h3 class="font-[var(--font-display)] text-xl font-medium">{step.title}</h3>
+            <p class="mt-1 font-[var(--font-mono)] text-xs uppercase tracking-wider text-[var(--tb-c-text-3)]">
+              proves: {step.proves}
+            </p>
+            <p class="mt-3 max-w-4xl text-sm leading-relaxed text-[var(--tb-c-text-2)]">
+              {step.body}
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              {step.links.map((l) => (
+                <a
+                  href={l.href}
+                  class="rounded-full border border-[var(--tb-c-divider)] px-3 py-1 text-xs text-[var(--tb-c-text-2)] hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="verify">
+    <p class="tb-eyebrow mb-3">VERIFY WHAT YOU DOWNLOADED</p>
+    <h2 id="verify" class="mb-3 text-3xl">Pick the delivery, run the command.</h2>
+    <p class="mb-10 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      Every command below is the spelling the guides publish. The digest sidecar comes first,
+      because it anchors the bytes before any other claim is worth reading; the provenance check
+      is the one step that needs the network, and the standalone verifier covers everything else
+      with no installation, no network, and no store.
+    </p>
+    <div class="grid gap-8 lg:grid-cols-2">
+      {VERIFY_RECIPES.map((recipe) => (
+        <article class="flex flex-col">
+          <h3 class="font-[var(--font-display)] text-xl font-medium">{recipe.title}</h3>
+          <p class="mb-4 mt-1 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{recipe.when}</p>
+          <CommandBlock title={recipe.id} lines={recipe.lines} />
+          <div class="mt-4 flex flex-wrap gap-2">
+            {recipe.links.map((l) => (
+              <a
+                href={l.href}
+                class="rounded-full border border-[var(--tb-c-divider)] px-3 py-1 text-xs text-[var(--tb-c-text-2)] hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]"
+              >
+                {l.label}
+              </a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="cra">
+    <p class="tb-eyebrow mb-3">CRA COUNTDOWN AND EVIDENCE MAP</p>
+    <h2 id="cra" class="mb-3 text-3xl">What the Cyber Resilience Act asks, and what the artifact answers.</h2>
+    <p class="mb-10 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      The EU Cyber Resilience Act applies in two steps: vulnerability and incident reporting
+      since 11 September 2026, and every remaining obligation — essential requirements, technical
+      documentation, the software bill of materials, conformity assessment, and the declaration
+      of conformity — from 11 December 2027, including for products already on the market. The
+      table names, per obligation, the evidence tebako produces today and the {plannedRows} row{plannedRows === 1 ? '' : 's'} still
+      planned in the product repository.
+    </p>
+    <CraEvidenceMap />
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="deep">
+    <p class="tb-eyebrow mb-3">GO DEEPER</p>
+    <h2 id="deep" class="mb-8 text-3xl">The guides behind this page.</h2>
+    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {DEEP_GUIDES.map((g) => (
+        <a href={g.href} class="tb-card group block p-6">
+          <h3 class="font-[var(--font-display)] text-lg font-medium group-hover:text-[var(--tb-c-text-accent)]">
+            {g.label}
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{g.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16">
+    <p class="tb-eyebrow mb-3">THE OTHER HUBS</p>
+    <div class="grid gap-6 md:grid-cols-3">
+      <a href="/airgap/" class="tb-card group block p-6">
+        <h3 class="font-[var(--font-display)] text-lg font-medium group-hover:text-[var(--tb-c-text-accent)]">
+          Air-gap delivery
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">
+          Offline bundles, configuration profiles, the completion certificate, and what an isolated
+          site can prove with no network.
+        </p>
+      </a>
+      <a href="/compliance/" class="tb-card group block p-6">
+        <h3 class="font-[var(--font-display)] text-lg font-medium group-hover:text-[var(--tb-c-text-accent)]">
+          Compliance evidence
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">
+          The compliance bundle, the SBOM and OpenVEX derivation, the advisory refresh, and the
+          article map.
+        </p>
+      </a>
+      <a href="/for/government/" class="tb-card group block p-6">
+        <h3 class="font-[var(--font-display)] text-lg font-medium group-hover:text-[var(--tb-c-text-accent)]">
+          For government &amp; air-gap
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">
+          Issuing and receiving sides of a delivery that answers a receiving checklist on an
+          isolated host.
+        </p>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

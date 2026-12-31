@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-31T12:04:40.734Z",
+  "state": "no-verdict",
+  "source": {
+    "suite": {
+      "url": "https://raw.githubusercontent.com/tamatebako/tebako/main/benchmarks/competitive/competitive.yaml",
+      "blob": "https://github.com/tamatebako/tebako/blob/main/benchmarks/competitive/competitive.yaml",
+      "methodology": "https://github.com/tamatebako/tebako/blob/main/docs/competitive-benchmark.md",
+      "run": "benchmarks/competitive/run.sh --out out/competitive"
+    },
+    "verdict": {
+      "url": "https://raw.githubusercontent.com/tamatebako/tebako/bench-history/competitive/latest/competitive-verdict.json",
+      "sidecar_url": "https://raw.githubusercontent.com/tamatebako/tebako/bench-history/competitive/latest/competitive-verdict.json.sha256",
+      "tree": "https://github.com/tamatebako/tebako/tree/bench-history/competitive/latest"
+    }
+  },
+  "suite": {
+    "name": "competitive-v1",
+    "source_url": "https://raw.githubusercontent.com/tamatebako/tebako/main/benchmarks/competitive/competitive.yaml",
+    "methodology_version": 1,
+    "iterations": 3,
+    "timeout_s": 300,
+    "build_timeout_s": 1800,
+    "metrics": [
+      {
+        "key": "build_time",
+        "definition": "Wall time in seconds of the target's declared build command, once, through the in-process sampler: the full cost of turning the fixture app into the distributable artifact as a user would run it (tebako press, pyinstaller, nuitka, bun build --compile, deno compile, pkg, nexe, appimagetool, docker build). A build that fails or exceeds build_timeout_s is a loud `failed` row, never a partial number."
+      },
+      {
+        "key": "artifact_size",
+        "definition": "Two byte counts measured after the build. `packed_bytes` is the distributable the user ships (declared path(s), or a declared command printing integer bytes, e.g. `docker save | wc -c`); `uncompressed_bytes` is the artifact's uncompressed on-disk form where one exists (an uncompressed single executable counts as its own uncompressed form; a staged AppDir; docker's uncompressed layer total from `docker image inspect --format '{{.Size}}'`). A fact that cannot be measured is `null` WITH a named note — never zero, never estimated."
+      },
+      {
+        "key": "latency",
+        "definition": "Exec-to-output latency. `cold_start_ms` is the wall time of the FIRST invocation of the built artifact immediately after the build (no primer, cold OS caches); `warm_start_ms` is the median wall time of `iterations` further invocations of the same artifact (the warm cache a user pays on use). Both go through the in-process sampler around process spawn→exit; the workload is the shared fixture app writing its deterministic output."
+      },
+      {
+        "key": "peak_rss",
+        "definition": "Maximum sampled peak RSS in bytes across the measured warm invocations (macOS wait4 ru_maxrss bytes; Linux child VmHWM from /proc; Windows PeakWorkingSetSize). Container rows measure the host-visible CLI process tree only — the container's own memory is excluded and declared."
+      },
+      {
+        "key": "cpu_time",
+        "definition": "Median child CPU time (user + sys, from the sampler's rusage) across the measured warm invocations, seconds; the user and system parts are recorded beside it."
+      },
+      {
+        "key": "isolation_posture",
+        "definition": "Structured facts authored per mechanism: filesystem_policy (none | userland-vfs-jail | kernel-namespaces | default-deny-permissions), resource_caps (none | rlimit | cgroup) and signature_provenance (none | opt-in-detached-signature | registry-image-digest), each with a note. The offline_run outcome is measured per row, not declared."
+      },
+      {
+        "key": "offline_run",
+        "definition": "The run command once with HTTP_PROXY/HTTPS_PROXY/ALL_PROXY (and lowercase) pointed at the closed loopback port 127.0.0.1:9, NO_PROXY empty and TEBAKO_OFFLINE=1 (docker rows use `docker run --network none`). Pass means the command exited 0 in that environment. It proves the warm-cache run needs no outbound HTTP; it is not a firewall."
+      }
+    ],
+    "families": [
+      {
+        "id": "python",
+        "description": "Deterministic pure-stdlib Python app (computes a 64x64 PNG).",
+        "fixture": "fixtures/python",
+        "entry": "pydata_png.py"
+      },
+      {
+        "id": "node",
+        "description": "Deterministic Node/Bun CLI producing a JSON report.",
+        "fixture": "fixtures/node",
+        "entry": "cli.mjs"
+      },
+      {
+        "id": "generic",
+        "description": "Minimal POSIX shell app (generic container/AppImage arm).",
+        "fixture": "fixtures/generic",
+        "entry": "hello.sh"
+      }
+    ],
+    "mechanisms": [
+      {
+        "id": "tebako",
+        "label": "tebako (v2 package)",
+        "pin": "2.8.",
+        "families": [
+          "node",
+          "python"
+        ],
+        "posture": {
+          "filesystem_policy": {
+            "value": "userland-vfs-jail",
+            "note": "opt-in declarative userland VFS jail enforced by the runtime driver (spec 08); not kernel namespace isolation"
+          },
+          "resource_caps": {
+            "value": "rlimit",
+            "note": "opt-in jail resources: grant maps cpu_seconds/memory/processes/wall_seconds onto rlimits (spec 08 §2.2)"
+          },
+          "signature_provenance": {
+            "value": "opt-in-detached-signature",
+            "note": "opt-in per-package OpenPGP + PQC detached signatures verified offline at install/fetch (spec 09)"
+          }
+        }
+      },
+      {
+        "id": "pyinstaller",
+        "label": "PyInstaller",
+        "pin": "6.",
+        "families": [
+          "python"
+        ],
+        "posture": {
+          "filesystem_policy": {
+            "value": "none",
+            "note": "the bundled executable runs with the host user's full filesystem access; no confinement layer"
+          },
+          "resource_caps": {
+            "value": "none",
+            "note": "no native resource caps; the host shell/OS must impose them"
+          },
+          "signature_provenance": {
+            "value": "none",
+            "note": "no artifact signature or provenance verification layer (optional OS code signing aside)"
+          }
+        }
+      },
+      {
+        "id": "nuitka",
+        "label": "Nuitka",
+        "pin": "2.",
+        "families": [
+          "python"
+        ],
+        "posture": {
+          "filesystem_policy": {
+            "value": "none",
+            "note": "the compiled executable runs with the host user's full filesystem access; no confinement layer"
+          },
+          "resource_caps": {
+            "value": "none",
+            "note": "no native resource caps; the host shell/OS must impose them"
+          },
+          "signature_provenance": {
+            "value": "none",
+            "note": "no artifact signature or provenance verification layer"
+          }
+        }
+      },
+      {
+        "id": "bun-compile",
+        "label": "bun build --compile",
+        "pin": "1.",
+        "families": [
+          "node"
+        ],
+        "posture": {
+          "filesystem_policy": {
+            "value": "none",
+            "note": "the compiled executable runs with the host user's full filesystem access; no confinement layer"
+          },
+          "resource_caps": {
+            "value": "none",
+            "note": "no native resource caps; the host shell/OS must impose them"
+          },
+          "signature_provenance": {
+            "value": "none",
+            "note": "no artifact signature verification layer"
+          }
+        }
+      },
+      {
+        "id": "deno-compile",
+        "label": "deno compile",
+        "pin": "2.",
+        "families": [
+          "node"
+        ],
+        "posture": {
+          "filesystem_policy": {
+            "value": "default-deny-permissions",
+            "note": "deno's permission model is default deny; the compiled executable carries the explicit allow-list given at compile time"
+          },
+          "resource_caps": {
+            "value": "none",
+            "note": "no native resource caps; the host shell/OS must impose them"
+          },
+          "signature_provenance": {
+            "value": "none",
+            "note": "no artifact signature verification layer on the compiled executable"
+          }
+        }
+      },
+      {
+        "id": "pkg",
+        "label": "pkg (yao-pkg)",
+        "pin": "5.",
+        "families": [
+          "node"
+        ],
+        "posture": {
+          "filesystem_policy": {
+            "value": "none",
+            "note": "the packaged executable runs with the host user's full filesystem access; no confinement layer"
+          },
+          "resource_caps": {
+            "value": "none",
+            "note": "no native resource caps; the host shell/OS must impose them"
+          },
+          "signature_provenance": {
+            "value": "none",
+            "note": "no artifact signature verification layer"
+          }
+        }
+      },
+      {
+        "id": "nexe",
+        "label": "nexe",
+        "pin": "4.",
+        "families": [
+          "node"
+        ],
+        "posture": {
+          "filesystem_policy": {
+            "value": "none",
+            "note": "the packaged executable runs with the host user's full filesystem access; no confinement layer"
+          },
+          "resource_caps": {
+            "value": "none",
+            "note": "no native resource caps; the host shell/OS must impose them"
+          },
+          "signature_provenance": {
+            "value": "none",
+            "note": "no artifact signature verification layer"
+          }
+        }
+      },
+      {
+        "id": "appimage",
+        "label": "AppImage",
+        "pin": "appimagetool",
+        "families": [
+          "generic"
+        ],
+        "posture": {
+          "filesystem_policy": {
+            "value": "none",
+            "note": "an AppImage runs as a normal user process with full filesystem access; optional sandboxing is outside the format"
+          },
+          "resource_caps": {
+            "value": "none",
+            "note": "no native resource caps; the host shell/OS must impose them"
+          },
+          "signature_provenance": {
+            "value": "none",
+            "note": "no signature verification at run time by default (optional embedded GPG signature is not checked by the runner)"
+          }
+        }
+      },
+      {
+        "id": "docker",
+        "label": "Docker/OCI container",
+        "pin": "docker",
+        "families": [
+          "generic"
+        ],
+        "posture": {
+          "filesystem_policy": {
+            "value": "kernel-namespaces",
+            "note": "Linux kernel isolation via namespaces, cgroups and seccomp; the strongest isolation in this matrix on Linux"
+          },
+          "resource_caps": {
+            "value": "cgroup",
+            "note": "cgroup limits are available per invocation (--memory, --cpus); not imposed by this row's plain run"
+          },
+          "signature_provenance": {
+            "value": "registry-image-digest",
+            "note": "content-addressed image digests; optional cosign/notary signatures verified by tooling or registry policy"
+          }
+        }
+      }
+    ],
+    "honest_wins": [
+      {
+        "winner": "docker",
+        "aspect": "kernel isolation",
+        "detail": "Docker/OCI gets Linux kernel-level isolation (namespaces, cgroups, seccomp) and multi-architecture image tooling. Tebako's jail is a declarative userland VFS policy with resource rlimits; a hostile native extension is not contained behind a kernel boundary the way a container is on Linux."
+      },
+      {
+        "winner": "docker",
+        "aspect": "ecosystem and tooling",
+        "detail": "Docker has the largest container image ecosystem, registries, multi-arch builds and orchestration tooling; tebako ships curated runtime/payload artifacts and does not compete on registry breadth."
+      },
+      {
+        "winner": "pyinstaller",
+        "aspect": "Python packaging breadth",
+        "detail": "PyInstaller hooks cover the PyPI native-extension graph far beyond the fixture's pure-stdlib closure; it is the default Python bundler most users already have working."
+      },
+      {
+        "winner": "nuitka",
+        "aspect": "compiled Python execution speed",
+        "detail": "Nuitka compiles Python to C and can run compute-heavy Python code faster than an interpreted runtime; tebako runs the interpreter from its mounted env image and does not compile the Python source."
+      },
+      {
+        "winner": "bun",
+        "aspect": "JavaScript toolchain integration",
+        "detail": "Bun bundles a fast transpiler, package manager, test runner and single-binary compiler in one tool; tebako treats the runtime as an opaque payload and does not compete on JS toolchain features."
+      },
+      {
+        "winner": "deno",
+        "aspect": "secure-by-default permission model",
+        "detail": "`deno compile` bakes an explicit allow-list (default deny) into the executable, so an unprivileged script cannot read or write outside the granted paths. Tebako's jail is opt-in per package."
+      },
+      {
+        "winner": "appimage",
+        "aspect": "Linux desktop distribution",
+        "detail": "AppImage is the established Linux desktop single-file format with desktop integration (icons, .desktop entries, MIME). Tebako packages are cross-platform archives without desktop integration."
+      }
+    ],
+    "tebako_wins": [
+      {
+        "winner": "tebako",
+        "aspect": "single-file no-daemon delivery",
+        "detail": "A stitched tebako package runs as one executable with no daemon, VM, root, registry account or package-manager install; Docker requires a daemon (a hidden VM on macOS/Windows), AppImage is Linux-only, and the language bundlers are per-language."
+      },
+      {
+        "winner": "tebako",
+        "aspect": "one mechanism across language families",
+        "detail": "The same runtime/payload composition packages Ruby, Python and Node payloads; each competitor here is tied to one language (or to Linux containers/desktop)."
+      },
+      {
+        "winner": "tebako",
+        "aspect": "jail plus resource caps in one policy",
+        "detail": "Tebako's declarative jail carries both the filesystem policy and resource caps (cpu_seconds, memory, processes, wall_seconds) in one grant verified by the driver; the language bundlers have neither, and Docker's caps are per-invocation flags."
+      },
+      {
+        "winner": "tebako",
+        "aspect": "offline verification and portable trust",
+        "detail": "Signed tebako payloads verify offline against a published root fingerprint (spec 09), classical and post-quantum arms; most compared mechanisms anchor trust in the registry or host store."
+      }
+    ]
+  },
+  "verdict": null
+}

@@ -1,0 +1,83 @@
+---
+import { CRA_EVIDENCE_MAP } from '../config/trust'
+import { craCountdown, pluralDays } from '../lib/trust'
+
+// The CRA countdown and the requirement-to-evidence map, shared by the
+// trust hub and the compliance page. The day counts are computed at build
+// time from the authored dates in src/config/trust.ts.
+const countdown = craCountdown()
+---
+
+<div class="mb-10 grid gap-6 md:grid-cols-2">
+  {countdown.map((d) => (
+    <article class="tb-card p-6">
+      <p class="font-[var(--font-mono)] text-xs uppercase tracking-wider text-[var(--tb-c-text-3)]">
+        {d.label}
+      </p>
+      <p class="mt-2 font-[var(--font-display)] text-3xl font-medium">{d.display}</p>
+      <p class="mt-2 font-[var(--font-mono)] text-sm text-[var(--tb-c-text-accent)]">
+        {d.state === 'in-force'
+          ? `In force for ${pluralDays(d.days)}`
+          : `${pluralDays(d.days)} from today`}
+      </p>
+      <p class="mt-3 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{d.note}</p>
+    </article>
+  ))}
+</div>
+
+<div class="tb-prose mb-6 overflow-x-auto">
+  <table>
+    <thead>
+      <tr>
+        <th>Obligation</th>
+        <th>What tebako produces</th>
+        <th>Status</th>
+        <th>Guide and verify</th>
+      </tr>
+    </thead>
+    <tbody>
+      {CRA_EVIDENCE_MAP.map((row) => (
+        <tr>
+          <td class="font-medium">{row.requirement}</td>
+          <td>{row.produces}</td>
+          <td class="whitespace-nowrap">
+            {row.status === 'shipped' ? (
+              <span class="rounded-full bg-[var(--tb-c-divider)] px-2.5 py-0.5 font-[var(--font-mono)] text-xs">
+                shipped
+              </span>
+            ) : (
+              <span class="rounded-full border border-[var(--tb-c-divider-strong)] px-2.5 py-0.5 font-[var(--font-mono)] text-xs text-[var(--tb-c-text-3)]">
+                planned
+              </span>
+            )}
+          </td>
+          <td>
+            <a href={row.guide.href} class="text-[var(--tb-c-accent)] hover:underline">
+              {row.guide.label}
+            </a>
+            {row.verify && (
+              <code class="mt-1 block font-[var(--font-mono)] text-xs text-[var(--tb-c-text-2)]">
+                {row.verify}
+              </code>
+            )}
+            {row.issue && (
+              <a href={row.issue} class="mt-1 block text-xs text-[var(--tb-c-text-3)] hover:underline">
+                {row.issue.replace('https://github.com/', '')}
+              </a>
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<p class="max-w-3xl text-sm leading-relaxed text-[var(--tb-c-text-3)]">
+  This is an engineering evidence map for a product vendor's compliance file. tebako supplies the
+  mechanism and the evidence; the vendor still owns the product's risk assessment, support
+  period, and incident reporting. The{' '}
+  <a href="/docs/guides/compliance/" class="text-[var(--tb-c-accent)] hover:underline">
+    CRA compliance guide
+  </a>{' '}
+  states, per row, what each piece proves and what it does not.
+</p>

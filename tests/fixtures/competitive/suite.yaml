@@ -1,0 +1,70 @@
+# Test fixture: the smallest suite document the competitive builder reads.
+schema_version: 1
+benchmark_verdict_schema: 1
+name: competitive-v1
+
+methodology:
+  version: 1
+  build_time: Wall time of the target's build command, once, through the sampler.
+  artifact_size: Packed bytes of the distributable, and its uncompressed form where one exists.
+  latency: First-invocation and median warm exec-to-output wall time.
+  peak_rss: Maximum sampled peak RSS across the warm invocations.
+  cpu_time: Median child CPU time across the warm invocations.
+  isolation_posture: Declared facts per mechanism.
+  offline_run: The run command once with the proxy environment pointed at a closed loopback port.
+  iterations: 3
+  timeout_s: 300
+  build_timeout_s: 1800
+
+honest_wins:
+  - winner: docker
+    aspect: kernel isolation
+    detail: Docker/OCI gets kernel-level isolation; tebako's jail is a userland VFS policy.
+  - winner: pyinstaller
+    aspect: Python packaging breadth
+    detail: PyInstaller hooks cover the PyPI native-extension graph.
+
+tebako_wins:
+  - winner: tebako
+    aspect: single-file no-daemon delivery
+    detail: A stitched tebako package runs as one executable with no daemon.
+
+families:
+  python:
+    description: Deterministic pure-stdlib Python app.
+    fixture: fixtures/python
+    entry: main.py
+
+mechanisms:
+  tebako:
+    label: tebako (v2 package)
+    pin: "2.8."
+    posture:
+      filesystem_policy:
+        policy: userland-vfs-jail
+        note: opt-in declarative userland VFS jail
+      resource_caps:
+        caps: rlimit
+        note: opt-in jail resources map onto rlimits
+      signature_provenance:
+        provenance: opt-in-detached-signature
+        note: opt-in OpenPGP and PQC detached signatures
+  pyinstaller:
+    label: PyInstaller
+    pin: "6."
+    posture:
+      filesystem_policy:
+        policy: none
+        note: the executable runs with the host user's full filesystem access
+      resource_caps:
+        caps: none
+        note: no native resource caps
+      signature_provenance:
+        provenance: none
+        note: no artifact signature layer
+
+targets:
+  - mechanism: tebako
+    family: python
+  - mechanism: pyinstaller
+    family: python
