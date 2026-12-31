@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T06:28:03.491Z",
+  "generated_at": "2026-12-31T06:31:55.999Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 34,
   "payloads": [
@@ -1389,6 +1389,14 @@
         "platforms": {
           "universal": false,
           "triplets": {
+            "aarch64-linux-gnu": {
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-linux-gnu-arm64.tfs",
+              "size_bytes": 276147108
+            },
+            "aarch64-linux-musl": {
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-linux-musl-arm64.tfs",
+              "size_bytes": 264816164
+            },
             "aarch64-windows-ucrt": {
               "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-windows-ucrt-arm64.tfs",
               "size_bytes": 332238045
