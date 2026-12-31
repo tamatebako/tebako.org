@@ -16,6 +16,7 @@ export interface BreadcrumbItem {
 export interface FaqItem {
   q: string
   a: string
+  text?: string
 }
 
 function absolute(pathOrUrl: string): string {
