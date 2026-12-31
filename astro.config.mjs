@@ -2,6 +2,20 @@ import { defineConfig } from 'astro/config'
 import sitemap from '@astrojs/sitemap'
 import vue from '@astrojs/vue'
 import tailwindcss from '@tailwindcss/vite'
+import { fileURLToPath } from 'node:url'
+import { emitDocsMarkdown } from './scripts/emit-docs-md.mjs'
+
+// Emit a Markdown endpoint for every _docs page plus /llms.txt and
+// /llms-full.txt into the built site, next to the HTML pages.
+const docsMarkdown = {
+  name: 'docs-markdown',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      const result = await emitDocsMarkdown(fileURLToPath(dir))
+      console.log(`docs-markdown: ${result.pages} markdown endpoint(s) + llms.txt + llms-full.txt`)
+    },
+  },
+}
 
 export default defineConfig({
   site: 'https://www.tebako.org',
@@ -10,6 +24,7 @@ export default defineConfig({
   integrations: [
     sitemap(),
     vue(),
+    docsMarkdown,
   ],
   build: {
     format: 'directory',

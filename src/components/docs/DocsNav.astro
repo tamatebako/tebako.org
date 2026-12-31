@@ -1,5 +1,5 @@
 ---
-import { getSection, type DocsSectionId } from '../../config/docs'
+import { getSection, type DocsEntry, type DocsSectionId } from '../../config/docs'
 
 interface Props {
   section: DocsSectionId
@@ -9,10 +9,19 @@ const { section } = Astro.props
 const sec = getSection(section)
 const pathname = Astro.url.pathname
 const isActive = (href: string) => pathname === href
+const number = (item: DocsEntry) => String(sec.entries.indexOf(item) + 1).padStart(2, '0')
+
+const homeEntry = sec.entries.find((e) => e.href === sec.homeHref)
+const blocks: Array<{ label: string | null; entries: DocsEntry[] }> = sec.groups
+  ? [
+      ...(homeEntry ? [{ label: null, entries: [homeEntry] }] : []),
+      ...sec.groups.map((g) => ({ label: g.label, entries: g.entries })),
+    ]
+  : [{ label: null, entries: sec.entries }]
 ---
 
-<!-- Mobile: a collapsed jump menu; 26 wrapped pills cost ~220px of scroll
-     before any content on a phone. Pills return at md. -->
+<!-- Mobile: a collapsed jump menu; the grouped pills cost more scroll than
+     any phone should pay before the content. Pills return at md. -->
 <select
   aria-label={`Jump to a page in ${sec.label}`}
   onchange="var u=this.value; if(u) window.location.assign(u);"
@@ -20,28 +29,54 @@ const isActive = (href: string) => pathname === href
   style="background: var(--tb-c-bg-soft);"
 >
   <option value="">Jump to a page…</option>
-  {sec.entries.filter((e) => e.href !== sec.homeHref).map((e) => (
-    <option value={e.href} selected={isActive(e.href)}>{e.label}</option>
-  ))}
+  {blocks.map((block) =>
+    block.label ? (
+      <optgroup label={block.label}>
+        {block.entries.map((e) => (
+          <option value={e.href} selected={isActive(e.href)}>{e.label}</option>
+        ))}
+      </optgroup>
+    ) : (
+      block.entries
+        .filter((e) => e.href !== sec.homeHref)
+        .map((e) => (
+          <option value={e.href} selected={isActive(e.href)}>{e.label}</option>
+        ))
+    ),
+  )}
 </select>
 
-<nav aria-label={`${sec.label} documentation`} class="mt-10 hidden flex-wrap items-center gap-2 md:flex">
-  {sec.entries.map((item, i) => (
-    <a
-      href={item.href}
-      aria-current={isActive(item.href) ? 'page' : undefined}
-      title={item.status === 'planned' ? 'Planned — landing with the reference wave' : undefined}
-      class:list={[
-        'rounded-full px-4 py-2 font-[var(--font-mono)] text-xs font-medium transition-colors duration-200',
-        isActive(item.href)
-          ? 'bg-[var(--tb-c-text-accent)] text-[var(--color-paper)]'
-          : item.status === 'planned'
-            ? 'border border-dashed border-[var(--tb-c-divider)] text-[var(--tb-c-text-3)] hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]'
-            : 'border border-[var(--tb-c-divider)] text-[var(--tb-c-text-2)] hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]',
-      ]}
-    >
-      <span class="opacity-60">{String(i + 1).padStart(2, '0')}</span>
-      <span class="ml-1.5">{item.label}</span>
-    </a>
+<nav
+  aria-label={`${sec.label} documentation`}
+  class:list={['mt-10 hidden md:flex', sec.groups ? 'flex-col items-start gap-6' : 'flex-wrap items-center gap-2']}
+>
+  {blocks.map((block) => (
+    <div>
+      {block.label && (
+        <p class="mb-2 font-[var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--tb-c-text-3)]">
+          {block.label}
+        </p>
+      )}
+      <div class="flex flex-wrap items-center gap-2">
+        {block.entries.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            title={item.status === 'planned' ? 'Planned — landing with the reference wave' : undefined}
+            class:list={[
+              'rounded-full px-4 py-2 font-[var(--font-mono)] text-xs font-medium transition-colors duration-200',
+              isActive(item.href)
+                ? 'bg-[var(--tb-c-text-accent)] text-[var(--color-paper)]'
+                : item.status === 'planned'
+                  ? 'border border-dashed border-[var(--tb-c-divider)] text-[var(--tb-c-text-3)] hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]'
+                  : 'border border-[var(--tb-c-divider)] text-[var(--tb-c-text-2)] hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]',
+            ]}
+          >
+            <span class="opacity-60">{number(item)}</span>
+            <span class="ml-1.5">{item.label}</span>
+          </a>
+        ))}
+      </div>
+    </div>
   ))}
 </nav>

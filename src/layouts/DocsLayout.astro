@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro'
 import DocsNav from '../components/docs/DocsNav.astro'
 import { getSection, getEntryContext, type DocsSectionId } from '../config/docs'
+import { breadcrumbListJsonLd } from '../lib/jsonld'
 
 interface Props {
   section: DocsSectionId
@@ -11,16 +12,28 @@ interface Props {
   heading?: string
   lede?: string
   toc?: Array<{ id: string; title: string }>
+  markdownHref?: string
 }
 
-const { section, href, title, description, heading, lede, toc } = Astro.props
+const { section, href, title, description, heading, lede, toc, markdownHref } = Astro.props
 const sec = getSection(section)
 const ctx = getEntryContext(section, href)
 const hasHeadingSlot = Astro.slots.has('heading')
 const hasLedeSlot = Astro.slots.has('lede')
+const crumbs =
+  href === sec.homeHref
+    ? [
+        { name: 'Docs', url: '/docs/' },
+        { name: sec.label, url: sec.homeHref },
+      ]
+    : [
+        { name: 'Docs', url: '/docs/' },
+        { name: sec.label, url: sec.homeHref },
+        { name: ctx.entry.label, url: href },
+      ]
 ---
 
-<BaseLayout title={`${title} — ${sec.titleSuffix}`} description={description}>
+<BaseLayout title={`${title} — ${sec.titleSuffix}`} description={description} markdownHref={markdownHref} jsonLd={[breadcrumbListJsonLd(crumbs)]}>
   <section class="mx-auto max-w-5xl px-6 pb-24 pt-32">
     <nav
       aria-label="Breadcrumb"

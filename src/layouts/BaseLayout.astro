@@ -14,16 +14,28 @@ import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
 import EasterEggGlobal from '../components/EasterEggGlobal.astro'
 import { SITE } from '../config/site'
+import {
+  organizationJsonLd,
+  websiteJsonLd,
+  type JsonLdNode,
+} from '../lib/jsonld'
 
 interface Props {
   title?: string
   description?: string
+  markdownHref?: string
+  jsonLd?: JsonLdNode[]
 }
 
 const {
   title = SITE.title,
   description = SITE.description,
+  markdownHref,
+  jsonLd = [],
 } = Astro.props
+
+const jsonLdNodes = [organizationJsonLd(), websiteJsonLd(), ...jsonLd]
+const serializeJsonLd = (node: JsonLdNode) => JSON.stringify(node).replace(/</g, '\\u003c')
 
 const is404 = Astro.url.pathname === '/404/' || Astro.url.pathname === '/404.html'
 const canonical = new URL(Astro.url.pathname, Astro.site).toString()
@@ -64,6 +76,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString()
   <title>{title}</title>
   <meta name="description" content={description} />
   {!is404 && <link rel="canonical" href={canonical} />}
+  {markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref} />}
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
@@ -78,18 +91,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString()
 
   <ClientRouter />
 
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": SITE.name,
-    "url": SITE.url,
-    "description": SITE.description,
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": `${SITE.url}/?q={search_term_string}`,
-      "query-input": "required name=search_term_string"
-    }
-  })} />
+  {jsonLdNodes.map((node) => (
+    <script type="application/ld+json" set:html={serializeJsonLd(node)} />
+  ))}
 </head>
 <body class="tb-grain tb-bg-radial-ink">
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[200] focus:rounded-lg focus:bg-[var(--tb-c-accent)] focus:px-4 focus:py-2 focus:text-white">

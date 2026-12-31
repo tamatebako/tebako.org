@@ -1,216 +1,258 @@
 ---
 import DocsLayout from '../../../layouts/DocsLayout.astro'
 
-const guides = [
+const groups = [
   {
-    eyebrow: 'START HERE',
-    title: 'The first ten minutes',
-    href: '/docs/guides/first-ten-minutes/',
-    desc: 'A measured walkthrough on a clean machine: five binaries, a first payload, a runtime download, and a press of your own.',
+    label: 'Start',
+    blurb: 'Get the toolchain installed, run a package, and pick a runtime.',
+    guides: [
+      {
+        eyebrow: 'START · FIRST TEN MINUTES',
+        title: 'The first ten minutes',
+        href: '/docs/guides/first-ten-minutes/',
+        desc: 'A measured walkthrough on a clean machine: five binaries, a first payload, a runtime download, and a press of your own.',
+      },
+      {
+        eyebrow: 'START · INSTALL',
+        title: 'Install tebako',
+        href: '/docs/guides/install/',
+        desc: 'Brew, the shell installer, or a direct binary — plus a first packaged command in about a minute.',
+      },
+      {
+        eyebrow: 'START · RUN',
+        title: 'Run a packaged app',
+        href: '/docs/guides/run/',
+        desc: 'Execute the package file itself, drive it with tebako run, or manage it with registries and shims.',
+      },
+      {
+        eyebrow: 'START · DAILY CLI',
+        title: 'Daily CLI workflow',
+        href: '/docs/guides/daily-ux/',
+        desc: 'Completions, init-shell, tebako which, signed self-update, doctor fixes, and a clean uninstall.',
+      },
+      {
+        eyebrow: 'START · RUNTIMES',
+        title: 'Choose and use a runtime',
+        href: '/docs/guides/choose-runtime/',
+        desc: 'Which language runtimes are published, how to run one without installing it, how to pin a line, and how to read the coverage matrix before you ship.',
+      },
+      {
+        eyebrow: 'START · ENGINES',
+        title: "A runtime's own commands",
+        href: '/docs/guides/runtimes/',
+        desc: 'tebako run node:npm — the bare and colon forms, what each runtime declares, the version chain, and why npm runs through node.',
+      },
+      {
+        eyebrow: 'START · JIT MATRIX',
+        title: 'JIT across runtimes (Ruby, Python, PHP)',
+        href: '/docs/guides/ruby-jit/',
+        desc: 'Ruby ZJIT and YJIT defaults, Python -jit lines, PHP OPcache tracing-JIT lines, and the switches that turn each on or off.',
+      },
+      {
+        eyebrow: 'START · FREE-THREADED PYTHON',
+        title: 'Free-threaded Python',
+        href: '/docs/guides/python-free-threaded/',
+        desc: 'The -ft runtime lines, PYTHON_GIL and sys._is_gil_enabled(), the free-threaded ABI, and how to pin the line.',
+      },
+      {
+        eyebrow: 'START · CAPABILITIES',
+        title: 'Runtime capabilities and JIT policy',
+        href: '/docs/guides/runtime-capabilities/',
+        desc: 'The runtime capability manifest, the capability-driven JIT default, and tebako runtime capabilities.',
+      },
+    ],
   },
   {
-    eyebrow: 'GUIDE 01 · INSTALL',
-    title: 'Install tebako',
-    href: '/docs/guides/install/',
-    desc: 'Brew, the shell installer, or a direct binary — plus a first packaged command in about a minute.',
+    label: 'Package & ship',
+    blurb: 'Press your code and data into payloads, then publish and distribute them.',
+    guides: [
+      {
+        eyebrow: 'SHIP · PACKAGE',
+        title: 'Package a Ruby app',
+        href: '/docs/guides/package-ruby/',
+        desc: 'tebako press: lean vs fat, extra slices, baked jail policies, and multi-command suites.',
+      },
+      {
+        eyebrow: 'SHIP · RAILS',
+        title: 'Package a Rails app',
+        href: '/docs/guides/package-rails/',
+        desc: 'Assets, native gems, the ABI line, and the paths Rails writes when the image is read-only.',
+      },
+      {
+        eyebrow: 'SHIP · DATA',
+        title: 'Create a data payload',
+        href: '/docs/guides/data-payload/',
+        desc: 'A directory and a manifest become a versioned, mountable .tfs image — no toolchain required.',
+      },
+      {
+        eyebrow: 'SHIP · PUBLISH',
+        title: 'Publish to your own registry',
+        href: '/docs/guides/publish/',
+        desc: 'Your GitHub releases are the storage; tebako publish writes the index your users add.',
+      },
+      {
+        eyebrow: 'SHIP · REGISTRIES',
+        title: 'Run your own registries',
+        href: '/docs/guides/registries/',
+        desc: 'Many registries, one machine: qualified names, per-registry signing policy, confined credentials, origin binding.',
+      },
+      {
+        eyebrow: 'SHIP · OCI REGISTRY',
+        title: 'Host packages on your own OCI registry',
+        href: '/docs/guides/oci-registry/',
+        desc: 'Serve payloads, runtimes, and signatures from your own docker-compatible registry — bytes and chain of custody unchanged.',
+      },
+      {
+        eyebrow: 'SHIP · YANK & QUARANTINE',
+        title: 'Yank and quarantine versions',
+        href: '/docs/guides/yank-quarantine/',
+        desc: 'Signed registry row statuses, status-aware resolution, the forensic TEBAKO_ALLOW_YANKED override, and VEX coupling.',
+      },
+      {
+        eyebrow: 'SHIP · LIBRARY',
+        title: 'Curate a local library',
+        href: '/docs/guides/library/',
+        desc: 'A directory of .tfs artifacts and one YAML index: the file:// registry for on-prem and air-gapped fleets.',
+      },
+      {
+        eyebrow: 'SHIP · SHIMS',
+        title: 'Shims & versions',
+        href: '/docs/guides/shims/',
+        desc: 'Commands on PATH with per-invocation version dispatch: environment, project file, config, registry.',
+      },
+    ],
   },
   {
-    eyebrow: 'GUIDE 02 · RUN',
-    title: 'Run a packaged app',
-    href: '/docs/guides/run/',
-    desc: 'Execute the package file itself, drive it with tebako run, or manage it with registries and shims.',
+    label: 'Run safely',
+    blurb: 'Bound what a run can see, record what it did, and diagnose what went wrong.',
+    guides: [
+      {
+        eyebrow: 'SAFE · JAILS',
+        title: 'Set a jail policy',
+        href: '/docs/guides/jails/',
+        desc: 'Declare what of the host filesystem a run can see — and tighten any invocation.',
+      },
+      {
+        eyebrow: 'SAFE · SANDBOX',
+        title: "Running code you don't trust",
+        href: '/docs/guides/untrusted-code/',
+        desc: 'The agent-sandbox profile: fetch, verify, jail, and bound an untrusted run — with its limits named.',
+      },
+      {
+        eyebrow: 'SAFE · CONTAINERS',
+        title: 'Containers (Docker & Podman)',
+        href: '/docs/guides/containers/',
+        desc: 'Run a package inside a hardened container jail: base images by libc, read-only rootfs, cap-drop, network none, and air-gap wiring.',
+      },
+      {
+        eyebrow: 'SAFE · AUDIT',
+        title: 'Audit ledger & telemetry',
+        href: '/docs/guides/audit/',
+        desc: 'Structured JSONL event records, audit export and opt-in OTLP, redaction, sealing, and transparency anchors.',
+      },
+      {
+        eyebrow: 'SAFE · VERDICTS',
+        title: 'Signed verification verdicts',
+        href: '/docs/guides/evidence-verdicts/',
+        desc: 'The durable verdict document, release and git storage, and offline verification with tebako audit evidence verify.',
+      },
+      {
+        eyebrow: 'SAFE · TRACE',
+        title: 'Trace a packaged app',
+        href: '/docs/guides/trace/',
+        desc: 'The interception bus and its front-ends: trace run for discovery, explain for diagnosis, cover for escapes.',
+      },
+      {
+        eyebrow: 'SAFE · DEBUG',
+        title: 'Debug & logging',
+        href: '/docs/guides/debug/',
+        desc: 'TEBAKO_DEBUG, per-component levels, doctor, and the exit codes worth memorizing.',
+      },
+      {
+        eyebrow: 'SAFE · CHECK',
+        title: 'Check a payload',
+        href: '/docs/guides/check/',
+        desc: 'The in-image checks: block and tebako check — the payload\u2019s own acceptance test, runnable three ways.',
+      },
+      {
+        eyebrow: 'SAFE · INSPECT',
+        title: 'info & inspect',
+        href: '/docs/guides/info-inspect/',
+        desc: 'Read the store, a package, or the inside of an image — without extracting anything.',
+      },
+    ],
   },
   {
-    eyebrow: 'GUIDE 03 · ENGINES',
-    title: "A runtime's own commands",
-    href: '/docs/guides/runtimes/',
-    desc: 'tebako run node:npm — the bare and colon forms, what each runtime declares, the version chain, and why npm runs through node.',
+    label: 'Air-gap & compliance',
+    blurb: 'Move artifacts into isolated sites and collect the evidence regulators ask for.',
+    guides: [
+      {
+        eyebrow: 'AIR-GAP · DISTRIBUTION',
+        title: 'Air-gapped distribution',
+        href: '/docs/guides/airgap/',
+        desc: 'Offline bundles with verify, install, diff, and upgrade, a metanorma-bsh recipe, and the self-hosted OCI alternative.',
+      },
+      {
+        eyebrow: 'AIR-GAP · GOVERNMENT',
+        title: 'Air-gap government receiving',
+        href: '/docs/guides/airgap-govt/',
+        desc: 'Declarative configuration profiles baked into the bundle, evidence staging, and the signed completion certificate the receiving auditor re-verifies offline.',
+      },
+      {
+        eyebrow: 'AIR-GAP · COMPLIANCE',
+        title: 'CRA compliance & article map',
+        href: '/docs/guides/compliance/',
+        desc: 'EU Cyber Resilience Act obligations and US Executive Order 14028 evidence requests mapped to the tebako artifacts and commands that answer them.',
+      },
+      {
+        eyebrow: 'AIR-GAP · COMPLIANCE BUNDLE',
+        title: 'Build a compliance bundle',
+        href: '/docs/guides/compliance-bundle/',
+        desc: 'tebako compliance bundle and verify: SBOMs, provenance, OpenVEX, classical and PQC signatures, and offline checks.',
+      },
+      {
+        eyebrow: 'AIR-GAP · VERIFY',
+        title: 'Verify integrity',
+        href: '/docs/guides/verify/',
+        desc: 'SHA-256 anchors, strict signature checks, and signing your own artifacts.',
+      },
+      {
+        eyebrow: 'AIR-GAP · RECEIVING',
+        title: 'Verify on the receiving side',
+        href: '/docs/guides/tebako-verify/',
+        desc: 'tebako-verify checks a bundle, completion certificate, compliance bundle, verdict, or signed artifact with no installation, no network, and no store.',
+      },
+      {
+        eyebrow: 'AIR-GAP · ENTERPRISE',
+        title: 'Enterprise networks',
+        href: '/docs/guides/enterprise-networks/',
+        desc: 'Corporate proxies with TLS inspection and self-signed roots: the proxy half and the roots half, one config file.',
+      },
+    ],
   },
   {
-    eyebrow: 'GUIDE 04 · PACKAGE',
-    title: 'Package a Ruby app',
-    href: '/docs/guides/package-ruby/',
-    desc: 'tebako press: lean vs fat, extra slices, baked jail policies, and multi-command suites.',
-  },
-  {
-    eyebrow: 'GUIDE 05 · RAILS',
-    title: 'Package a Rails app',
-    href: '/docs/guides/package-rails/',
-    desc: 'Assets, native gems, the ABI line, and the paths Rails writes when the image is read-only.',
-  },
-  {
-    eyebrow: 'GUIDE 06 · DATA',
-    title: 'Create a data payload',
-    href: '/docs/guides/data-payload/',
-    desc: 'A directory and a manifest become a versioned, mountable .tfs image — no toolchain required.',
-  },
-  {
-    eyebrow: 'GUIDE 07 · PUBLISH',
-    title: 'Publish to your own registry',
-    href: '/docs/guides/publish/',
-    desc: 'Your GitHub releases are the storage; tebako publish writes the index your users add.',
-  },
-  {
-    eyebrow: 'GUIDE 08 · LIBRARY',
-    title: 'Curate a local library',
-    href: '/docs/guides/library/',
-    desc: 'A directory of .tfs artifacts and one YAML index: the file:// registry for on-prem and air-gapped fleets.',
-  },
-  {
-    eyebrow: 'GUIDE 09 · SHIMS',
-    title: 'Shims & versions',
-    href: '/docs/guides/shims/',
-    desc: 'Commands on PATH with per-invocation version dispatch: environment, project file, config, registry.',
-  },
-  {
-    eyebrow: 'GUIDE 10 · JAILS',
-    title: 'Set a jail policy',
-    href: '/docs/guides/jails/',
-    desc: 'Declare what of the host filesystem a run can see — and tighten any invocation.',
-  },
-  {
-    eyebrow: 'GUIDE 11 · SANDBOX',
-    title: "Running code you don't trust",
-    href: '/docs/guides/untrusted-code/',
-    desc: 'The agent-sandbox profile: fetch, verify, jail, and bound an untrusted run — with its limits named.',
-  },
-  {
-    eyebrow: 'SANDBOX · CONTAINERS',
-    title: 'Containers (Docker & Podman)',
-    href: '/docs/guides/containers/',
-    desc: 'Run a package inside a hardened container jail: base images by libc, read-only rootfs, cap-drop, network none, and air-gap wiring.',
-  },
-  {
-    eyebrow: 'SANDBOX · COOKBOOK',
-    title: 'Agent tool cookbook',
-    href: '/docs/guides/agent-cookbook/',
-    desc: 'tebako install one-liners for the CLI tools, runtimes and document toolchains an agent calls — jq, ripgrep, Metanorma, node:npm — each runnable under the sandbox.',
-  },
-  {
-    eyebrow: 'GUIDE 12 · VERIFY',
-    title: 'Verify integrity',
-    href: '/docs/guides/verify/',
-    desc: 'SHA-256 anchors, strict signature checks, and signing your own artifacts.',
-  },
-  {
-    eyebrow: 'GUIDE 13 · DEBUG',
-    title: 'Debug & logging',
-    href: '/docs/guides/debug/',
-    desc: 'TEBAKO_DEBUG, per-component levels, doctor, and the exit codes worth memorizing.',
-  },
-  {
-    eyebrow: 'GUIDE 14 · INSPECT',
-    title: 'info & inspect',
-    href: '/docs/guides/info-inspect/',
-    desc: 'Read the store, a package, or the inside of an image — without extracting anything.',
-  },
-  {
-    eyebrow: 'GUIDE 15 · TRACE',
-    title: 'Trace a packaged app',
-    href: '/docs/guides/trace/',
-    desc: 'The interception bus and its front-ends: trace run for discovery, explain for diagnosis, cover for escapes.',
-  },
-  {
-    eyebrow: 'GUIDE 16 · CHECK',
-    title: 'Check a payload',
-    href: '/docs/guides/check/',
-    desc: 'The in-image checks: block and tebako check — the payload\u2019s own acceptance test, runnable three ways.',
-  },
-  {
-    eyebrow: 'GUIDE 17 · REGISTRIES',
-    title: 'Run your own registries',
-    href: '/docs/guides/registries/',
-    desc: 'Many registries, one machine: qualified names, per-registry signing policy, confined credentials, origin binding.',
-  },
-  {
-    eyebrow: 'GUIDE 18 · ENTERPRISE',
-    title: 'Enterprise networks',
-    href: '/docs/guides/enterprise-networks/',
-    desc: 'Corporate proxies with TLS inspection and self-signed roots: the proxy half and the roots half, one config file.',
-  },
-  {
-    eyebrow: 'GUIDE 19 · OCI REGISTRY',
-    title: 'Host packages on your own OCI registry',
-    href: '/docs/guides/oci-registry/',
-    desc: 'Serve payloads, runtimes, and signatures from your own docker-compatible registry — bytes and chain of custody unchanged.',
-  },
-  {
-    eyebrow: 'GUIDE 20 · RUNTIMES',
-    title: 'Choose and use a runtime',
-    href: '/docs/guides/choose-runtime/',
-    desc: 'Which language runtimes are published, how to run one without installing it, how to pin a line, and how to read the coverage matrix before you ship.',
-  },
-  {
-    eyebrow: 'GUIDE 21 · DAILY CLI',
-    title: 'Daily CLI workflow',
-    href: '/docs/guides/daily-ux/',
-    desc: 'Completions, init-shell, tebako which, signed self-update, doctor fixes, and a clean uninstall.',
-  },
-  {
-    eyebrow: 'GUIDE 22 · CAPABILITIES',
-    title: 'Runtime capabilities and JIT policy',
-    href: '/docs/guides/runtime-capabilities/',
-    desc: 'The runtime capability manifest, the capability-driven JIT default, and tebako runtime capabilities.',
-  },
-  {
-    eyebrow: 'GUIDE 23 · YANK & QUARANTINE',
-    title: 'Yank and quarantine versions',
-    href: '/docs/guides/yank-quarantine/',
-    desc: 'Signed registry row statuses, status-aware resolution, the forensic TEBAKO_ALLOW_YANKED override, and VEX coupling.',
-  },
-  {
-    eyebrow: 'GUIDE 24 · AIR-GAP',
-    title: 'Air-gapped distribution',
-    href: '/docs/guides/airgap/',
-    desc: 'Offline bundles with verify, install, diff, and upgrade, a metanorma-bsh recipe, and the self-hosted OCI alternative.',
-  },
-  {
-    eyebrow: 'AIR-GAP · GOVERNMENT',
-    title: 'Air-gap government receiving',
-    href: '/docs/guides/airgap-govt/',
-    desc: 'Declarative configuration profiles baked into the bundle, evidence staging, and the signed completion certificate the receiving auditor re-verifies offline.',
-  },
-  {
-    eyebrow: 'AIR-GAP · RECEIVING',
-    title: 'Verify on the receiving side',
-    href: '/docs/guides/tebako-verify/',
-    desc: 'tebako-verify checks a bundle, completion certificate, compliance bundle, verdict, or signed artifact with no installation, no network, and no store.',
-  },
-  {
-    eyebrow: 'GUIDE 25 · MCP GATEWAY',
-    title: 'Run tools through the MCP gateway',
-    href: '/docs/guides/mcp/',
-    desc: 'tebako mcp discovery, the stdio MCP server, JSON-lines calls, tighten-only policy, and structured results.',
-  },
-  {
-    eyebrow: 'GUIDE 26 · AUDIT',
-    title: 'Audit ledger & telemetry',
-    href: '/docs/guides/audit/',
-    desc: 'Structured JSONL event records, audit export and opt-in OTLP, redaction, sealing, and transparency anchors.',
-  },
-  {
-    eyebrow: 'GUIDE 27 · VERDICTS',
-    title: 'Signed verification verdicts',
-    href: '/docs/guides/evidence-verdicts/',
-    desc: 'The durable verdict document, release and git storage, and offline verification with tebako audit evidence verify.',
-  },
-  {
-    eyebrow: 'GUIDE 28 · COMPLIANCE BUNDLE',
-    title: 'Build a compliance bundle',
-    href: '/docs/guides/compliance-bundle/',
-    desc: 'tebako compliance bundle and verify: SBOMs, provenance, OpenVEX, classical and PQC signatures, and offline checks.',
-  },
-  {
-    eyebrow: 'GUIDE 29 · JIT MATRIX',
-    title: 'JIT across runtimes (Ruby, Python, PHP)',
-    href: '/docs/guides/ruby-jit/',
-    desc: 'Ruby ZJIT and YJIT defaults, Python -jit lines, PHP OPcache tracing-JIT lines, and the switches that turn each on or off.',
-  },
-  {
-    eyebrow: 'GUIDE 30 · FREE-THREADED PYTHON',
-    title: 'Free-threaded Python',
-    href: '/docs/guides/python-free-threaded/',
-    desc: 'The -ft runtime lines, PYTHON_GIL and sys._is_gil_enabled(), the free-threaded ABI, and how to pin the line.',
+    label: 'Agents & tools',
+    blurb: 'Install tools for agents, expose them over MCP, and read the catalog rules.',
+    guides: [
+      {
+        eyebrow: 'AGENTS · COOKBOOK',
+        title: 'Agent tool cookbook',
+        href: '/docs/guides/agent-cookbook/',
+        desc: 'tebako install one-liners for the CLI tools, runtimes and document toolchains an agent calls — jq, ripgrep, Metanorma, node:npm — each runnable under the sandbox.',
+      },
+      {
+        eyebrow: 'AGENTS · MCP GATEWAY',
+        title: 'Run tools through the MCP gateway',
+        href: '/docs/guides/mcp/',
+        desc: 'tebako mcp discovery, the stdio MCP server, JSON-lines calls, tighten-only policy, and structured results.',
+      },
+      {
+        eyebrow: 'AGENTS · GOVERNANCE',
+        title: 'Community governance',
+        href: '/docs/guides/community-governance/',
+        desc: 'Human review of every catalog submission, abuse reporting, quarantine and withdrawal, and the service levels behind them.',
+      },
+    ],
   },
 ]
 
@@ -248,17 +290,26 @@ const hubs = [
   title="How-to guides"
   heading="Pick a task, follow the steps."
   lede="Each guide is one task: a short explanation, then commands you can paste into a terminal. macOS and Linux are assumed; Windows differences are noted where they exist. The architecture documentation explains the machinery underneath when you want it."
-  description="Task-shaped tebako guides: install, run, package, publish, shim, jail, verify, debug, and inspect — every command copy-pasteable."
+  description="Task-shaped tebako guides clustered by task: start, package and ship, run safely, air-gap and compliance, and agents and tools."
 >
-    <div class="mt-16 grid gap-6 md:grid-cols-3">
-      {guides.map((g) => (
-        <a href={g.href} class="group rounded-2xl border border-[var(--tb-c-divider)] p-6 transition-colors hover:border-[var(--tb-c-accent)]" style="background: var(--tb-c-bg-soft);">
-          <p class="tb-eyebrow">{g.eyebrow}</p>
-          <h3 class="mt-2 font-[var(--font-display)] text-lg font-medium text-[var(--tb-c-text-1)] group-hover:text-[var(--tb-c-accent)]">{g.title}</h3>
-          <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{g.desc}</p>
-        </a>
-      ))}
-    </div>
+    {groups.map((group) => {
+      const slug = group.label.toLowerCase().replace(/\W+/g, '-')
+      return (
+        <section class="mt-16 first:mt-16" aria-labelledby={`group-${slug}`}>
+          <h2 id={`group-${slug}`} class="tb-eyebrow">{group.label}</h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--tb-c-text-2)]">{group.blurb}</p>
+          <div class="mt-6 grid gap-6 md:grid-cols-3">
+            {group.guides.map((g) => (
+              <a href={g.href} class="group rounded-2xl border border-[var(--tb-c-divider)] p-6 transition-colors hover:border-[var(--tb-c-accent)]" style="background: var(--tb-c-bg-soft);">
+                <p class="tb-eyebrow">{g.eyebrow}</p>
+                <h3 class="mt-2 font-[var(--font-display)] text-lg font-medium text-[var(--tb-c-text-1)] group-hover:text-[var(--tb-c-text-accent)]">{g.title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{g.desc}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    })}
 
     <div class="mt-16">
       <p class="tb-eyebrow mb-3">THE HUBS</p>
@@ -266,7 +317,7 @@ const hubs = [
         {hubs.map((h) => (
           <a href={h.href} class="group rounded-2xl border border-[var(--tb-c-divider)] p-6 transition-colors hover:border-[var(--tb-c-accent)]" style="background: var(--tb-c-bg-soft);">
             <p class="tb-eyebrow">{h.eyebrow}</p>
-            <h3 class="mt-2 font-[var(--font-display)] text-lg font-medium text-[var(--tb-c-text-1)] group-hover:text-[var(--tb-c-accent)]">{h.title}</h3>
+            <h3 class="mt-2 font-[var(--font-display)] text-lg font-medium text-[var(--tb-c-text-1)] group-hover:text-[var(--tb-c-text-accent)]">{h.title}</h3>
             <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{h.desc}</p>
           </a>
         ))}
@@ -276,7 +327,7 @@ const hubs = [
     <div class="mt-6">
       <a href="/docs/architecture/migration/" class="group block rounded-2xl border border-[var(--tb-c-divider)] p-6 transition-colors hover:border-[var(--tb-c-accent)]" style="background: var(--tb-c-bg-soft);">
         <p class="tb-eyebrow">COMING FROM V1</p>
-        <h3 class="mt-2 font-[var(--font-display)] text-lg font-medium text-[var(--tb-c-text-1)] group-hover:text-[var(--tb-c-accent)]">Migrating from tebako v1</h3>
+        <h3 class="mt-2 font-[var(--font-display)] text-lg font-medium text-[var(--tb-c-text-1)] group-hover:text-[var(--tb-c-text-accent)]">Migrating from tebako v1</h3>
         <p class="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--tb-c-text-2)]">
           The gem, the merged env+app image, and the old CLI flags are gone — deliberately.
           The migration guide maps every v1 habit to its current form.
