@@ -37,7 +37,12 @@ runtime line in December 2026.
 
 This article summarises two things: the capabilities that a user can
 install today, and the six issues that define the 2027 programme, each of
-which states the acceptance criteria under which its feature ships. The
+which states the acceptance criteria under which its feature ships. Four
+of the six were implemented and merged on 1 January 2027: the Cyber
+Resilience Act technical-documentation pack, the CNSA 2.0 signature
+profile and cryptographic bill of materials, the agent security frontier,
+and the public reproducibility proof. The other two, supply-chain
+interoperability and distribution prominence, remain in development. The
 programme is tracked in the
 https://github.com/tamatebako/tebako/issues[product repository], with the
 master tracker at
@@ -124,7 +129,8 @@ https://github.com/tamatebako/tebako/issues/1278[tamatebako/tebako#1278].
 Six issues in the product repository define the 2027 programme. Each
 issue states the work and the acceptance criteria, and a feature ships
 when its acceptance criteria pass in continuous integration and its
-documentation and site pages land in the same change.
+documentation and site pages land in the same change. Four of the six
+shipped on 1 January 2027; the remaining two are in development.
 
 === Cyber Resilience Act endgame (tamatebako/tebako#1424)
 
@@ -137,6 +143,17 @@ shipped artifact that answers it; the
 link:/compliance/[compliance hub] already renders the countdown and the
 requirement-to-evidence map from the build.
 
+Shipped on 1 January 2027
+(https://github.com/tamatebako/tebako/pull/1431[tamatebako/tebako#1431]):
+`tebako compliance cra` turns a verified compliance bundle and a product
+manifest into a deterministic, signed pack carrying the six Annex VII
+sections, the Annex I requirement-to-evidence map over all 22 essential
+requirements, a declaration of conformity, Article 14 incident timelines
+with CSAF 2.0 and OpenVEX documents, and detached signature arms;
+`tebako compliance verify` and `tebako-verify compliance` accept the pack
+and fail by name on missing sections, tampered evidence, broken maps, or
+missed reporting deadlines.
+
 === CNSA 2.0 and the federal post-quantum profile (tamatebako/tebako#1425)
 
 Tebako signs releases today with the composite ML-DSA-65 + Ed25519 arm
@@ -148,6 +165,14 @@ post-quantum-only policy mode, and a cryptographic bill of materials
 verification lane over ML-DSA-87 with SHA-384 and SHA-512 digests, a
 `--require-pqc-only` mode that refuses classical-only bundles by name, and
 a CycloneDX 1.6 crypto-extension CBOM that ships in the compliance bundle.
+
+Shipped on 1 January 2027
+(https://github.com/tamatebako/tebako/pull/1434[tamatebako/tebako#1434]):
+`tebako sign --pqc-profile cnsa2` produces an ML-DSA-87 + Ed448 arm over
+SHA-512 (the RFC 9980 composite, code point 31) alongside the classical
+arm, `--require-pqc-only` refuses classical-only artifacts by name, the
+pure-Rust verifier checks the ML-DSA-87 arm, and `tebako sbom --crypto`
+emits the cryptographic bill of materials against a schema.
 
 === Agent security frontier (tamatebako/tebako#1426)
 
@@ -162,6 +187,17 @@ discovery, an operator kill switch that revokes an agent identity and
 journals the revocation, a compact syslog and Common Event Format (CEF)
 export for security information and event management (SIEM) ingestion, and
 a `tebako audit report --agent <id>` view mapped to the NCSC checklist.
+
+Shipped on 1 January 2027
+(https://github.com/tamatebako/tebako/pull/1432[tamatebako/tebako#1432]):
+spec 51 defines the agent security frontier. `TEBAKO_AGENT_ID` and a
+pinned credential resolve a per-agent policy under `$TEBAKO_HOME/agents/`;
+the tool allowlist is deny-by-default and a tool outside it is refused by
+name; capability bounds are tighten-only; `tebako agent revoke`, `halt`
+and `resume` journal a revocation that the next call fails closed on;
+`tebako audit export --format cef` writes a CEF line per record; and
+`tebako audit report --agent <id>` answers the NCSC checklist item by
+item.
 
 === Supply-chain interoperability (tamatebako/tebako#1427)
 
@@ -195,6 +231,18 @@ reproducibility reports attached to verdicts, a nightly twin-run that
 opens an issue on drift, and a reproducibility status fed from the verdict
 data on the trust page.
 
+Shipped on 1 January 2027
+(https://github.com/tamatebako/tebako/pull/1433[tamatebako/tebako#1433]):
+spec 52 defines the reproducibility block carried by a spec 47 verdict,
+`tebako verify-reproduce <verdict|release>` verifies the record and
+either rebuilds the declared recipe in process at the pinned
+`SOURCE_DATE_EPOCH` or compares the artifacts a documented external
+rebuild produced, printing a
+`reproducibility_report_schema: 1` report whose human form names the
+first differing byte. `tebako-verify reproduce` is the offline twin, and
+the nightly twin-run emits the block on a green verdict and opens or
+updates one drift issue by name on a red compare.
+
 === WebAssembly runtime pair (tamatebako/tebako#1309)
 
 Beyond the six issues, the WebAssembly (WASI) follow-on programme is in
@@ -205,6 +253,16 @@ product's WebAssembly host binding has been re-enabled over wasmtime
 boots under a WebAssembly host with the environment image preopened,
 which extends the runtime model to platforms where no native binary is
 produced.
+
+As of 1 January 2027 the wasm pair build leg builds the pair in
+continuous integration and passes the boot smoke: the
+`tebako-runtime-0.18.0-ruby-4.0.10-wasi-wasm32` module boots Ruby 4.0.10
+under wasmtime 52.0.1 with the environment image mounted at `/__tfs__`,
+resolves `json`, `date` and `stringio` from the mounted image, reports
+contract version 2, and propagates the guest exit status. The factory
+fixes that made the leg run are in review at
+https://github.com/tamatebako/tebako-runtime-ruby/pull/514[tamatebako/tebako-runtime-ruby#514],
+and publication of the first pair follows.
 
 == The dates that shape the year
 
