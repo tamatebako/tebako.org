@@ -1,0 +1,26 @@
+---
+interface Props {
+  title?: string
+  lines: string[]
+}
+
+const { title = 'terminal', lines } = Astro.props
+---
+
+<div class="overflow-hidden rounded-2xl border border-[var(--tb-c-divider-strong)] shadow-2xl">
+  <div class="flex items-center gap-2 border-b border-[var(--tb-c-divider)] px-4 py-3" style="background: var(--tb-c-bg-soft);">
+    <span class="h-3 w-3 rounded-full bg-[#ff5f57]"></span>
+    <span class="h-3 w-3 rounded-full bg-[#febc2e]"></span>
+    <span class="h-3 w-3 rounded-full bg-[#28c840]"></span>
+    <span class="ml-3 font-[var(--font-mono)] text-xs text-[var(--tb-c-text-3)]">{title}</span>
+  </div>
+  <pre class="overflow-x-auto p-6 font-[var(--font-mono)] text-sm leading-relaxed" style="background: var(--color-ink-deep); color: var(--color-paper-soft);"><code>{lines.map((line, i) => (
+    line.startsWith('#') ? (
+      <span class="text-[var(--color-mist-pale)]">{line}{i < lines.length - 1 ? '\n' : ''}</span>
+    ) : line.startsWith('$ ') ? (
+      <span><span class="text-[var(--color-gold)]">$</span>{line.slice(1)}{i < lines.length - 1 ? '\n' : ''}</span>
+    ) : (
+      <span class="text-[var(--color-gold-soft)]">{line}{i < lines.length - 1 ? '\n' : ''}</span>
+    )
+  ))}</code></pre>
+</div>

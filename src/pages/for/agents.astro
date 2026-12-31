@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import CommandBlock from '../../components/CommandBlock.astro'
+
+const gets = [
+  {
+    title: 'One-liner tool installs',
+    description:
+      'CLI tools, language runtimes, and document toolchains install from the official registry as a single payload with a PATH shim.',
+  },
+  {
+    title: 'A stdio MCP gateway',
+    description:
+      'tebako mcp speaks JSON-RPC 2.0 over stdio, lists the callable tools of the installed store, and launches each call as one process with no shell.',
+  },
+  {
+    title: 'A per-call jail and resource bounds',
+    description:
+      'Every call composes the payload policy with caller limits for CPU seconds, memory, processes, and wall-clock time. The caller can tighten the policy and never loosen it.',
+  },
+  {
+    title: 'A journaled receipt for every call',
+    description:
+      'Each well-formed call appends an event=mcp-call record with the tool, digest, policy, limits, exit code, and duration. Query it with tebako audit --event mcp-call.',
+  },
+  {
+    title: 'Offline and cache-only calls',
+    description:
+      'Discovery and execution never fetch. A runtime absent from the cache is a named EX_TEBAKO_UNAVAILABLE error, because installation is its own verb.',
+  },
+  {
+    title: 'Reference harness integrations',
+    description:
+      'The product repository ships runnable recipes for the stdio MCP server and for CLI shims in examples/agent-integrations/.',
+  },
+]
+
+const links = [
+  { label: 'Agent tool cookbook', href: '/docs/guides/agent-cookbook/' },
+  { label: 'MCP gateway (tebako mcp)', href: '/docs/guides/mcp/' },
+  { label: "Run code you don't trust", href: '/docs/guides/untrusted-code/' },
+  { label: 'Set a jail policy', href: '/docs/guides/jails/' },
+  { label: 'Audit ledger & telemetry', href: '/docs/guides/audit/' },
+]
+---
+
+<BaseLayout
+  title="For agents — Tebako"
+  description="Install tools as one-liners and call them through an MCP gateway with a per-call jail, resource bounds, and a journaled receipt."
+>
+  <section class="mx-auto max-w-7xl px-6 pb-16 pt-32">
+    <div class="max-w-3xl">
+      <p class="tb-eyebrow tb-animate-rise">FOR AGENT BUILDERS</p>
+      <h1 class="tb-animate-rise tb-delay-1 mt-3">Give an agent tools under a per-call jail.</h1>
+      <p class="tb-animate-rise tb-delay-2 mt-4 text-lg leading-relaxed text-[var(--tb-c-text-2)]">
+        Each tool installs as a one-liner into the store and is exposed to the
+        harness through the tebako mcp stdio gateway. A call launches under a
+        jail with CPU, wall-clock, memory, and process bounds, and every call
+        leaves a journaled receipt. Nothing lands in the host's own toolchain.
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-2">
+      <div>
+        <p class="mb-3 font-[var(--font-mono)] text-xs uppercase tracking-wider text-[var(--tb-c-text-3)]">
+          Install a tool and discover it as an MCP tool
+        </p>
+        <CommandBlock
+          title="agent host"
+          lines={[
+            '# Seed the official registry and put the shims on PATH once per machine',
+            '$ tebako setup',
+            '$ tebako init-shell',
+            '',
+            '# Install a tool as one payload',
+            '$ tebako install jq',
+            '',
+            '# List the callable tools with their policy and signature state',
+            '$ tebako mcp --list',
+          ]}
+        />
+      </div>
+      <div>
+        <p class="mb-3 font-[var(--font-mono)] text-xs uppercase tracking-wider text-[var(--tb-c-text-3)]">
+          Call an installed tool with a bound
+        </p>
+        <CommandBlock
+          title="agent host"
+          lines={[
+            '# One flat call per line; the gateway launches it and journals the receipt',
+            `$ echo '{"tool": "jq", "argv": ["--version"], "limits": {"wall_seconds": 10}}' | tebako mcp --calls`,
+            '',
+            '# Query the receipts later',
+            '$ tebako audit --event mcp-call',
+          ]}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16">
+    <p class="tb-eyebrow mb-3">WHAT YOU GET</p>
+    <h2 class="mb-10">A bounded tool surface.</h2>
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {gets.map((g) => (
+        <article class="tb-card p-6">
+          <h3 class="font-[var(--font-display)] text-lg font-medium">{g.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{g.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16">
+    <div class="tb-card max-w-3xl p-8">
+      <p class="tb-eyebrow mb-3">REFERENCE INTEGRATIONS</p>
+      <h2 class="text-2xl">Runnable harness recipes.</h2>
+      <p class="mt-4 leading-relaxed text-[var(--tb-c-text-2)]">
+        The product repository carries the stdio wiring for an MCP harness and
+        a CLI-shim integration for harnesses that call commands directly.
+      </p>
+      <p class="mt-3 text-sm text-[var(--tb-c-text-3)]">
+        See{' '}
+        <a
+          href="https://github.com/tamatebako/tebako/blob/main/examples/agent-integrations/mcp-stdio/README.md"
+          class="tb-link-underline"
+        >
+          examples/agent-integrations/mcp-stdio/
+        </a>{' '}
+        and{' '}
+        <a
+          href="https://github.com/tamatebako/tebako/blob/main/examples/agent-integrations/cli-shim/README.md"
+          class="tb-link-underline"
+        >
+          examples/agent-integrations/cli-shim/
+        </a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16">
+    <p class="tb-eyebrow mb-3">GO DEEPER</p>
+    <h2 class="mb-8">The guides behind this page.</h2>
+    <div class="flex flex-wrap gap-3">
+      {links.map((l) => (
+        <a href={l.href} class="rounded-full border border-[var(--tb-c-divider-strong)] px-4 py-2 text-sm font-medium text-[var(--tb-c-text-2)] transition-colors hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]">
+          {l.label}
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

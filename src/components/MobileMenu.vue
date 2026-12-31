@@ -1,9 +1,16 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 
+interface NavChild {
+  label: string
+  href: string
+  description?: string
+}
+
 interface NavItem {
   label: string
   href: string
+  children?: NavChild[]
 }
 
 const props = defineProps<{ nav: NavItem[]; class?: string }>()
@@ -60,7 +67,7 @@ onBeforeUnmount(() => {
     <Transition name="tb-mobile-menu">
       <div
         v-if="open"
-        class="fixed inset-0 z-[60] md:hidden"
+        class="fixed inset-0 z-[60] overflow-y-auto md:hidden"
         style="background: var(--tb-c-bg);"
       >
       <div class="flex h-16 items-center justify-between px-6">
@@ -78,15 +85,26 @@ onBeforeUnmount(() => {
         </button>
       </div>
       <nav class="flex flex-col gap-2 px-6 py-8">
-        <a
-          v-for="item in nav"
-          :key="item.href"
-          :href="item.href"
-          @click="close"
-          class="border-b border-[var(--tb-c-divider)] py-4 font-[var(--font-display)] text-2xl font-medium text-[var(--tb-c-text-1)]"
-        >
-          {{ item.label }}
-        </a>
+        <template v-for="item in nav" :key="item.label">
+          <a
+            :href="item.href"
+            @click="close"
+            class="border-b border-[var(--tb-c-divider)] py-4 font-[var(--font-display)] text-2xl font-medium text-[var(--tb-c-text-1)]"
+          >
+            {{ item.label }}
+          </a>
+          <div v-if="item.children" class="-mt-2 mb-2 flex flex-col gap-1 border-b border-[var(--tb-c-divider)] pb-4 pl-4">
+            <a
+              v-for="child in item.children"
+              :key="child.href"
+              :href="child.href"
+              @click="close"
+              class="py-2 font-[var(--font-mono)] text-sm text-[var(--tb-c-text-2)]"
+            >
+              {{ child.label }}
+            </a>
+          </div>
+        </template>
       </nav>
     </div>
     </Transition>
