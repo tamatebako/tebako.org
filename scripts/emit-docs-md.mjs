@@ -302,6 +302,7 @@ function renderTable(node) {
       .map((cell) =>
         renderChildren(cell)
           .replace(/\n+/g, ' ')
+          .replace(/\\/g, '\\\\')
           .replace(/\|/g, '\\|')
           .trim(),
       )

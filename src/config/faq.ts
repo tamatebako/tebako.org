@@ -2,6 +2,8 @@
 export interface FaqEntry {
   q: string
   a: string
+  // Plain-text rendering of `a` for the FAQPage JSON-LD block (no markup).
+  text?: string
 }
 
 const code = (s: string) =>
@@ -27,6 +29,7 @@ export const FAQS: FaqEntry[] = [
   {
     q: 'What does my user have to install?',
     a: `Nothing but the package. A lean package resolves its runtime on first run: it downloads once into the machine-wide cache at ${code('~/.tebako')}, sha256-verified, and every package on the machine shares it. A fat package carries the runtime inside and resolves nothing. Either way: download it and run it.`,
+    text: `Nothing but the package. A lean package resolves its runtime on first run: it downloads once into the machine-wide cache at ~/.tebako, sha256-verified, and every package on the machine shares it. A fat package carries the runtime inside and resolves nothing. Either way: download it and run it.`,
   },
   {
     q: 'How big is a package?',

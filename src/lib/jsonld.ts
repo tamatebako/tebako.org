@@ -22,13 +22,6 @@ function absolute(pathOrUrl: string): string {
   return new URL(pathOrUrl, SITE.url).toString()
 }
 
-function stripHtml(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
 export function organizationJsonLd(): JsonLdNode {
   return {
     '@context': CONTEXT,
@@ -100,7 +93,7 @@ export function faqPageJsonLd(faqs: FaqItem[]): JsonLdNode {
       name: faq.q,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: stripHtml(faq.a),
+        text: faq.text ?? faq.a,
       },
     })),
   }
