@@ -16,20 +16,74 @@ export const SITE = {
   },
 }
 
+export interface NavChild {
+  label: string
+  href: string
+  description?: string
+}
+
 export interface NavItem {
   label: string
   href: string
+  children?: NavChild[]
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Features', href: '/features/' },
-  { label: 'Architecture', href: '/architecture/' },
-  { label: 'Benchmarks', href: '/benchmarks/' },
-  { label: "Who it's for", href: '/who/' },
+  {
+    label: 'Product',
+    href: '/features/',
+    children: [
+      {
+        label: 'Why tebako',
+        href: '/features/',
+        description: 'The six capabilities every package shares.',
+      },
+      {
+        label: 'Runtimes',
+        href: '/docs/guides/runtimes/',
+        description: 'The interpreters and their own commands.',
+      },
+      {
+        label: 'Compare',
+        href: '/compare/',
+        description: 'A measured install comparison, reproducible on your host.',
+      },
+      {
+        label: 'Trust',
+        href: '/docs/guides/verify/',
+        description: 'Sidecars, signature arms, and offline verification.',
+      },
+    ],
+  },
+  {
+    label: 'Solutions',
+    href: '/who/',
+    children: [
+      {
+        label: 'For app teams',
+        href: '/for/apps/',
+        description: 'One signed file per OS, runtime fetched once per machine.',
+      },
+      {
+        label: 'For platform teams',
+        href: '/for/platform/',
+        description: 'Signed runtimes in a shared store with jails and audit.',
+      },
+      {
+        label: 'For agents',
+        href: '/for/agents/',
+        description: 'One-liner tools behind an MCP gateway with per-call bounds.',
+      },
+      {
+        label: 'For government & air-gap',
+        href: '/for/government/',
+        description: 'Profiles, a signed completion certificate, and an offline verifier.',
+      },
+    ],
+  },
   { label: 'Docs', href: '/docs/' },
   { label: 'Blog', href: '/blog/' },
-  { label: 'FAQ', href: '/faq/' },
-  { label: 'About', href: '/about/' },
+  { label: 'GitHub', href: SITE.github },
 ]
 
 export const FOOTER_LINKS = {
@@ -40,6 +94,12 @@ export const FOOTER_LINKS = {
     { label: "Who it's for", href: '/who/' },
     { label: 'FAQ', href: '/faq/' },
     { label: 'About', href: '/about/' },
+  ],
+  Solutions: [
+    { label: 'For app teams', href: '/for/apps/' },
+    { label: 'For platform teams', href: '/for/platform/' },
+    { label: 'For agents', href: '/for/agents/' },
+    { label: 'For government & air-gap', href: '/for/government/' },
   ],
   Resources: [
     { label: 'Blog', href: '/blog/' },

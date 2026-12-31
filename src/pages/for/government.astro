@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import CommandBlock from '../../components/CommandBlock.astro'
+
+const gets = [
+  {
+    title: 'Baked-in configuration profiles',
+    description:
+      'A profile declares environment defaults, trust anchors, a jail, files, and registries. It is validated before packaging, baked into the bundle, and applied atomically at install.',
+  },
+  {
+    title: 'A signed package completion certificate',
+    description:
+      'tebako bundle attest turns the bundle plus its evidence directory into a completion certificate that answers a receiving checklist, and tebako completion verify re-checks it offline.',
+  },
+  {
+    title: 'A standalone offline verifier',
+    description:
+      'tebako-verify checks a bundle, certificate, compliance bundle, verdict, or detached signature with no tebako installation, no package manager, no network, no store, and no subprocess.',
+  },
+  {
+    title: 'A CRA compliance bundle',
+    description:
+      'tebako compliance bundle assembles a CycloneDX SBOM, SLSA provenance, an advisory ledger with mechanical OpenVEX, and a reproducibility verdict into one signed, offline-verifiable directory.',
+  },
+  {
+    title: 'Classical and post-quantum signature arms',
+    description:
+      'A signed release can carry two detached arms: a classical signature and a composite ML-DSA-65+Ed25519 signature. The same arms cover the certificate and the compliance bundle.',
+  },
+  {
+    title: 'Deterministic, reproducible archives',
+    description:
+      'Bundle and compliance archives are sorted and stamped with zeroed metadata. Identical inputs with a pinned SOURCE_DATE_EPOCH produce byte-identical output.',
+  },
+]
+
+const links = [
+  { label: 'Air-gap government receiving', href: '/docs/guides/airgap-govt/' },
+  { label: 'Air-gapped distribution', href: '/docs/guides/airgap/' },
+  { label: 'Verify on the receiving side', href: '/docs/guides/tebako-verify/' },
+  { label: 'Build a compliance bundle', href: '/docs/guides/compliance-bundle/' },
+  { label: 'CRA compliance & article map', href: '/docs/guides/compliance/' },
+  { label: 'Signed verification verdicts', href: '/docs/guides/evidence-verdicts/' },
+  { label: 'Verify integrity', href: '/docs/guides/verify/' },
+  { label: 'Containers (Docker & Podman)', href: '/docs/guides/containers/' },
+]
+---
+
+<BaseLayout
+  title="For government & air-gap — Tebako"
+  description="A bundle that proves itself: baked-in configuration profiles, an offline verifier, a signed completion certificate, SBOM/VEX/provenance, and post-quantum signature arms."
+>
+  <section class="mx-auto max-w-7xl px-6 pb-16 pt-32">
+    <div class="max-w-3xl">
+      <p class="tb-eyebrow tb-animate-rise">FOR GOVERNMENT &amp; AIR-GAPPED SITES</p>
+      <h1 class="tb-animate-rise tb-delay-1 mt-3">Deliver a bundle that proves itself.</h1>
+      <p class="tb-animate-rise tb-delay-2 mt-4 text-lg leading-relaxed text-[var(--tb-c-text-2)]">
+        A declarative profile bakes the organization's environment, trust
+        anchors, jail, and registries into the bundle at create time. A signed
+        completion certificate records the evidence a receiving auditor can
+        re-verify on a fresh, isolated machine with an offline verifier.
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-2">
+      <div>
+        <p class="mb-3 font-[var(--font-mono)] text-xs uppercase tracking-wider text-[var(--tb-c-text-3)]">
+          Issuing side, on a connected host
+        </p>
+        <CommandBlock
+          title="issuing host"
+          lines={[
+            '# Validate the organization profile fail-closed',
+            '$ tebako profile validate org-airgap.yaml',
+            '',
+            '# Bake the profile and the evidence directory into the bundle',
+            '$ tebako bundle create app@1.0 --output app-bundle \\',
+            '    --profile org-airgap.yaml --evidence evidence/ --archive tar.gz',
+            '',
+            '# Attest the bundle against the receiving checklist',
+            '$ tebako bundle attest app-bundle.tar.gz \\',
+            '    --checklist templates/checklists/govt.yaml \\',
+            '    --out app-completion --archive tar.gz --key-file signing.key',
+          ]}
+        />
+      </div>
+      <div>
+        <p class="mb-3 font-[var(--font-mono)] text-xs uppercase tracking-wider text-[var(--tb-c-text-3)]">
+          Receiving side, on an isolated host
+        </p>
+        <CommandBlock
+          title="receiving host"
+          lines={[
+            '# No installation, no network, no store, no subprocess',
+            '$ tebako-verify certificate app-completion.tar.gz --anchors anchors/',
+            '$ tebako-verify bundle app-bundle.tar.gz --anchors anchors/',
+          ]}
+        />
+        <p class="mt-4 text-sm leading-relaxed text-[var(--tb-c-text-3)]">
+          With a tebako installation on the receiving host,{' '}
+          <code class="font-[var(--font-mono)]">tebako completion verify app-completion.tar.gz --anchors signer.pub</code>{' '}
+          checks the same certificate. Both paths print a named exit code for
+          every tamper class.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16">
+    <p class="tb-eyebrow mb-3">WHAT YOU GET</p>
+    <h2 class="mb-10">Evidence you can carry across the gap.</h2>
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {gets.map((g) => (
+        <article class="tb-card p-6">
+          <h3 class="font-[var(--font-display)] text-lg font-medium">{g.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{g.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16">
+    <div class="tb-card max-w-3xl p-8">
+      <p class="tb-eyebrow mb-3">REFERENCE FILES</p>
+      <h2 class="text-2xl">The checklist and the specs.</h2>
+      <p class="mt-4 leading-relaxed text-[var(--tb-c-text-2)]">
+        The reference checklist preset and the normative documents live in the
+        product repository beside the CLI that implements them.
+      </p>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li>
+          <a href="https://github.com/tamatebako/tebako/blob/main/templates/checklists/govt.yaml" class="tb-link-underline">
+            templates/checklists/govt.yaml
+          </a>{' '}
+          is the reference checklist preset.
+        </li>
+        <li>
+          <a href="https://github.com/tamatebako/tebako/blob/main/docs/spec/48-airgap-profiles-and-completion.md" class="tb-link-underline">
+            docs/spec/48-airgap-profiles-and-completion.md
+          </a>{' '}
+          specifies the profiles and completion certificates.
+        </li>
+        <li>
+          <a href="https://github.com/tamatebako/tebako/blob/main/docs/spec/49-standalone-verifier.md" class="tb-link-underline">
+            docs/spec/49-standalone-verifier.md
+          </a>{' '}
+          specifies the standalone verifier.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16">
+    <p class="tb-eyebrow mb-3">GO DEEPER</p>
+    <h2 class="mb-8">The guides behind this page.</h2>
+    <div class="flex flex-wrap gap-3">
+      {links.map((l) => (
+        <a href={l.href} class="rounded-full border border-[var(--tb-c-divider-strong)] px-4 py-2 text-sm font-medium text-[var(--tb-c-text-2)] transition-colors hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]">
+          {l.label}
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

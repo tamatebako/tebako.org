@@ -3,11 +3,14 @@ import Logo from './Logo.astro'
 import DarkToggle from './DarkToggle.vue'
 import MobileMenu from './MobileMenu.vue'
 import SearchButton from './SearchButton.vue'
-import { NAV_ITEMS } from '../config/site'
+import { NAV_ITEMS, type NavItem } from '../config/site'
 
 const pathname = Astro.url.pathname
-const isActive = (href: string) =>
+const isExternal = (href: string) => href.startsWith('http')
+const hrefActive = (href: string) =>
   href === '/' ? pathname === '/' : pathname.startsWith(href)
+const isActive = (item: NavItem) =>
+  hrefActive(item.href) || (item.children?.some((c) => hrefActive(c.href)) ?? false)
 ---
 
 <header class="fixed inset-x-0 top-0 z-50">
@@ -19,19 +22,66 @@ const isActive = (href: string) =>
       <Logo />
 
       <div class="ml-6 hidden items-center gap-1 md:flex">
-        {NAV_ITEMS.map((item) => (
-          <a
-            href={item.href}
-            class:list={[
-              'rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200',
-              isActive(item.href)
-                ? 'bg-[var(--tb-c-text-accent)] text-[var(--color-paper)]'
-                : 'text-[var(--tb-c-text-2)] hover:text-[var(--tb-c-text-1)] hover:bg-[var(--tb-c-divider)]',
-            ]}
-          >
-            {item.label}
-          </a>
-        ))}
+        {NAV_ITEMS.map((item) =>
+          item.children ? (
+            <div class="group relative">
+              <a
+                href={item.href}
+                aria-haspopup="true"
+                class:list={[
+                  'inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200',
+                  isActive(item)
+                    ? 'bg-[var(--tb-c-text-accent)] text-[var(--color-paper)]'
+                    : 'text-[var(--tb-c-text-2)] hover:text-[var(--tb-c-text-1)] hover:bg-[var(--tb-c-divider)]',
+                ]}
+              >
+                {item.label}
+                <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 opacity-60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </a>
+              <div class="pointer-events-none invisible absolute left-0 top-full pt-2 opacity-0 transition-opacity duration-150 group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100">
+                <div
+                  class="w-80 rounded-2xl border p-2 shadow-2xl"
+                  style="background: var(--tb-c-bg-elv); border-color: var(--tb-c-divider-strong);"
+                >
+                  {item.children.map((child) => (
+                    <a
+                      href={child.href}
+                      class:list={[
+                        'block rounded-xl px-3 py-2.5 transition-colors duration-150',
+                        hrefActive(child.href)
+                          ? 'bg-[var(--tb-c-bg-soft)]'
+                          : 'hover:bg-[var(--tb-c-bg-soft)]',
+                      ]}
+                    >
+                      <span class="block text-sm font-medium text-[var(--tb-c-text-1)]">{child.label}</span>
+                      {child.description && (
+                        <span class="mt-0.5 block text-xs leading-relaxed text-[var(--tb-c-text-3)]">
+                          {child.description}
+                        </span>
+                      )}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <a
+              href={item.href}
+              target={isExternal(item.href) ? '_blank' : undefined}
+              rel={isExternal(item.href) ? 'noopener noreferrer' : undefined}
+              class:list={[
+                'rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200',
+                isActive(item)
+                  ? 'bg-[var(--tb-c-text-accent)] text-[var(--color-paper)]'
+                  : 'text-[var(--tb-c-text-2)] hover:text-[var(--tb-c-text-1)] hover:bg-[var(--tb-c-divider)]',
+              ]}
+            >
+              {item.label}
+            </a>
+          )
+        )}
       </div>
 
       <div class="ml-auto flex items-center gap-2">

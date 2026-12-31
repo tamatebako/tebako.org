@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import CommandBlock from '../../components/CommandBlock.astro'
+
+const gets = [
+  {
+    title: 'One executable per platform',
+    description:
+      'Every package is a single file for the target triplet, with a loader under the 3 MB size gate. Pure-language payloads can ship as universal.',
+  },
+  {
+    title: 'A shared runtime, fetched once',
+    description:
+      'The interpreter executable and its environment image download once per runtime line into the machine-wide store and mount in-process for every app that needs them.',
+  },
+  {
+    title: 'Nothing to install on the user machine',
+    description:
+      'There is no compiler, no runtime install, no extraction, and no FUSE. The package runs from the file you shipped.',
+  },
+  {
+    title: 'A SHA-256 anchor beside every artifact',
+    description:
+      'Each cached payload and runtime carries its own .sha256 sidecar, verified at install and never re-verified per run.',
+  },
+  {
+    title: 'Lean and fat from the same project',
+    description:
+      'Lean shares the machine runtime and keeps the file small. Fat carries the runtime inside the file for an offline or USB hand-off.',
+  },
+  {
+    title: 'An optional jail baked into the package',
+    description:
+      'tebako press --jail bakes a filesystem policy into the package. Users can tighten it at run time and never loosen it.',
+  },
+]
+
+const links = [
+  { label: 'Package a Ruby app', href: '/docs/guides/package-ruby/' },
+  { label: 'Package a Rails app', href: '/docs/guides/package-rails/' },
+  { label: 'Run a packaged app', href: '/docs/guides/run/' },
+  { label: 'Set a jail policy', href: '/docs/guides/jails/' },
+  { label: 'Containers (Docker & Podman)', href: '/docs/guides/containers/' },
+  { label: 'Verify integrity', href: '/docs/guides/verify/' },
+  { label: 'Performance covenant', href: '/perf/' },
+  { label: 'Payload catalog', href: '/catalog/' },
+]
+---
+
+<BaseLayout
+  title="For app teams — Tebako"
+  description="Ship one signed file per OS. The runtime is fetched once per machine and shared by every app, and nothing compiles on your user's machine."
+>
+  <section class="mx-auto max-w-7xl px-6 pb-16 pt-32">
+    <div class="max-w-3xl">
+      <p class="tb-eyebrow tb-animate-rise">FOR APP TEAMS &amp; ISVs</p>
+      <h1 class="tb-animate-rise tb-delay-1 mt-3">Ship one signed file per OS.</h1>
+      <p class="tb-animate-rise tb-delay-2 mt-4 text-lg leading-relaxed text-[var(--tb-c-text-2)]">
+        The runtime is fetched once per machine and shared by every app.
+        Nothing compiles on your user's machine, and a package carries
+        everything it needs to run offline. Signing is opt-in per package; a
+        signed artifact verifies strictly, and an unsigned one stays
+        first-class.
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-2">
+      <div>
+        <p class="mb-3 font-[var(--font-mono)] text-xs uppercase tracking-wider text-[var(--tb-c-text-3)]">
+          Press and run
+        </p>
+        <CommandBlock
+          title="~/myapp"
+          lines={[
+            '# Press the app into one executable for the target platform',
+            '$ tebako press -r ./myapp -e bin/myapp -o myapp',
+            '',
+            '# The first run fetches the runtime once; every later run uses the cache',
+            '$ ./myapp',
+          ]}
+        />
+      </div>
+      <div>
+        <p class="mb-3 font-[var(--font-mono)] text-xs uppercase tracking-wider text-[var(--tb-c-text-3)]">
+          Offline delivery and PATH commands
+        </p>
+        <CommandBlock
+          title="~/myapp"
+          lines={[
+            '# Carry the runtime inside the file for an offline hand-off',
+            '$ tebako press -r ./myapp -e bin/myapp -o myapp -m fat',
+            '',
+            '# Or install a package so its commands land on PATH',
+            '$ tebako install ./myapp --shims',
+          ]}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16">
+    <p class="tb-eyebrow mb-3">WHAT YOU GET</p>
+    <h2 class="mb-10">Artifacts, not promises.</h2>
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {gets.map((g) => (
+        <article class="tb-card p-6">
+          <h3 class="font-[var(--font-display)] text-lg font-medium">{g.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{g.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16">
+    <div class="tb-card max-w-3xl p-8">
+      <p class="tb-eyebrow mb-3">WHERE THE RUNTIME LIVES</p>
+      <h2 class="text-2xl">One cache per machine.</h2>
+      <p class="mt-4 leading-relaxed text-[var(--tb-c-text-2)]">
+        Runtimes land under <code class="font-[var(--font-mono)] text-sm">~/.tebako/runtimes/</code>,
+        and payloads under <code class="font-[var(--font-mono)] text-sm">~/.tebako/payloads/</code>.
+        The store is one directory, relocatable with <code class="font-[var(--font-mono)] text-sm">TEBAKO_HOME</code>,
+        and every artifact inside it is read-only and byte-identical with what
+        the publisher released. Executing a package never installs its slices;
+        installation is the explicit verb.
+      </p>
+      <p class="mt-3 text-sm text-[var(--tb-c-text-3)]">
+        Read <a href="/docs/architecture/store/" class="tb-link-underline">the store layout</a>
+        for the directory map and the house rules.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16">
+    <p class="tb-eyebrow mb-3">GO DEEPER</p>
+    <h2 class="mb-8">The guides behind this page.</h2>
+    <div class="flex flex-wrap gap-3">
+      {links.map((l) => (
+        <a href={l.href} class="rounded-full border border-[var(--tb-c-divider-strong)] px-4 py-2 text-sm font-medium text-[var(--tb-c-text-2)] transition-colors hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]">
+          {l.label}
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

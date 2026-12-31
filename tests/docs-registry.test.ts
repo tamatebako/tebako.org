@@ -131,13 +131,27 @@ describe('site chrome (src/config/site.ts)', () => {
     ...NAV_ITEMS,
     ...Object.values(FOOTER_LINKS).flat(),
   ]
+  const chromeLinks: NavItem[] = chrome.flatMap((i) => [
+    i,
+    ...(i.children ?? []).map((c) => ({ label: `${i.label} / ${c.label}`, href: c.href })),
+  ])
 
   it('every internal chrome href resolves to a page file', () => {
-    const missing = chrome
+    const missing = chromeLinks
       .filter((i) => i.href.startsWith('/'))
       .filter((i) => !pageExists(i.href))
       .map((i) => `${i.label} -> ${i.href}`)
     expect(missing).toEqual([])
+  })
+
+  it('links the four audience pages from the Solutions menu', () => {
+    const solutions = NAV_ITEMS.find((i) => i.label === 'Solutions')
+    expect(solutions?.children?.map((c) => c.href)).toEqual([
+      '/for/apps/',
+      '/for/platform/',
+      '/for/agents/',
+      '/for/government/',
+    ])
   })
 })
 
