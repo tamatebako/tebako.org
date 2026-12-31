@@ -213,6 +213,33 @@ const guides = [
     desc: 'The -ft runtime lines, PYTHON_GIL and sys._is_gil_enabled(), the free-threaded ABI, and how to pin the line.',
   },
 ]
+
+const hubs = [
+  {
+    eyebrow: 'HUB · RUNTIMES',
+    title: 'The runtime matrix',
+    href: '/runtimes/',
+    desc: 'Every published runtime line and platform triplet, the capabilities each release card declares, and the one-line install for each.',
+  },
+  {
+    eyebrow: 'HUB · TRUST',
+    title: 'Trust and verification',
+    href: '/trust/',
+    desc: 'The chain of trust, the commands that verify what you downloaded, and the CRA countdown with its evidence map.',
+  },
+  {
+    eyebrow: 'HUB · AIR-GAP',
+    title: 'Air-gap delivery',
+    href: '/airgap/',
+    desc: 'Offline bundles, profiles, the completion certificate, and the proofs an isolated site can run.',
+  },
+  {
+    eyebrow: 'HUB · COMPLIANCE',
+    title: 'Compliance evidence',
+    href: '/compliance/',
+    desc: 'The compliance bundle, SBOM, provenance, OpenVEX, and the requirement-to-evidence map.',
+  },
+]
 ---
 
 <DocsLayout
@@ -231,6 +258,19 @@ const guides = [
           <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{g.desc}</p>
         </a>
       ))}
+    </div>
+
+    <div class="mt-16">
+      <p class="tb-eyebrow mb-3">THE HUBS</p>
+      <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        {hubs.map((h) => (
+          <a href={h.href} class="group rounded-2xl border border-[var(--tb-c-divider)] p-6 transition-colors hover:border-[var(--tb-c-accent)]" style="background: var(--tb-c-bg-soft);">
+            <p class="tb-eyebrow">{h.eyebrow}</p>
+            <h3 class="mt-2 font-[var(--font-display)] text-lg font-medium text-[var(--tb-c-text-1)] group-hover:text-[var(--tb-c-accent)]">{h.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{h.desc}</p>
+          </a>
+        ))}
+      </div>
     </div>
 
     <div class="mt-6">

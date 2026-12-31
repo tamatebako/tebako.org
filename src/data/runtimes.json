@@ -1,0 +1,1540 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-31T11:51:13.021Z",
+  "source": {
+    "registry": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
+    "registry_repo": "https://github.com/tebako-packages/registry",
+    "capability_cards": "the published <stem>.manifest.json release card beside each runtime asset"
+  },
+  "triplets": [
+    "aarch64-macos",
+    "x86_64-macos",
+    "x86_64-linux-gnu",
+    "aarch64-linux-gnu",
+    "x86_64-linux-musl",
+    "aarch64-linux-musl",
+    "x86_64-windows-ucrt",
+    "aarch64-windows-ucrt"
+  ],
+  "families": [
+    {
+      "payload": "bun",
+      "engine": "bun",
+      "implementation": "bun",
+      "default_version": "1.5.0-2.8.110",
+      "version_count": 13,
+      "rows": [
+        {
+          "line": "1.5.0",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "1.5.0-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-macos-arm64.tfs",
+              "artifact_sha256": "2fbcc74960a70a672a988f2f91e78fd4912e572e22fa08357b572d1098d260ab",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/download/v2.8.110/tebako-runtime-2.8.110-bun-1.5.0-macos-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "1.5.0-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-macos-x86_64.tfs",
+              "artifact_sha256": "bb3aafd2d09d336da56510e8ba4b8b0b23634e8f9add46157ecd36d99f34973c",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/download/v2.8.110/tebako-runtime-2.8.110-bun-1.5.0-macos-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "1.5.0-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "3eda4c287cc289d3097ff60d6a53db0a99245b998207389fc9e826e33b762d35",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/download/v2.8.110/tebako-runtime-2.8.110-bun-1.5.0-linux-gnu-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": true,
+              "version": "1.5.0-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-linux-gnu-arm64.tfs",
+              "artifact_sha256": "3e8a82640e39e3d5fc640966e7eb05f8e40319cefdf9628c156e86ea9057d3c6",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/download/v2.8.110/tebako-runtime-2.8.110-bun-1.5.0-linux-gnu-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-musl": {
+              "present": true,
+              "version": "1.5.0-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-linux-musl-x86_64.tfs",
+              "artifact_sha256": "200b2a8326c0124aa71aa5ecd2dd7967e27acc2be23bf4d64fb5a17c761e7ea4",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/download/v2.8.110/tebako-runtime-2.8.110-bun-1.5.0-linux-musl-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-musl": {
+              "present": true,
+              "version": "1.5.0-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-linux-musl-arm64.tfs",
+              "artifact_sha256": "920bec660338e4d5ac2ad92acc1619f46a007c1b3ea4af1229a7d40d91dc3353",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/download/v2.8.110/tebako-runtime-2.8.110-bun-1.5.0-linux-musl-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-windows-ucrt": {
+              "present": true,
+              "version": "1.5.0-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-windows-ucrt64.tfs",
+              "artifact_sha256": "38aa6da3cf44c846b712628a46991742b1d447910b734c790326f0ce09d58b6c",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/download/v2.8.110/tebako-runtime-2.8.110-bun-1.5.0-windows-ucrt64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-windows-ucrt": {
+              "present": true,
+              "version": "1.5.0-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-bun-1.5.0-windows-ucrt-arm64.tfs",
+              "artifact_sha256": "5d35080d995b9460c8cde47a3c95796b5ea94f800405c3f642c8ce63f61875a0",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-bun/releases/download/v2.8.110/tebako-runtime-2.8.110-bun-1.5.0-windows-ucrt-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "dotnet",
+      "engine": "dotnet",
+      "implementation": "dotnet",
+      "default_version": "11.0.101-2.8.86",
+      "version_count": 4,
+      "rows": [
+        {
+          "line": "11.0.101",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "10.0.405-2.8.86",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/tag/v2.8.86",
+              "artifact": "tebako-runtime-2.8.86-dotnet-10.0.405-macos-arm64.tfs",
+              "artifact_sha256": "9c7c34d7ef9e5d460a89ca3c226a22227f3511b79c3497249eb93c63ab8eb849",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/download/v2.8.86/tebako-runtime-2.8.86-dotnet-10.0.405-macos-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "11.0.101-2.8.86",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/tag/v2.8.86",
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-macos-x86_64.tfs",
+              "artifact_sha256": "2ae56f13ab25d86da5f2cae673a8a3fcbcd7f4284d08dd595ba03c47ae32d41e",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/download/v2.8.86/tebako-runtime-2.8.86-dotnet-11.0.101-macos-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "11.0.101-2.8.86",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/tag/v2.8.86",
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "ef893c4da86d0cf0a845d92fffbab40162c1f7dfda82fd60484d38da49038fa7",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/download/v2.8.86/tebako-runtime-2.8.86-dotnet-11.0.101-linux-gnu-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": true,
+              "version": "11.0.101-2.8.86",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/tag/v2.8.86",
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-linux-gnu-arm64.tfs",
+              "artifact_sha256": "b713a08ce747ac41ea367224c90924c4bf5016a5943e81955ea94c75ffe26471",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/download/v2.8.86/tebako-runtime-2.8.86-dotnet-11.0.101-linux-gnu-arm64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-musl": {
+              "present": true,
+              "version": "11.0.101-2.8.86",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/tag/v2.8.86",
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-linux-musl-x86_64.tfs",
+              "artifact_sha256": "a184089b938e69f8a5cad126474b9ace7533ba51eacede432b88ec76eadaf0cc",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/download/v2.8.86/tebako-runtime-2.8.86-dotnet-11.0.101-linux-musl-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-musl": {
+              "present": true,
+              "version": "11.0.101-2.8.86",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/tag/v2.8.86",
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-linux-musl-arm64.tfs",
+              "artifact_sha256": "2c801a944b47d6ac0e89b644b88795577caa25485eaf2f0fb39d698394dc4ae8",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/download/v2.8.86/tebako-runtime-2.8.86-dotnet-11.0.101-linux-musl-arm64.manifest.json",
+              "capabilities": [
+                "jit",
+                "musl"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-windows-ucrt": {
+              "present": true,
+              "version": "11.0.101-2.8.86",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/tag/v2.8.86",
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-windows-ucrt64.tfs",
+              "artifact_sha256": "b3e31f76746b22b0d8ae4cb62871c2ac80a275316140aa2eca3c222d048f1efa",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/download/v2.8.86/tebako-runtime-2.8.86-dotnet-11.0.101-windows-ucrt64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-windows-ucrt": {
+              "present": true,
+              "version": "11.0.101-2.8.86",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/tag/v2.8.86",
+              "artifact": "tebako-runtime-2.8.86-dotnet-11.0.101-windows-ucrt-arm64.tfs",
+              "artifact_sha256": "21199f015e378875def9c3cdb6e97fc7dd3f463fd54966708deac217577994fe",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-dotnet/releases/download/v2.8.86/tebako-runtime-2.8.86-dotnet-11.0.101-windows-ucrt-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "jruby",
+      "engine": "ruby",
+      "implementation": null,
+      "default_version": "10.1.3.1",
+      "version_count": 1,
+      "rows": [
+        {
+          "line": "10.1.3.1",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "10.1.3.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-jruby-10.1.3.1-universal.tfs",
+              "artifact_sha256": "8dc54d906ebbb8c9176d76062fcbd3168c550fe6ed91d3fe63f05dc70bfce976",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/download/v2.8.109/tebako-runtime-2.8.109-jruby-10.1.3.1-macos-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "10.1.3.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-jruby-10.1.3.1-universal.tfs",
+              "artifact_sha256": "8dc54d906ebbb8c9176d76062fcbd3168c550fe6ed91d3fe63f05dc70bfce976",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/download/v2.8.109/tebako-runtime-2.8.109-jruby-10.1.3.1-macos-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "10.1.3.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-jruby-10.1.3.1-universal.tfs",
+              "artifact_sha256": "8dc54d906ebbb8c9176d76062fcbd3168c550fe6ed91d3fe63f05dc70bfce976",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/download/v2.8.109/tebako-runtime-2.8.109-jruby-10.1.3.1-linux-gnu-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": true,
+              "version": "10.1.3.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-jruby-10.1.3.1-universal.tfs",
+              "artifact_sha256": "8dc54d906ebbb8c9176d76062fcbd3168c550fe6ed91d3fe63f05dc70bfce976",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/download/v2.8.109/tebako-runtime-2.8.109-jruby-10.1.3.1-linux-gnu-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-musl": {
+              "present": true,
+              "version": "10.1.3.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-jruby-10.1.3.1-universal.tfs",
+              "artifact_sha256": "8dc54d906ebbb8c9176d76062fcbd3168c550fe6ed91d3fe63f05dc70bfce976",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/download/v2.8.109/tebako-runtime-2.8.109-jruby-10.1.3.1-linux-musl-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-musl": {
+              "present": true,
+              "version": "10.1.3.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-jruby-10.1.3.1-universal.tfs",
+              "artifact_sha256": "8dc54d906ebbb8c9176d76062fcbd3168c550fe6ed91d3fe63f05dc70bfce976",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/download/v2.8.109/tebako-runtime-2.8.109-jruby-10.1.3.1-linux-musl-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-windows-ucrt": {
+              "present": true,
+              "version": "10.1.3.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-jruby-10.1.3.1-universal.tfs",
+              "artifact_sha256": "8dc54d906ebbb8c9176d76062fcbd3168c550fe6ed91d3fe63f05dc70bfce976",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/download/v2.8.109/tebako-runtime-2.8.109-jruby-10.1.3.1-windows-ucrt64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-windows-ucrt": {
+              "present": true,
+              "version": "10.1.3.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-jruby-10.1.3.1-universal.tfs",
+              "artifact_sha256": "8dc54d906ebbb8c9176d76062fcbd3168c550fe6ed91d3fe63f05dc70bfce976",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-jruby/releases/download/v2.8.109/tebako-runtime-2.8.109-jruby-10.1.3.1-windows-ucrt-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "julia",
+      "engine": "julia",
+      "implementation": "julia",
+      "default_version": "1.13.5-0.1.1",
+      "version_count": 2,
+      "rows": [
+        {
+          "line": "1.13.5",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "1.13.5-0.1.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-julia/releases/tag/v0.1.1",
+              "artifact": "tebako-runtime-0.1.1-julia-1.13.5-macos-arm64.tfs",
+              "artifact_sha256": "9ea1e38876495fcc4ef15e2abeb3736222504d62ce74ec868bea0b000f570039",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-julia/releases/download/v0.1.1/tebako-runtime-0.1.1-julia-1.13.5-macos-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "1.13.5-0.1.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-julia/releases/tag/v0.1.1",
+              "artifact": "tebako-runtime-0.1.1-julia-1.13.5-macos-x86_64.tfs",
+              "artifact_sha256": "4c111f7d9fb77e9474850bd4b622bca4da60057c1ef96a55c3bd47d1df25f459",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-julia/releases/download/v0.1.1/tebako-runtime-0.1.1-julia-1.13.5-macos-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "1.13.5-0.1.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-julia/releases/tag/v0.1.1",
+              "artifact": "tebako-runtime-0.1.1-julia-1.13.5-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "02f1e591be687e17cc6f1680d064e4c3dd2dcfaf08167caf44d05133d4dc6ece",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-julia/releases/download/v0.1.1/tebako-runtime-0.1.1-julia-1.13.5-linux-gnu-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": false
+            },
+            "x86_64-linux-musl": {
+              "present": false
+            },
+            "aarch64-linux-musl": {
+              "present": false
+            },
+            "x86_64-windows-ucrt": {
+              "present": true,
+              "version": "1.13.5-0.1.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-julia/releases/tag/v0.1.1",
+              "artifact": "tebako-runtime-0.1.1-julia-1.13.5-windows-ucrt64.tfs",
+              "artifact_sha256": "f201c720cf05e287698375238d3a375ee7e550ea762bc4d6c6ffcf3661f94750",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-julia/releases/download/v0.1.1/tebako-runtime-0.1.1-julia-1.13.5-windows-ucrt64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-windows-ucrt": {
+              "present": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "node",
+      "engine": "node",
+      "implementation": null,
+      "default_version": "26.15.1-2.8.110",
+      "version_count": 15,
+      "rows": [
+        {
+          "line": "26.15.1",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "26.15.1-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-node/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-node-26.15.1-macos-arm64.tfs",
+              "artifact_sha256": "4e4c9c696d830faab6d0bb4f5d8cb4bb88c3b4da05bf86c783262bbc39f49495",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-node/releases/download/v2.8.110/tebako-runtime-2.8.110-node-26.15.1-macos-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "26.15.1-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-node/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-node-26.15.1-macos-x86_64.tfs",
+              "artifact_sha256": "d18ae019f7f434e3fc42c514036b918c271c441fca4d207690a55db834dc61f0",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-node/releases/download/v2.8.110/tebako-runtime-2.8.110-node-26.15.1-macos-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "26.15.1-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-node/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-node-26.15.1-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "8f65ae232f8d257600ece3793e2f3b6921fad795d3231619d957c694797ee198",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-node/releases/download/v2.8.110/tebako-runtime-2.8.110-node-26.15.1-linux-gnu-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": true,
+              "version": "26.15.1-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-node/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-node-26.15.1-linux-gnu-arm64.tfs",
+              "artifact_sha256": "aa837db89c2f3e40512877d53a96847a311e5babee306c93fe705bdb5203648f",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-node/releases/download/v2.8.110/tebako-runtime-2.8.110-node-26.15.1-linux-gnu-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-musl": {
+              "present": true,
+              "version": "26.15.1-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-node/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-node-26.15.1-linux-musl-x86_64.tfs",
+              "artifact_sha256": "85e8709db634a0b57dd5222dbaac86566facc55654cbb964e416d4ec193a5b43",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-node/releases/download/v2.8.110/tebako-runtime-2.8.110-node-26.15.1-linux-musl-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-musl": {
+              "present": true,
+              "version": "26.15.1-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-node/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-node-26.15.1-linux-musl-arm64.tfs",
+              "artifact_sha256": "98ef456476749296b8d1f907175ab92eb954159f88eb36425efe243857a742eb",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-node/releases/download/v2.8.110/tebako-runtime-2.8.110-node-26.15.1-linux-musl-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-windows-ucrt": {
+              "present": true,
+              "version": "26.15.1-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-node/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-node-26.15.1-windows-ucrt64.tfs",
+              "artifact_sha256": "b4d0ef5e305fd5e6941c9c3e557c996fe9b20b24889013c0f2d68eeab956c991",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-node/releases/download/v2.8.110/tebako-runtime-2.8.110-node-26.15.1-windows-ucrt64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-windows-ucrt": {
+              "present": true,
+              "version": "26.15.1-2.8.110",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-node/releases/tag/v2.8.110",
+              "artifact": "tebako-runtime-2.8.110-node-26.15.1-windows-ucrt-arm64.tfs",
+              "artifact_sha256": "7f7090253ae8127f195666819ae0451c2015418f46922e4fdcaab3b5dfe00086",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-node/releases/download/v2.8.110/tebako-runtime-2.8.110-node-26.15.1-windows-ucrt-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "openjdk",
+      "engine": "java",
+      "implementation": null,
+      "default_version": "21.0.12.1",
+      "version_count": 2,
+      "rows": [
+        {
+          "line": "21.0.12",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "21.0.12",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/tag/v2.8.50",
+              "artifact": "tebako-runtime-2.8.50-temurin-21.0.12-macos-arm64.tfs",
+              "artifact_sha256": "1006c9f44c3da9ce9f5fe8c51903a6c335aa6c1f8641e920cb275f8265217cb0",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/download/v2.8.50/tebako-runtime-2.8.50-temurin-21.0.12-macos-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "21.0.12",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/tag/v2.8.50",
+              "artifact": "tebako-runtime-2.8.50-temurin-21.0.12-macos-x86_64.tfs",
+              "artifact_sha256": "640142e2312a239e591a30e4b1f1c26958277d591dcedca7c74c5323e300d50f",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/download/v2.8.50/tebako-runtime-2.8.50-temurin-21.0.12-macos-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "21.0.12",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/tag/v2.8.50",
+              "artifact": "tebako-runtime-2.8.50-temurin-21.0.12-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "08726836049b3d017d7afd95055ef152e60141b63328da97554e39bbc6d0c481",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/download/v2.8.50/tebako-runtime-2.8.50-temurin-21.0.12-linux-gnu-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": true,
+              "version": "21.0.12",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/tag/v2.8.50",
+              "artifact": "tebako-runtime-2.8.50-temurin-21.0.12-linux-gnu-arm64.tfs",
+              "artifact_sha256": "e64bf0df5a699c9902b54c2e9d5d89282cfb52c73273d2e1766a88c724938ada",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/download/v2.8.50/tebako-runtime-2.8.50-temurin-21.0.12-linux-gnu-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-musl": {
+              "present": true,
+              "version": "21.0.12",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/tag/v2.8.50",
+              "artifact": "tebako-runtime-2.8.50-temurin-21.0.12-linux-musl-x86_64.tfs",
+              "artifact_sha256": "c7b8e164958c653b011bbd2541e9b7ab63891328ad41cf9af16ae074f41005c5",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/download/v2.8.50/tebako-runtime-2.8.50-temurin-21.0.12-linux-musl-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-musl": {
+              "present": true,
+              "version": "21.0.12",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/tag/v2.8.50",
+              "artifact": "tebako-runtime-2.8.50-temurin-21.0.12-linux-musl-arm64.tfs",
+              "artifact_sha256": "089eb6fd82b804ff4f047afdbb96f9f338d45eb9ee0bca5ef3dd3cd9ad0147ff",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/download/v2.8.50/tebako-runtime-2.8.50-temurin-21.0.12-linux-musl-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-windows-ucrt": {
+              "present": true,
+              "version": "21.0.12",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/tag/v2.8.50",
+              "artifact": "tebako-runtime-2.8.50-temurin-21.0.12-windows-ucrt64.tfs",
+              "artifact_sha256": "31d8ee0db5cfde4d9a9772727e4e29a74488cf0b445c4d31233f8f3e105f6d8a",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/download/v2.8.50/tebako-runtime-2.8.50-temurin-21.0.12-windows-ucrt64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-windows-ucrt": {
+              "present": true,
+              "version": "21.0.12",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/tag/v2.8.50",
+              "artifact": "tebako-runtime-2.8.50-temurin-21.0.12-windows-ucrt-arm64.tfs",
+              "artifact_sha256": "3ad226f303312c1395fc98c2b0f5349aa9f7cdab57845fbacd07040e72c352a2",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/download/v2.8.50/tebako-runtime-2.8.50-temurin-21.0.12-windows-ucrt-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "openjdk-graalvm",
+      "engine": "java",
+      "implementation": null,
+      "default_version": "25.0.5.1",
+      "version_count": 2,
+      "rows": [
+        {
+          "line": "25.0.5.1",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "25.0.5.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-graalvm-25.0.5.1-macos-arm64.tfs",
+              "artifact_sha256": "cf80f1f4f61e7b901954ed68aff7c066de4ae9b5d48c3e0735eab39aad1e8c55",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/download/v2.8.109/tebako-runtime-2.8.109-graalvm-25.0.5.1-macos-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": false
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "25.0.5.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-graalvm-25.0.5.1-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "3305953a5066ba2e8c918601667b3e341577bd47ae46d2bd7568401179d8c66b",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/download/v2.8.109/tebako-runtime-2.8.109-graalvm-25.0.5.1-linux-gnu-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": true,
+              "version": "25.0.5.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-graalvm-25.0.5.1-linux-gnu-arm64.tfs",
+              "artifact_sha256": "80dbef400aa311d6becd2e86dac51e873d1f5aa02034286a416b83e4cb9d6ebf",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/download/v2.8.109/tebako-runtime-2.8.109-graalvm-25.0.5.1-linux-gnu-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-musl": {
+              "present": false
+            },
+            "aarch64-linux-musl": {
+              "present": false
+            },
+            "x86_64-windows-ucrt": {
+              "present": true,
+              "version": "25.0.5.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-graalvm-25.0.5.1-windows-ucrt64.tfs",
+              "artifact_sha256": "925adee7bb5e9e7b36c770cd7a895fac3d1bfbb9d64dd18a7fb2b55b1e9e91bd",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-openjdk/releases/download/v2.8.109/tebako-runtime-2.8.109-graalvm-25.0.5.1-windows-ucrt64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-windows-ucrt": {
+              "present": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "php",
+      "engine": "php",
+      "implementation": "php",
+      "default_version": "8.6.1-0.1.3",
+      "version_count": 11,
+      "rows": [
+        {
+          "line": "8.6.1",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "8.6.1-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-php/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-php-8.6.1-macos-arm64.tfs",
+              "artifact_sha256": "d7edd72ed6ee673e9afe2c7d71ef5be5ad55564779b8e1b4f2c9e09b52b69189",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-php/releases/download/v0.1.3/tebako-runtime-0.1.3-php-8.6.1-macos-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "8.6.1-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-php/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-php-8.6.1-macos-x86_64.tfs",
+              "artifact_sha256": "7265f3ec6f1dce06f5e3a42bc5374ce3bd39577cfd49c8b0f3a01bbf598edffb",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-php/releases/download/v0.1.3/tebako-runtime-0.1.3-php-8.6.1-macos-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "8.6.1-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-php/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-php-8.6.1-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "c88c59930eda37d46bca673d8ce74caa208246fdc948ddbdc66a14128a923f7b",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-php/releases/download/v0.1.3/tebako-runtime-0.1.3-php-8.6.1-linux-gnu-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": false
+            },
+            "x86_64-linux-musl": {
+              "present": true,
+              "version": "8.6.1-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-php/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-php-8.6.1-linux-musl-x86_64.tfs",
+              "artifact_sha256": "163b0c45c8efac72db13ec716ac680f91656cf8312a4812e762e6d4e16a5f114",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-php/releases/download/v0.1.3/tebako-runtime-0.1.3-php-8.6.1-linux-musl-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-musl": {
+              "present": true,
+              "version": "8.6.1-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-php/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-php-8.6.1-linux-musl-arm64.tfs",
+              "artifact_sha256": "6710a35da0c322e3e14f6805958af7b14f1ec292140fdfb3fdb4458a9bd21790",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-php/releases/download/v0.1.3/tebako-runtime-0.1.3-php-8.6.1-linux-musl-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-windows-ucrt": {
+              "present": false
+            },
+            "aarch64-windows-ucrt": {
+              "present": false
+            }
+          }
+        },
+        {
+          "line": "8.6.1-jit",
+          "flavor": "jit",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "8.6.1-jit-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-php/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-php-8.6.1-jit-macos-arm64.tfs",
+              "artifact_sha256": "c7fde1efa79362545dc6d7fdd4e38eab4d4a3feff39d789e2f2a09fb4b590dc5",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-php/releases/download/v0.1.3/tebako-runtime-0.1.3-php-8.6.1-jit-macos-arm64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "8.6.1-jit-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-php/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-php-8.6.1-jit-macos-x86_64.tfs",
+              "artifact_sha256": "965e66b9a05664644d8eb640512f15f4a030a63bfed2276e415da0021088ce95",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-php/releases/download/v0.1.3/tebako-runtime-0.1.3-php-8.6.1-jit-macos-x86_64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "8.6.1-jit-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-php/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-php-8.6.1-jit-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "8df9b9f881f510dd4c70f04521d44a9216679218f869df35d9c6b5180a2e5ba5",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-php/releases/download/v0.1.3/tebako-runtime-0.1.3-php-8.6.1-jit-linux-gnu-x86_64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": false
+            },
+            "x86_64-linux-musl": {
+              "present": true,
+              "version": "8.6.1-jit-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-php/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-php-8.6.1-jit-linux-musl-x86_64.tfs",
+              "artifact_sha256": "fa87b495a812181f5bc89163d531de3bcb5abb71f2324495dc8b1a8f2c9dd1d4",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-php/releases/download/v0.1.3/tebako-runtime-0.1.3-php-8.6.1-jit-linux-musl-x86_64.manifest.json",
+              "capabilities": [
+                "jit",
+                "musl"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-musl": {
+              "present": true,
+              "version": "8.6.1-jit-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-php/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-php-8.6.1-jit-linux-musl-arm64.tfs",
+              "artifact_sha256": "2327134d83dc201a572a47b24a35eff9247dbba367dbbe2447c943f0ac89fac8",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-php/releases/download/v0.1.3/tebako-runtime-0.1.3-php-8.6.1-jit-linux-musl-arm64.manifest.json",
+              "capabilities": [
+                "jit",
+                "musl"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-windows-ucrt": {
+              "present": false
+            },
+            "aarch64-windows-ucrt": {
+              "present": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "python",
+      "engine": "python",
+      "implementation": "cpython",
+      "default_version": "3.15.3-0.3.9",
+      "version_count": 114,
+      "rows": [
+        {
+          "line": "3.15.3",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "3.15.3-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-macos-arm64.tfs",
+              "artifact_sha256": "d9b2cc7a518b1b3fbed83637539711f3bb387d11fe91e24a70ad4445bd60e524",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-macos-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "3.15.3-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-macos-x86_64.tfs",
+              "artifact_sha256": "eaa371de084922933e1f4d26ea2befcafff5b1ba638166ea67e11ee406b7f6e8",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-macos-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "3.15.3-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "98969d3e5aa5ed3164735a56e2caaf0651eed524e2c7af3aa0a6f2ed1e6f4539",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-linux-gnu-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": true,
+              "version": "3.15.3-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-linux-gnu-arm64.tfs",
+              "artifact_sha256": "6314c47b2949c450c0802340260c65955d93f086d0c61ae45ddcedb3746292d1",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-linux-gnu-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-musl": {
+              "present": true,
+              "version": "3.15.3-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-linux-musl-x86_64.tfs",
+              "artifact_sha256": "1aa1552b0c4e0047b1e0cb0ad2300e027e893f25680c8947fa7b94a748d8700d",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-linux-musl-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-musl": {
+              "present": true,
+              "version": "3.15.3-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-linux-musl-arm64.tfs",
+              "artifact_sha256": "3cd3f586decd43ac0b779b04409f3a946808c0159291a455e1b8f581bd03d82e",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-linux-musl-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-windows-ucrt": {
+              "present": true,
+              "version": "3.14.7-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.14.7-windows-ucrt64.tfs",
+              "artifact_sha256": "6b66c97544b6f2ae65b80f424e26ffbb292c65c4f0b27613f9aaaf5bb3a851bd",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.14.7-windows-ucrt64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-windows-ucrt": {
+              "present": true,
+              "version": "3.14.7-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.14.7-windows-ucrt-arm64.tfs",
+              "artifact_sha256": "621cd378af81de6f7f59fc0ba5bd3159dd17146b150a7e0b32684b48d88569bb",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.14.7-windows-ucrt-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            }
+          }
+        },
+        {
+          "line": "3.15.3-jit",
+          "flavor": "jit",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "3.15.3-jit-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-jit-macos-arm64.tfs",
+              "artifact_sha256": "be45e9a89b4ff5e8cf130d4e9de138f19ceb362f697cbb96ab07bab1f2c813f8",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-jit-macos-arm64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "3.14.7-jit-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.14.7-jit-macos-x86_64.tfs",
+              "artifact_sha256": "bff42e2388e679ed9a080357c259bc4dba7bda4cc8875dc4022a1f8c206ff778",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.14.7-jit-macos-x86_64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "3.15.3-jit-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-jit-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "47b9a1188fc303bbef9b296b3a057ead64bf7badc04920cd6f5c44be1b7203f8",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-jit-linux-gnu-x86_64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": true,
+              "version": "3.15.3-jit-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-jit-linux-gnu-arm64.tfs",
+              "artifact_sha256": "c1585e510dd8fa5fbcd5b6510f99969b5665665cbf0fc1c445f67064da51244c",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-jit-linux-gnu-arm64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-musl": {
+              "present": false
+            },
+            "aarch64-linux-musl": {
+              "present": false
+            },
+            "x86_64-windows-ucrt": {
+              "present": false
+            },
+            "aarch64-windows-ucrt": {
+              "present": false
+            }
+          }
+        },
+        {
+          "line": "3.15.3-ft",
+          "flavor": "ft",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "3.15.3-ft-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-ft-macos-arm64.tfs",
+              "artifact_sha256": "34d6b4be6dc125127ca2641f560101b67665eb9cda6b3337f0ff5ae38acadd00",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-ft-macos-arm64.manifest.json",
+              "capabilities": [
+                "free_threaded"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "3.15.3-ft-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-ft-macos-x86_64.tfs",
+              "artifact_sha256": "3d24fdf4ca2200cfa4c950c238ddd77307a6db23f3f413fd86eb1ad413b1889f",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-ft-macos-x86_64.manifest.json",
+              "capabilities": [
+                "free_threaded"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "3.15.3-ft-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-ft-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "36bed0d02b1e15c07f82d782e9955f15ba275d8dccf20135cf7420effc391561",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-ft-linux-gnu-x86_64.manifest.json",
+              "capabilities": [
+                "free_threaded"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": true,
+              "version": "3.15.3-ft-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-ft-linux-gnu-arm64.tfs",
+              "artifact_sha256": "bbbdcd12600b68b1c52b120864772266a85cf6b6fcf7629edb17ee172b67919b",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-ft-linux-gnu-arm64.manifest.json",
+              "capabilities": [
+                "free_threaded"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-musl": {
+              "present": true,
+              "version": "3.15.3-ft-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-ft-linux-musl-x86_64.tfs",
+              "artifact_sha256": "0611dab682ce5c8abb6273b54f78aad0c101f779093275a5a5b352bafa660e96",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-ft-linux-musl-x86_64.manifest.json",
+              "capabilities": [
+                "free_threaded"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-musl": {
+              "present": true,
+              "version": "3.15.3-ft-0.3.9",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.3.9",
+              "artifact": "tebako-runtime-0.3.9-python-3.15.3-ft-linux-musl-arm64.tfs",
+              "artifact_sha256": "84ecc6bb740012f6025f7bb0ab47ae80013e71e15be231c8dc344e69e700af2f",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.3.9/tebako-runtime-0.3.9-python-3.15.3-ft-linux-musl-arm64.manifest.json",
+              "capabilities": [
+                "free_threaded"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-windows-ucrt": {
+              "present": false
+            },
+            "aarch64-windows-ucrt": {
+              "present": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "r",
+      "engine": "r",
+      "implementation": "r",
+      "default_version": "4.6.2-0.1.3",
+      "version_count": 4,
+      "rows": [
+        {
+          "line": "4.6.2",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "4.6.2-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-r/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-r-4.6.2-macos-arm64.tfs",
+              "artifact_sha256": "cfc4f781bc12c717fd80c5db26eeb9501f9e89092ad32ec0f82e27c2612f0928",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-r/releases/download/v0.1.3/tebako-runtime-0.1.3-r-4.6.2-macos-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "4.6.2-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-r/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-r-4.6.2-macos-x86_64.tfs",
+              "artifact_sha256": "9e122dd9e352e600ae829e69dde8dd00f729b0d0711b490bc86e1e530e7b356a",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-r/releases/download/v0.1.3/tebako-runtime-0.1.3-r-4.6.2-macos-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "4.6.2-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-r/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-r-4.6.2-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "bff11f5a021e054876e27d2699eaa1c67824dde1a5b986bdb6b855ae596e9ea7",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-r/releases/download/v0.1.3/tebako-runtime-0.1.3-r-4.6.2-linux-gnu-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": false
+            },
+            "x86_64-linux-musl": {
+              "present": true,
+              "version": "4.6.2-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-r/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-r-4.6.2-linux-musl-x86_64.tfs",
+              "artifact_sha256": "8a670a2494e04dd821f3494953d3559c5a3895644c67c78d4ebfaebbea360f11",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-r/releases/download/v0.1.3/tebako-runtime-0.1.3-r-4.6.2-linux-musl-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-musl": {
+              "present": true,
+              "version": "4.6.2-0.1.3",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-r/releases/tag/v0.1.3",
+              "artifact": "tebako-runtime-0.1.3-r-4.6.2-linux-musl-arm64.tfs",
+              "artifact_sha256": "3e7e2f1d835cf75b385f2408f9d73a923917550465ddf2a39b6965ce4bdcd096",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-r/releases/download/v0.1.3/tebako-runtime-0.1.3-r-4.6.2-linux-musl-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-windows-ucrt": {
+              "present": false
+            },
+            "aarch64-windows-ucrt": {
+              "present": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "ruby",
+      "engine": "ruby",
+      "implementation": "mri",
+      "default_version": "4.1.0-0.18.0",
+      "version_count": 282,
+      "rows": [
+        {
+          "line": "4.1.0",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "4.1.0-0.18.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0",
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-macos-arm64",
+              "artifact_sha256": "ea40fbcd8a66be1ca2b8b7efaf4efbe01ad9c0956c0e5aa2c380f412f6243d1f",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/download/v0.18.0/tebako-runtime-0.18.0-ruby-4.1.0-macos-arm64.manifest.json",
+              "capabilities": [
+                "zjit",
+                "yjit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "4.1.0-0.18.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0",
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-macos-x86_64",
+              "artifact_sha256": "332d166598488aeffc32defe499504e504bf0a511f1b4a59ce1e4b81cf748aa1",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/download/v0.18.0/tebako-runtime-0.18.0-ruby-4.1.0-macos-x86_64.manifest.json",
+              "capabilities": [
+                "zjit",
+                "yjit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "4.1.0-0.18.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0",
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-gnu-x86_64",
+              "artifact_sha256": "48a3b3a80cc613b4e14862346a61d4a567a25717c965ff8bde3c207a1394bb8e",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/download/v0.18.0/tebako-runtime-0.18.0-ruby-4.1.0-linux-gnu-x86_64.manifest.json",
+              "capabilities": [
+                "zjit",
+                "yjit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": true,
+              "version": "4.1.0-0.18.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0",
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-gnu-arm64",
+              "artifact_sha256": "13278163a4b54366975ee5bdff47b429889a9c9a3c72f8e5bb3ba6a9830d8844",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/download/v0.18.0/tebako-runtime-0.18.0-ruby-4.1.0-linux-gnu-arm64.manifest.json",
+              "capabilities": [
+                "zjit",
+                "yjit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-musl": {
+              "present": true,
+              "version": "4.1.0-0.18.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0",
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-musl-x86_64",
+              "artifact_sha256": "554523b226d620cd51bcca44c031227cbce006d2bc8f280a8103afad284f7886",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/download/v0.18.0/tebako-runtime-0.18.0-ruby-4.1.0-linux-musl-x86_64.manifest.json",
+              "capabilities": [
+                "zjit",
+                "yjit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-musl": {
+              "present": true,
+              "version": "4.1.0-0.18.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0",
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-linux-musl-arm64",
+              "artifact_sha256": "62a5eea6441a36e179a6a5b967947516d7fbf452bd1dd567f3932a47b1c0bac3",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/download/v0.18.0/tebako-runtime-0.18.0-ruby-4.1.0-linux-musl-arm64.manifest.json",
+              "capabilities": [
+                "zjit",
+                "yjit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-windows-ucrt": {
+              "present": true,
+              "version": "4.1.0-0.18.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0",
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-windows-ucrt64",
+              "artifact_sha256": "40cc17d77b538b749787998740d45a5e39c8a0f1cfa8240565e11c29ea2d2cf3",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/download/v0.18.0/tebako-runtime-0.18.0-ruby-4.1.0-windows-ucrt64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-windows-ucrt": {
+              "present": true,
+              "version": "4.1.0-0.18.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/tag/v0.18.0",
+              "artifact": "tebako-runtime-0.18.0-ruby-4.1.0-windows-ucrt-arm64",
+              "artifact_sha256": "3fcbfcb9903fd20005b41538807011507beaa61caf6e76f0aba269af570be5c6",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-ruby/releases/download/v0.18.0/tebako-runtime-0.18.0-ruby-4.1.0-windows-ucrt-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "tebako-runtime-python",
+      "engine": "python",
+      "implementation": "cpython",
+      "default_version": null,
+      "version_count": 5,
+      "rows": [
+        {
+          "line": "3.13.15",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "3.13.15-0.2.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.2.0",
+              "artifact": "tebako-runtime-0.2.0-3.13.15-macos-arm64.tfs",
+              "artifact_sha256": "ef666b191ca732005e9b31c253c317566d24b8bf9bac9092afedd2fd295a1735",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.2.0/tebako-runtime-0.2.0-3.13.15-macos-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": true,
+              "version": "3.13.15-0.2.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.2.0",
+              "artifact": "tebako-runtime-0.2.0-3.13.15-macos-x86_64.tfs",
+              "artifact_sha256": "7c4ce95cd2b5f1b89eaf70fea1101687af3663487bf7286462802ee4fb1124cc",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.2.0/tebako-runtime-0.2.0-3.13.15-macos-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "3.13.15-0.2.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.2.0",
+              "artifact": "tebako-runtime-0.2.0-3.13.15-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "babb743a5a737b828a8a62a9c1434818dbe64f702e86bfb90ff456310c515e67",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.2.0/tebako-runtime-0.2.0-3.13.15-linux-gnu-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": true,
+              "version": "3.13.15-0.2.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.2.0",
+              "artifact": "tebako-runtime-0.2.0-3.13.15-linux-gnu-arm64.tfs",
+              "artifact_sha256": "5bf1ea3da4dda86f5bc11255958d981670d2d384a4acfb12066fad657b95d28c",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.2.0/tebako-runtime-0.2.0-3.13.15-linux-gnu-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-musl": {
+              "present": true,
+              "version": "3.13.15-0.2.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.2.0",
+              "artifact": "tebako-runtime-0.2.0-3.13.15-linux-musl-x86_64.tfs",
+              "artifact_sha256": "6601fa6f4649fc5ac0be85d1d9d92ce6fe4b88f9193bae93e668ea605b5034bd",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.2.0/tebako-runtime-0.2.0-3.13.15-linux-musl-x86_64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-musl": {
+              "present": true,
+              "version": "3.13.15-0.2.0",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-python/releases/tag/v0.2.0",
+              "artifact": "tebako-runtime-0.2.0-3.13.15-linux-musl-arm64.tfs",
+              "artifact_sha256": "c75d466935924a8d118945f1b6ad90facdaa1768375659ea3b8da1b69c98a181",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-python/releases/download/v0.2.0/tebako-runtime-0.2.0-3.13.15-linux-musl-arm64.manifest.json",
+              "capabilities": [],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-windows-ucrt": {
+              "present": false
+            },
+            "aarch64-windows-ucrt": {
+              "present": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "truffleruby",
+      "engine": null,
+      "implementation": null,
+      "default_version": "40.1.1",
+      "version_count": 1,
+      "rows": [
+        {
+          "line": "40.1.1",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "40.1.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-truffleruby/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-truffleruby-40.1.1-macos-arm64.tfs",
+              "artifact_sha256": "9547b493ff25a9d79e77ad907760ef3aed9b33877ebc2307bc4dd8333b8cb803",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-truffleruby/releases/download/v2.8.109/tebako-runtime-2.8.109-truffleruby-40.1.1-macos-arm64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": false
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "40.1.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-truffleruby/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-truffleruby-40.1.1-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "52d959be465c4490b3c839d340323a2a96430f61f5aa66d722e477c9af6bb846",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-truffleruby/releases/download/v2.8.109/tebako-runtime-2.8.109-truffleruby-40.1.1-linux-gnu-x86_64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": true,
+              "version": "40.1.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-truffleruby/releases/tag/v2.8.109",
+              "artifact": "tebako-runtime-2.8.109-truffleruby-40.1.1-linux-gnu-arm64.tfs",
+              "artifact_sha256": "a391e84812735e101a0d28d9a208bbf1673a014a772211a7fd51fc142210c8a1",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-truffleruby/releases/download/v2.8.109/tebako-runtime-2.8.109-truffleruby-40.1.1-linux-gnu-arm64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-linux-musl": {
+              "present": false
+            },
+            "aarch64-linux-musl": {
+              "present": false
+            },
+            "x86_64-windows-ucrt": {
+              "present": false
+            },
+            "aarch64-windows-ucrt": {
+              "present": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "payload": "truffleruby-jvm",
+      "engine": null,
+      "implementation": null,
+      "default_version": "34.0.1",
+      "version_count": 1,
+      "rows": [
+        {
+          "line": "34.0.1",
+          "flavor": "",
+          "cells": {
+            "aarch64-macos": {
+              "present": true,
+              "version": "34.0.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-truffleruby/releases/tag/v2.8.22",
+              "artifact": "tebako-runtime-2.8.22-34.0.1-macos-arm64.tfs",
+              "artifact_sha256": "72f456377ea7e1e976c73f9172572b0f25d458e3a8dc8db2ed6069525f8e5e9e",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-truffleruby/releases/download/v2.8.22/tebako-runtime-2.8.22-34.0.1-macos-arm64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "x86_64-macos": {
+              "present": false
+            },
+            "x86_64-linux-gnu": {
+              "present": true,
+              "version": "34.0.1",
+              "release_url": "https://github.com/tamatebako/tebako-runtime-truffleruby/releases/tag/v2.8.22",
+              "artifact": "tebako-runtime-2.8.22-34.0.1-linux-gnu-x86_64.tfs",
+              "artifact_sha256": "05fd9a7e31ccb5a54c7dd1df9e7570a80025f446d3b013dd0aa1ce3f435ce2b0",
+              "card_url": "https://github.com/tamatebako/tebako-runtime-truffleruby/releases/download/v2.8.22/tebako-runtime-2.8.22-34.0.1-linux-gnu-x86_64.manifest.json",
+              "capabilities": [
+                "jit"
+              ],
+              "capability_state": "available",
+              "capability_note": null
+            },
+            "aarch64-linux-gnu": {
+              "present": false
+            },
+            "x86_64-linux-musl": {
+              "present": false
+            },
+            "aarch64-linux-musl": {
+              "present": false
+            },
+            "x86_64-windows-ucrt": {
+              "present": false
+            },
+            "aarch64-windows-ucrt": {
+              "present": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "runtime_payloads": 15,
+    "families": 14,
+    "rows": 17,
+    "cells_published": 100,
+    "cells_total": 136,
+    "capability_tagged_cells": 28,
+    "capability_unreadable_cells": 0,
+    "capabilities": {
+      "zjit": 6,
+      "yjit": 6,
+      "jit": 16,
+      "free_threaded": 6,
+      "musl": 3,
+      "sdk": 0,
+      "windows_signed": 0
+    }
+  }
+}

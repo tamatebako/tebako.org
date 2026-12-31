@@ -1,9 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import CommandBlock from '../components/CommandBlock.astro'
+import CompetitiveBenchmark from '../components/CompetitiveBenchmark.astro'
 import compare from '../data/compare.json'
 
 // The measured table is generated from the pydata feedstock README
-// (tools/build-compare.mjs); the page renders only the checked-in data.
+// (tools/build-compare.mjs); the competitive benchmark section renders
+// the signed verdict (or its explicit no-verdict state) from
+// src/data/competitive.json (tools/build-competitive.mjs).
 const REPO = `https://github.com/${compare.source.repo}`
 const METHOD_URL = compare.source.readme
 
@@ -11,7 +15,7 @@ const METHOD_URL = compare.source.readme
 
 <BaseLayout
   title="Compare — Tebako"
-  description="A measured install comparison: the pydata payload on tebako against pip+venv and conda on the same host, with the reproduction script and the measured envelope."
+  description="Measured comparisons: the pydata payload on tebako against pip+venv and conda on the same host, and the competitive benchmark against PyInstaller, Nuitka, bun compile, deno compile, AppImage, and Docker, citing its signed verdict."
 >
   <section class="mx-auto max-w-7xl px-6 pb-20 pt-32">
     <p class="tb-eyebrow tb-animate-rise">玉手箱 COMPARE</p>
@@ -107,13 +111,29 @@ tools/compare_install</code></pre>
     </section>
 
     <section class="mt-20">
-      <p class="tb-eyebrow">KEEP GOING</p>
-      <p class="mt-3 max-w-2xl leading-relaxed text-[var(--tb-c-text-2)]">
-        The <a href="/benchmarks/" class="text-[var(--tb-c-accent)] hover:underline">benchmarks page</a>{' '}
-        covers runtime overhead across workloads, and the{' '}
-        <a href="/perf/" class="text-[var(--tb-c-accent)] hover:underline">performance covenant</a>{' '}
-        shows the per-release gate readings.
+      <p class="tb-eyebrow">READING THE INSTALL NUMBERS</p>
+      <p class="mt-3 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+        The comparison above is an install comparison against package managers. The section
+        below compares tebako with the single-file and container tools users evaluate it
+        against, through one harness on one host, and renders the result from its signed
+        verdict.
       </p>
     </section>
+  </section>
+
+  <CompetitiveBenchmark />
+
+  <section class="mx-auto max-w-7xl px-6 pb-20">
+    <p class="tb-eyebrow">KEEP GOING</p>
+    <p class="mt-3 max-w-2xl leading-relaxed text-[var(--tb-c-text-2)]">
+      The <a href="/benchmarks/" class="text-[var(--tb-c-accent)] hover:underline">benchmarks page</a>{' '}
+      covers runtime overhead across workloads, the{' '}
+      <a href="/perf/" class="text-[var(--tb-c-accent)] hover:underline">performance covenant</a>{' '}
+      shows the per-release gate readings, the{' '}
+      <a href="/runtimes/" class="text-[var(--tb-c-accent)] hover:underline">runtimes page</a>{' '}
+      lists every published runtime line and platform, and the{' '}
+      <a href="/trust/" class="text-[var(--tb-c-accent)] hover:underline">trust hub</a> shows how
+      to verify what you download.
+    </p>
   </section>
 </BaseLayout>

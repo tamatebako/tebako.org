@@ -1,0 +1,358 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { RUNTIMES_DATA, familyByPayload } from '../lib/runtimes'
+import type { RuntimeFamily } from '../lib/runtimes'
+import {
+  CAPABILITY_BLURB,
+  CAPABILITY_LABELS,
+  RUNTIME_META,
+  RUNTIME_ORDER,
+  RUNTIMES_GUIDES,
+  TRIPLET_AXIS_LABELS,
+} from '../config/runtimes'
+import type { RuntimeMeta } from '../config/runtimes'
+
+// The matrix is generated at data time by tools/build-runtimes.mjs from
+// the aggregate registry (tebako-packages/registry) and the published
+// runtime release cards; this page renders only the checked-in data.
+const DATA = RUNTIMES_DATA
+const AXIS = DATA.triplets
+const axisLabel = (t: string) => TRIPLET_AXIS_LABELS[t] ?? t
+
+interface FamilyView {
+  family: RuntimeFamily
+  meta: RuntimeMeta | null
+  label: string
+}
+
+const ordered = [
+  ...RUNTIME_ORDER.map((p) => familyByPayload(p)).filter((f): f is RuntimeFamily => Boolean(f)),
+  ...DATA.families
+    .filter((f) => !RUNTIME_ORDER.includes(f.payload))
+    .sort((a, b) => (a.payload < b.payload ? -1 : 1)),
+]
+
+const views: FamilyView[] = ordered.map((family) => {
+  const meta = RUNTIME_META[family.payload] ?? null
+  return { family, meta, label: meta?.label ?? family.payload }
+})
+
+const generatedLabel = new Date(DATA.generated_at).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+})
+
+const c = DATA.counts
+const capabilityTokens = Object.entries(c.capabilities).filter(([, n]) => n > 0)
+const declaredNone = c.capability_tagged_cells
+const totalCells = c.cells_published
+---
+
+<BaseLayout
+  title="Runtimes — Tebako"
+  description="The published tebako runtimes: every engine, version line, and platform triplet, the capabilities each release card declares, and the one-line install for each."
+>
+  <section class="mx-auto max-w-7xl px-6 pb-16 pt-32">
+    <p class="tb-eyebrow tb-animate-rise">玉手箱 RUNTIMES</p>
+    <h1 class="tb-animate-rise tb-delay-1 mt-3">Every runtime, one shared store.</h1>
+    <p class="tb-animate-rise tb-delay-2 mt-4 max-w-3xl text-lg leading-relaxed text-[var(--tb-c-text-2)]">
+      A tebako runtime is two artifacts: an interpreter executable and the
+      environment image its load paths expect. Both are built per language
+      version and per platform, downloaded once per machine into the shared
+      store, verified against their digest anchors, and mounted — never
+      extracted — by every package that requires them.
+    </p>
+    <p class="tb-animate-rise tb-delay-3 mt-6 font-[var(--font-mono)] text-xs uppercase tracking-wider text-[var(--tb-c-text-3)]">
+      {c.families} runtime families · {c.rows} published version lines · {c.cells_published} published platform cells across {AXIS.length} platform triplets · data generated {generatedLabel}
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16">
+    <p class="tb-eyebrow mb-3">HOW A RUNTIME ARRIVES</p>
+    <h2 class="mb-6 text-3xl">Three ways to use one.</h2>
+    <div class="grid gap-6 md:grid-cols-3">
+      <article class="tb-card p-6">
+        <h3 class="font-[var(--font-display)] text-lg font-medium">Run it once</h3>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">
+          <code class="font-[var(--font-mono)]">tebako run python --version</code> resolves the
+          runtime, downloads it on a cache miss, and hands your arguments to the interpreter's
+          default entry. A colon suffix addresses a command the image declares, such as{' '}
+          <code class="font-[var(--font-mono)]">tebako run node:npm</code>.
+        </p>
+        <a href="/docs/guides/choose-runtime/" class="mt-3 inline-block text-sm font-medium text-[var(--tb-c-text-accent)]">
+          Choose and use a runtime →
+        </a>
+      </article>
+      <article class="tb-card p-6">
+        <h3 class="font-[var(--font-display)] text-lg font-medium">Pre-stage it and get a shim</h3>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">
+          <code class="font-[var(--font-mono)]">tebako install python</code> pre-stages the runtime
+          and registers its own command name on PATH, so the bare command runs from the shared
+          store.
+        </p>
+        <a href="/docs/guides/runtimes/" class="mt-3 inline-block text-sm font-medium text-[var(--tb-c-text-accent)]">
+          A runtime's own commands →
+        </a>
+      </article>
+      <article class="tb-card p-6">
+        <h3 class="font-[var(--font-display)] text-lg font-medium">Let a package carry it</h3>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">
+          A pressed package declares the runtime it requires. On first run the loader resolves the
+          requirement against the local store first, downloads on a miss, and reuses the same
+          cached copy for every package that accepts the line.
+        </p>
+        <a href="/docs/guides/package-ruby/" class="mt-3 inline-block text-sm font-medium text-[var(--tb-c-text-accent)]">
+          Package a Ruby app →
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="one-line">
+    <p class="tb-eyebrow mb-3">ONE LINE EACH</p>
+    <h2 id="one-line" class="mb-3 text-3xl">Install a runtime, then ask it for its version.</h2>
+    <p class="mb-10 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      The install command pre-stages the runtime and registers its shim; the probe runs the
+      interpreter once without a shim. Every command below is the spelling the guides document,
+      and the probes exist only where a guide publishes one for that family.
+    </p>
+    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {views.map(({ family, meta, label }) => (
+        <article class="tb-card flex flex-col p-6">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="font-[var(--font-display)] text-lg font-medium">{label}</h3>
+            <span class="shrink-0 rounded-full bg-[var(--tb-c-divider)] px-2.5 py-0.5 font-[var(--font-mono)] text-xs text-[var(--tb-c-text-3)]">
+              {family.payload}
+            </span>
+          </div>
+          {meta?.blurb && (
+            <p class="mt-3 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{meta.blurb}</p>
+          )}
+          <div class="mt-4 space-y-2 font-[var(--font-mono)] text-xs">
+            {meta?.install && (
+              <p class="rounded-lg border border-[var(--tb-c-divider)] bg-[var(--tb-c-bg-soft)] px-3 py-2 text-[var(--tb-c-text-2)]">
+                $ {meta.install}
+              </p>
+            )}
+            {meta?.probe && (
+              <p class="rounded-lg border border-[var(--tb-c-divider)] bg-[var(--tb-c-bg-soft)] px-3 py-2 text-[var(--tb-c-text-2)]">
+                $ {meta.probe}
+              </p>
+            )}
+          </div>
+          <dl class="mt-4 space-y-1.5 font-[var(--font-mono)] text-xs text-[var(--tb-c-text-3)]">
+            <div class="flex gap-3">
+              <dt class="w-20 shrink-0 uppercase tracking-wider">engine</dt>
+              <dd class="text-[var(--tb-c-text-2)]">{family.engine ?? 'not declared'}</dd>
+            </div>
+            <div class="flex gap-3">
+              <dt class="w-20 shrink-0 uppercase tracking-wider">lines</dt>
+              <dd class="text-[var(--tb-c-text-2)]">
+                {family.rows.map((r) => r.line).join(', ')}
+              </dd>
+            </div>
+            <div class="flex gap-3">
+              <dt class="w-20 shrink-0 uppercase tracking-wider">versions</dt>
+              <dd class="text-[var(--tb-c-text-2)]">{family.version_count} published</dd>
+            </div>
+          </dl>
+          {meta?.legacy && (
+            <p class="mt-3 text-xs leading-relaxed text-[var(--tb-c-text-3)]">
+              A legacy payload name: its published rows stay installable, and new work resolves
+              the current payload.
+            </p>
+          )}
+          {meta && meta.links.length > 0 && (
+            <div class="mt-auto flex flex-wrap gap-2 pt-4">
+              {meta.links.map((l) => (
+                <a
+                  href={l.href}
+                  class="rounded-full border border-[var(--tb-c-divider)] px-2.5 py-1 text-xs text-[var(--tb-c-text-2)] hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="matrix">
+    <p class="tb-eyebrow mb-3">THE MATRIX</p>
+    <h2 id="matrix" class="mb-3 text-3xl">The newest line of each runtime, on every platform.</h2>
+    <p class="mb-6 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      A row is one published version line — the plain line, or a flavor line such as Python's{' '}
+      <code class="font-[var(--font-mono)]">-jit</code> and{' '}
+      <code class="font-[var(--font-mono)]">-ft</code>. A check mark means a release on that line
+      publishes that platform; it links to the release that carries the cell. A dash means no
+      release on that line publishes the platform, and the named gaps on the{' '}
+      <a href="/docs/reference/runtime-coverage/" class="text-[var(--tb-c-accent)] hover:underline">
+        runtime coverage matrix
+      </a>{' '}
+      give the reason. A cell's capability badges are the tokens its release card declares, and
+      each badge links to the card it was read from.
+    </p>
+
+    <div class="tb-prose overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Runtime</th>
+            <th>Version line</th>
+            {AXIS.map((t) => (
+              <th class="whitespace-nowrap">{axisLabel(t)}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {views.map(({ family, label }) =>
+            family.rows.map((row, i) => (
+              <tr>
+                {i === 0 && (
+                  <td rowspan={family.rows.length} class="whitespace-nowrap font-medium">
+                    {label}
+                  </td>
+                )}
+                <td class="whitespace-nowrap font-[var(--font-mono)] text-xs">{row.line}</td>
+                {AXIS.map((t) => {
+                  const cell = row.cells[t]
+                  if (!cell?.present) {
+                    return (
+                      <td class="text-center text-[var(--tb-c-text-3)]" title="no release on this line publishes this platform">
+                        —
+                      </td>
+                    )
+                  }
+                  return (
+                    <td class="whitespace-nowrap text-center">
+                      {cell.release_url ? (
+                        <a
+                          href={cell.release_url}
+                          title={`${cell.artifact ?? 'release'}\nsha256 ${cell.artifact_sha256 ?? ''}`}
+                          class="no-underline"
+                        >
+                          ✓
+                        </a>
+                      ) : (
+                        '✓'
+                      )}
+                      {(cell.capabilities ?? []).length > 0 && (
+                        <span class="ml-1 inline-flex flex-wrap gap-1 align-middle">
+                          {(cell.capabilities ?? []).map((token) =>
+                            cell.card_url ? (
+                              <a
+                                href={cell.card_url}
+                                class="rounded border border-[var(--tb-c-divider)] px-1 font-[var(--font-mono)] text-[10px] leading-tight text-[var(--tb-c-text-2)] no-underline"
+                                title={`${CAPABILITY_LABELS[token] ?? token}: declared in the release card`}
+                              >
+                                {CAPABILITY_LABELS[token] ?? token}
+                              </a>
+                            ) : (
+                              <span class="rounded border border-[var(--tb-c-divider)] px-1 font-[var(--font-mono)] text-[10px] leading-tight text-[var(--tb-c-text-2)]">
+                                {CAPABILITY_LABELS[token] ?? token}
+                              </span>
+                            ),
+                          )}
+                        </span>
+                      )}
+                      {(cell.capability_state === 'unavailable' ||
+                        cell.capability_state === 'torn') && (
+                        <span
+                          class="ml-1 font-[var(--font-mono)] text-[10px] text-[var(--tb-c-text-3)]"
+                          title={cell.capability_note ?? 'the release card could not be read'}
+                        >
+                          ?
+                        </span>
+                      )}
+                    </td>
+                  )
+                })}
+              </tr>
+            )),
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="mt-4 max-w-3xl text-sm leading-relaxed text-[var(--tb-c-text-3)]">
+      {declaredNone} of {totalCells} published cells carry at least one capability badge today.
+      A cell without badges comes from a release whose card predates the capabilities field or
+      declares none; the card is the authority in both cases.
+      {c.capability_unreadable_cells > 0 &&
+        ` ${c.capability_unreadable_cells} published cell${c.capability_unreadable_cells === 1 ? '' : 's'} carried a card that could not be read at generation time and return on the next regeneration.`}
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="capabilities">
+    <p class="tb-eyebrow mb-3">CAPABILITY TAGS</p>
+    <h2 id="capabilities" class="mb-3 text-3xl">What the release cards declare.</h2>
+    <p class="mb-6 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      A runtime release card declares the build features of each platform entry from one fixed
+      vocabulary: <code class="font-[var(--font-mono)]">zjit</code>,{' '}
+      <code class="font-[var(--font-mono)]">yjit</code>,{' '}
+      <code class="font-[var(--font-mono)]">jit</code>,{' '}
+      <code class="font-[var(--font-mono)]">free_threaded</code>,{' '}
+      <code class="font-[var(--font-mono)]">musl</code>,{' '}
+      <code class="font-[var(--font-mono)]">sdk</code>, and{' '}
+      <code class="font-[var(--font-mono)]">windows_signed</code>. The loaders derive the default
+      JIT policy from the declaration, and a tag appears in this matrix only when a published
+      card declares it.
+    </p>
+    <div class="tb-prose max-w-4xl">
+      <table>
+        <thead>
+          <tr>
+            <th>Tag</th>
+            <th>Published cells</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          {capabilityTokens.map(([token, count]) => (
+            <tr>
+              <td class="whitespace-nowrap font-[var(--font-mono)] text-xs">{token}</td>
+              <td class="whitespace-nowrap">{count}</td>
+              <td>{CAPABILITY_BLURB[token] ?? 'declared by the release card.'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-4 max-w-3xl text-sm leading-relaxed text-[var(--tb-c-text-3)]">
+      Read the declared capabilities of your installed runtimes with{' '}
+      <code class="font-[var(--font-mono)]">tebako runtime capabilities ruby</code>. The{' '}
+      <a href="/docs/guides/runtime-capabilities/" class="text-[var(--tb-c-accent)] hover:underline">
+        runtime capabilities guide
+      </a>{' '}
+      explains the declaration, the JIT default each token selects, and the explicit switches
+      that override it.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16">
+    <p class="tb-eyebrow mb-3">KEEP GOING</p>
+    <h2 class="mb-8 text-2xl">The guides behind this page.</h2>
+    <div class="flex flex-wrap gap-3">
+      {RUNTIMES_GUIDES.map((l) => (
+        <a
+          href={l.href}
+          class="rounded-full border border-[var(--tb-c-divider-strong)] px-4 py-2 text-sm font-medium text-[var(--tb-c-text-2)] transition-colors hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]"
+        >
+          {l.label}
+        </a>
+      ))}
+    </div>
+    <p class="mt-6 max-w-3xl text-sm leading-relaxed text-[var(--tb-c-text-3)]">
+      The matrix regenerates from the aggregate registry and the published release cards when
+      the registry publishes and once a day as a backstop. The{' '}
+      <a href="/docs/reference/runtime-coverage/" class="text-[var(--tb-c-accent)] hover:underline">
+        runtime coverage matrix
+      </a>{' '}
+      lists every historical version line beside the named gaps.
+    </p>
+  </section>
+</BaseLayout>

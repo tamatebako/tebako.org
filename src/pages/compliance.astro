@@ -1,0 +1,183 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import CommandBlock from '../components/CommandBlock.astro'
+import CraEvidenceMap from '../components/CraEvidenceMap.astro'
+import {
+  BUNDLE_CONTENTS,
+  CRA_EVIDENCE_MAP,
+  DEEP_GUIDES,
+  OFFLINE_PROOFS,
+  RELEASE_EVIDENCE,
+} from '../config/trust'
+
+const plannedRows = CRA_EVIDENCE_MAP.filter((r) => r.status === 'planned').length
+---
+
+<BaseLayout
+  title="Compliance — Tebako"
+  description="The evidence a CRA or procurement review asks for, assembled from the artifact: the compliance bundle, SBOM, provenance, OpenVEX, signed arms, the CRA countdown, and the requirement map."
+>
+  <section class="mx-auto max-w-7xl px-6 pb-16 pt-32">
+    <p class="tb-eyebrow tb-animate-rise">玉手箱 COMPLIANCE</p>
+    <h1 class="tb-animate-rise tb-delay-1 mt-3">The evidence file, assembled from the artifact.</h1>
+    <p class="tb-animate-rise tb-delay-2 mt-4 max-w-3xl text-lg leading-relaxed text-[var(--tb-c-text-2)]">
+      A compliance review asks what is inside an artifact, how it was built, which known
+      vulnerabilities affect it, and how the answers can be checked offline. Two commands produce
+      and verify the bundle that answers all four, and every claim in it is generated from data
+      tebako already owns.
+    </p>
+    <div class="tb-animate-rise tb-delay-3 mt-6 flex flex-wrap gap-3">
+      <a href="/trust/" class="tb-btn tb-btn-ghost">Trust hub</a>
+      <a href="/airgap/" class="tb-btn tb-btn-ghost">Air-gap hub</a>
+      <a href="/docs/guides/compliance/" class="tb-btn tb-btn-ghost">CRA article map</a>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="bundle">
+    <p class="tb-eyebrow mb-3">THE COMPLIANCE BUNDLE</p>
+    <h2 id="bundle" class="mb-3 text-3xl">Produce it, then verify it offline.</h2>
+    <p class="mb-8 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      One invocation assembles a self-contained directory from local artifacts and explicit local
+      evidence files. Verification is strictly offline: no fetch, no registry, no update check, and
+      no store stamp, and the archive extracts only regular files and directories.
+    </p>
+    <div class="grid gap-8 lg:grid-cols-2">
+      <div>
+        <CommandBlock
+          title="compliance bundle"
+          lines={[
+            '$ tebako compliance bundle \\',
+            '    --payload metanorma@1.19.2 \\',
+            '    --tag v1.19.2 \\',
+            '    --advisories advisories.yaml \\',
+            '    --provenance provenance.intoto.json \\',
+            '    --reproducibility verdict.json \\',
+            '    --key-file press-secret.asc \\',
+            '    --out ./compliance-bundle --archive tar.gz',
+            '',
+            '$ tebako compliance verify ./compliance-bundle.tar.gz',
+            'compliance verify: OK — ./compliance-bundle.tar.gz',
+          ]}
+        />
+      </div>
+      <div class="tb-prose">
+        <table>
+          <thead>
+            <tr>
+              <th>In the bundle</th>
+              <th>What it is</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BUNDLE_CONTENTS.map((c) => (
+              <tr>
+                <td class="whitespace-nowrap font-[var(--font-mono)] text-xs">{c.path}</td>
+                <td>{c.description}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="mt-6 max-w-3xl text-sm leading-relaxed text-[var(--tb-c-text-3)]">
+      Without a signing key the bundle is emitted unsigned with a loud warning and the per-subject
+      digest sidecars remain; the manifest never claims a signature the directory does not carry.
+      With the same inputs and a pinned <code class="font-[var(--font-mono)]">SOURCE_DATE_EPOCH</code>,
+      two bundles pack byte-identically.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="release">
+    <p class="tb-eyebrow mb-3">WHAT A RELEASE CARRIES</p>
+    <h2 id="release" class="mb-3 text-3xl">Every asset arrives with its evidence beside it.</h2>
+    <p class="mb-8 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      A published release is the registry row, the artifact bytes, the sidecars, the signature
+      arms, and the provenance attestation. The registry is the discovery layer; the bytes and the
+      sidecars are the authority.
+    </p>
+    <div class="tb-prose max-w-5xl overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Asset</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {RELEASE_EVIDENCE.map((a) => (
+            <tr>
+              <td class="whitespace-nowrap font-[var(--font-mono)] text-xs">{a.asset}</td>
+              <td>{a.description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="cra">
+    <p class="tb-eyebrow mb-3">CRA COUNTDOWN AND EVIDENCE MAP</p>
+    <h2 id="cra" class="mb-3 text-3xl">The dates, and the evidence for each obligation.</h2>
+    <p class="mb-10 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      The table maps each evidence obligation to the tebako artifact or command that supplies it.
+      The {plannedRows} planned row{plannedRows === 1 ? '' : 's'} name the work still open in the product
+      repository; every other row is verifiable today with the command it lists.
+    </p>
+    <CraEvidenceMap />
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="offline">
+    <p class="tb-eyebrow mb-3">CHECK IT WITH NO NETWORK</p>
+    <h2 id="offline" class="mb-3 text-3xl">What an isolated reviewer can prove.</h2>
+    <p class="mb-8 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      The standalone verifier reads only the files you hand it, the embedded first-party roots, and
+      the anchors you supply. It never reads a store, opens a socket, or spawns a process.
+    </p>
+    <div class="grid gap-6 md:grid-cols-2">
+      {OFFLINE_PROOFS.map((p) => (
+        <article class="tb-card p-6">
+          <h3 class="font-[var(--font-display)] text-lg font-medium">{p.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{p.body}</p>
+          {p.command && (
+            <p class="mt-3 rounded-lg border border-[var(--tb-c-divider)] bg-[var(--tb-c-bg-soft)] px-3 py-2 font-[var(--font-mono)] text-xs text-[var(--tb-c-text-2)]">
+              $ {p.command}
+            </p>
+          )}
+          <div class="mt-3 flex flex-wrap gap-2">
+            {p.links.map((l) => (
+              <a
+                href={l.href}
+                class="rounded-full border border-[var(--tb-c-divider)] px-3 py-1 text-xs text-[var(--tb-c-text-2)] hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]"
+              >
+                {l.label}
+              </a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="vendor">
+    <p class="tb-eyebrow mb-3">WHAT THE VENDOR STILL OWNS</p>
+    <h2 id="vendor" class="mb-3 text-3xl">Mechanism and evidence, not a declaration.</h2>
+    <p class="max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      tebako supplies the mechanism and the evidence; it does not declare a product compliant on
+      the vendor's behalf. Under the EU Cyber Resilience Act the product vendor stays responsible
+      for the vulnerability handling process, incident reporting within the required deadlines, the
+      software bill of materials and support period, and the per-product vulnerability statement.
+      State both sides in your compliance file: what the artifact proves, and which obligations
+      the vendor retained and will operate for the declared support window.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      {DEEP_GUIDES.map((g) => (
+        <a
+          href={g.href}
+          class="rounded-full border border-[var(--tb-c-divider-strong)] px-4 py-2 text-sm font-medium text-[var(--tb-c-text-2)] transition-colors hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]"
+        >
+          {g.label}
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

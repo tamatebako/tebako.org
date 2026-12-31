@@ -1,0 +1,65 @@
+name: competitive
+
+# Regenerate src/data/competitive.json from the competitive benchmark
+# suite (tamatebako/tebako's benchmarks/competitive/competitive.yaml)
+# and, when one is published, the signed competitive verdict on the
+# bench-history branch. The /compare/ page renders the checked-in file, so
+# a new verdict lands here as a data-only drift PR; merging it triggers
+# build_deploy.
+#
+# Triggers: the bench-update poke the benchmark lane already sends after
+# appending to bench-history, a daily backstop, and manual runs. A
+# verdict whose sidecar digest does not match its bytes fails closed here
+# rather than on the page.
+
+on:
+  repository_dispatch:
+    types:
+    - bench-update
+  schedule:
+  - cron: "7 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Regenerate the competitive data
+        run: npm run competitive
+
+      - name: Open the drift pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.TEBAKO_CI_PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: competitive/drift
+          add-paths: src/data/competitive.json
+          title: "competitive: regenerate from the suite and the published verdict"
+          commit-message: "competitive: regenerate from the suite and the published verdict"
+          body: |
+            Automated competitive-data regeneration: the drift from the competitive benchmark suite and the signed competitive verdict (tamatebako/tebako's bench-history branch). Auto-merges when checks go green. The compare page renders only this checked-in file.
+
+      - name: Auto-merge the drift PR
+        env:
+          GH_TOKEN: ${{ secrets.TEBAKO_CI_PAT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge --auto --squash competitive/drift || gh pr merge --squash competitive/drift || true

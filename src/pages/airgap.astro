@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import CommandBlock from '../components/CommandBlock.astro'
+import { DEEP_GUIDES, OFFLINE_PROOFS } from '../config/trust'
+
+const guides = DEEP_GUIDES.filter((g) =>
+  [
+    '/docs/guides/airgap/',
+    '/docs/guides/airgap-govt/',
+    '/docs/guides/tebako-verify/',
+    '/docs/guides/compliance-bundle/',
+    '/docs/guides/verify/',
+    '/docs/guides/evidence-verdicts/',
+  ].includes(g.href),
+)
+---
+
+<BaseLayout
+  title="Air-gap — Tebako"
+  description="Crossing into a sealed network: offline bundles, baked-in configuration profiles, the signed completion certificate, the standalone verifier, and what an isolated site can prove with no network."
+>
+  <section class="mx-auto max-w-7xl px-6 pb-16 pt-32">
+    <p class="tb-eyebrow tb-animate-rise">玉手箱 AIR-GAP</p>
+    <h1 class="tb-animate-rise tb-delay-1 mt-3">Cross the gap with a delivery that checks itself.</h1>
+    <p class="tb-animate-rise tb-delay-2 mt-4 max-w-3xl text-lg leading-relaxed text-[var(--tb-c-text-2)]">
+      An isolated site gets a bundle it can verify offline, a declarative profile baked into that
+      bundle, a signed completion certificate that answers a receiving checklist, and a small
+      verifier that re-checks all of it with no installation, no network, and no store. There are
+      two ways in: the offline bundle, or a self-hosted OCI registry inside the perimeter.
+    </p>
+    <div class="tb-animate-rise tb-delay-3 mt-6 flex flex-wrap gap-3">
+      <a href="/trust/" class="tb-btn tb-btn-ghost">Trust hub</a>
+      <a href="/compliance/" class="tb-btn tb-btn-ghost">Compliance hub</a>
+      <a href="/for/government/" class="tb-btn tb-btn-ghost">For government &amp; air-gap</a>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="ways">
+    <p class="tb-eyebrow mb-3">TWO WAYS INTO A SEALED NETWORK</p>
+    <h2 id="ways" class="mb-3 text-3xl">A bundle you carry, or a registry you host.</h2>
+    <div class="mt-8 grid gap-8 lg:grid-cols-2">
+      <div>
+        <h3 class="font-[var(--font-display)] text-xl font-medium">The offline bundle</h3>
+        <p class="mb-4 mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">
+          A pre-seeded store tree plus the command-line tools, packed as a directory or a
+          deterministic tar.gz. The target needs no registry, no service, and no network path;
+          verify and install read only the bundle and the local filesystem.
+        </p>
+        <CommandBlock
+          title="sealed site"
+          lines={[
+            '$ tebako bundle verify ./mn-bundle.tar.gz',
+            '$ tebako bundle install ./mn-bundle.tar.gz --prefix /opt/metanorma-bsh',
+            '# re-check a delivery with no tebako installation at all',
+            '$ tebako-verify bundle mn-bundle.tar.gz --anchors anchors/',
+          ]}
+        />
+      </div>
+      <div>
+        <h3 class="font-[var(--font-display)] text-xl font-medium">A self-hosted OCI registry</h3>
+        <p class="mb-4 mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">
+          Serve the same canonical artifacts inside the perimeter. Register the index from the
+          registry, trust the site's certificate authority additively, and installs resolve inside
+          the site's network; a digest pin on the row binds both channels to the same bytes.
+        </p>
+        <CommandBlock
+          title="inside the perimeter"
+          lines={[
+            'export TEBAKO_EXTRA_CA=/etc/pki/corp-root.pem',
+            '$ tebako add-registry tfs+oci://harbor.corp.internal/team/tpkg-registry --name internal',
+            '$ tebako install mytool',
+          ]}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="profile">
+    <p class="tb-eyebrow mb-3">PROFILES AND THE COMPLETION CERTIFICATE</p>
+    <h2 id="profile" class="mb-3 text-3xl">The issuing side prepares, the receiving side re-checks.</h2>
+    <p class="mb-8 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      A declarative configuration profile bakes the organization's environment defaults, trust
+      anchors, jail, files, and registries into the bundle at create time and applies them
+      atomically at install. The bundle is then attested into a signed package completion
+      certificate that records every checklist row and every evidence digest.
+    </p>
+    <div class="grid gap-8 lg:grid-cols-2">
+      <div>
+        <p class="mb-3 font-[var(--font-mono)] text-xs uppercase tracking-wider text-[var(--tb-c-text-3)]">
+          issuing host
+        </p>
+        <CommandBlock
+          title="issuing host"
+          lines={[
+            '$ tebako profile validate org-airgap.yaml',
+            '$ tebako bundle create app@1.0 --output app-bundle \\',
+            '    --profile org-airgap.yaml --evidence evidence/ --archive tar.gz',
+            '$ tebako bundle attest app-bundle.tar.gz \\',
+            '    --checklist templates/checklists/govt.yaml \\',
+            '    --out app-completion --archive tar.gz --key-file signing.key',
+          ]}
+        />
+      </div>
+      <div>
+        <p class="mb-3 font-[var(--font-mono)] text-xs uppercase tracking-wider text-[var(--tb-c-text-3)]">
+          receiving host
+        </p>
+        <CommandBlock
+          title="receiving host"
+          lines={[
+            '$ tebako completion verify app-completion.tar.gz --anchors signer.pub',
+            '# with no tebako installation: no store, no network, no subprocess',
+            '$ tebako-verify certificate app-completion.tar.gz --anchors anchors/',
+            '$ tebako-verify compliance compliance.tar.gz --anchors anchors/',
+          ]}
+        />
+      </div>
+    </div>
+    <p class="mt-4 max-w-3xl text-sm leading-relaxed text-[var(--tb-c-text-3)]">
+      Any tamper fails by name and exit code: a removed or adjusted evidence copy, a tampered
+      sidecar, a forged signature, a missing post-quantum arm, an untrusted signer, a wrong pinned
+      fingerprint, or a failing check row.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="offline">
+    <p class="tb-eyebrow mb-3">WHAT YOU CAN PROVE OFFLINE</p>
+    <h2 id="offline" class="mb-3 text-3xl">{OFFLINE_PROOFS.length} answers, no network.</h2>
+    <p class="mb-8 max-w-3xl leading-relaxed text-[var(--tb-c-text-2)]">
+      Each proof reads only the files you hand it, the embedded first-party roots, and the trust
+      anchors you supply. The verifier never reads a store, opens a socket, or spawns a process,
+      and a failure is a named exit code rather than a warning.
+    </p>
+    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {OFFLINE_PROOFS.map((p) => (
+        <article class="tb-card flex flex-col p-6">
+          <h3 class="font-[var(--font-display)] text-lg font-medium">{p.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{p.body}</p>
+          {p.command && (
+            <p class="mt-3 rounded-lg border border-[var(--tb-c-divider)] bg-[var(--tb-c-bg-soft)] px-3 py-2 font-[var(--font-mono)] text-xs text-[var(--tb-c-text-2)]">
+              $ {p.command}
+            </p>
+          )}
+          <div class="mt-auto flex flex-wrap gap-2 pt-4">
+            {p.links.map((l) => (
+              <a
+                href={l.href}
+                class="rounded-full border border-[var(--tb-c-divider)] px-3 py-1 text-xs text-[var(--tb-c-text-2)] hover:border-[var(--tb-c-accent)] hover:text-[var(--tb-c-text-accent)]"
+              >
+                {l.label}
+              </a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="guides">
+    <p class="tb-eyebrow mb-3">GO DEEPER</p>
+    <h2 id="guides" class="mb-8 text-3xl">The guides behind this page.</h2>
+    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {guides.map((g) => (
+        <a href={g.href} class="tb-card group block p-6">
+          <h3 class="font-[var(--font-display)] text-lg font-medium group-hover:text-[var(--tb-c-text-accent)]">
+            {g.label}
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--tb-c-text-2)]">{g.description}</p>
+        </a>
+      ))}
+    </div>
+    <p class="mt-8 max-w-3xl text-sm leading-relaxed text-[var(--tb-c-text-3)]">
+      The <a href="/docs/guides/containers/" class="text-[var(--tb-c-accent)] hover:underline">containers guide</a>{' '}
+      shows how to run a package inside a hardened container jail, and the{' '}
+      <a href="/compliance/" class="text-[var(--tb-c-accent)] hover:underline">compliance hub</a>{' '}
+      maps each obligation to the evidence a review asks for.
+    </p>
+  </section>
+</BaseLayout>

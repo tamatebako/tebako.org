@@ -1,0 +1,64 @@
+name: runtimes
+
+# Regenerate src/data/runtimes.json from the official aggregate registry
+# (tebako-packages/registry's tpkg-registry.yaml) and the published
+# runtime release cards. The /runtimes/ page renders the checked-in file,
+# so a registry publish or a new runtime release lands here as a
+# data-only drift PR; merging it triggers build_deploy.
+#
+# Triggers: the registry's post-publish poke (registry-updated, wired in
+# the registry repo's aggregate workflow), a daily backstop, and manual
+# runs. A release card that cannot be read degrades that cell only; a
+# malformed registry fails closed here.
+
+on:
+  repository_dispatch:
+    types:
+    - registry-updated
+  schedule:
+  - cron: "37 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Regenerate the runtime matrix
+        run: npm run runtimes
+
+      - name: Open the drift pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.TEBAKO_CI_PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: runtimes/drift
+          add-paths: src/data/runtimes.json
+          title: "runtimes: regenerate from the aggregate registry"
+          commit-message: "runtimes: regenerate from the aggregate registry"
+          body: |
+            Automated runtime-matrix regeneration: the drift from the official aggregate registry (tebako-packages/registry) and the published runtime release cards. Auto-merges when checks go green. The runtimes page renders only this checked-in file.
+
+      - name: Auto-merge the drift PR
+        env:
+          GH_TOKEN: ${{ secrets.TEBAKO_CI_PAT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge --auto --squash runtimes/drift || gh pr merge --squash runtimes/drift || true

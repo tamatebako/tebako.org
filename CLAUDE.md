@@ -43,6 +43,41 @@ lands by auto-merging PR. Axis presentation is the authored layer in
 `src/config/perf.ts`; `tests/perf.test.ts` pins the data file's invariants and
 the sparkline geometry.
 
+The runtimes matrix (`/runtimes/`) is the same pattern pointed at the runtime
+families. `tools/build-runtimes.mjs` reads the aggregate registry
+(tebako-packages/registry's `tpkg-registry.yaml`) and the published runtime
+release cards (`<stem>.manifest.json`), derives the newest published version
+line per flavor (plain, `-jit`, `-ft`) per runtime payload, one cell per
+platform triplet with the capability tokens its card declares, and writes
+`src/data/runtimes.json` — fail-closed on a malformed registry, degrading a
+cell whose card cannot be read to an unbadged state. `.github/workflows/runtimes.yml`
+regenerates it on `registry-updated`, daily, and on demand; drift lands by
+auto-merging PR. Labels, the one-line install and probe commands, and the
+triplet display labels are the authored layer in `src/config/runtimes.ts`;
+`tests/runtimes.test.ts` pins the data file's invariants and the generator's
+fixture cases.
+
+The compare page (`/compare/`) renders two generated files: `src/data/compare.json`
+(`tools/build-compare.mjs`, the pydata install measurement) and
+`src/data/competitive.json` (`tools/build-competitive.mjs`). The competitive
+data carries one of two explicit states: `verdict` — the signed competitive
+verdict from tamatebako/tebako's `bench-history` branch, with its citation URL,
+its sha256 digest (checked against the verdict's own sidecar, fail-closed on a
+mismatch) and its rows — or `no-verdict`, the suite's declared facts only (the
+families, the mechanisms and their declared isolation posture, the honest
+concessions) and never a number. `.github/workflows/competitive.yml`
+regenerates it on `bench-update`, daily, and on demand. `src/lib/competitive.ts`
+holds the typed access and the formatters; `tests/competitive.test.ts` pins the
+data invariants and the generator's fixture cases.
+
+The trust, air-gap, and compliance hubs (`/trust/`, `/airgap/`, `/compliance/`)
+are hand-written pages rendered from the authored registry in
+`src/config/trust.ts`: the chain of trust, the verify-what-you-downloaded
+recipes, the CRA dates and requirement-to-evidence map (the day count is
+computed at build time by `src/lib/trust.ts`), and the offline proofs.
+`tests/trust-hub.test.ts` pins the links against the filesystem and the nav
+entries.
+
 ## Writing rules (enforced by CI)
 
 `tests/prose-lint.test.ts` sweeps all content for banned vocabulary and structural violations. The rules:
@@ -95,6 +130,8 @@ npm test           # vitest (49 tests)
 npm run preview    # serve the production build
 npm run catalog        # regenerate src/data/catalog.json from the aggregate registry
 npm run catalog:check  # drift gate: committed file vs a fresh regeneration
+npm run runtimes       # regenerate src/data/runtimes.json from the registry + release cards
+npm run competitive    # regenerate src/data/competitive.json from the suite + published verdict
 ```
 
 Clear the Astro content cache when debugging loader changes: `rm -rf node_modules/.astro`.
