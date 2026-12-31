@@ -65,7 +65,7 @@ with no Ruby required:
 sudo apt-get install -y build-essential cmake ninja-build pkg-config git \
   autoconf automake autoconf-archive libtool curl zip unzip tar ca-certificates \
   python3 clang libclang-dev zlib1g-dev libbz2-dev
-curl -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.94.1
+curl -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.95.0
 . "$HOME/.cargo/env"
 git clone https://github.com/tamatebako/tebako tebako
 git clone --recurse-submodules https://github.com/tamatebako/dwarfs-rs   # sibling path dep
@@ -290,7 +290,7 @@ jobs:
             autoconf automake autoconf-archive libtool \
             curl zip unzip tar ca-certificates python3 clang libclang-dev \
             zlib1g-dev libbz2-dev
-      - uses: dtolnay/rust-toolchain@1.94.1
+      - uses: dtolnay/rust-toolchain@1.95.0
       - name: Check out the tebako v2 sources
         uses: actions/checkout@v4
         with:
