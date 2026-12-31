@@ -1,0 +1,258 @@
+---
+layout: post
+title:  "Tebako in 2027: the features available today and the programme for the year"
+date:   2027-01-01 12:00:00 +0800
+categories:
+  - tebako
+  - announcement
+  - roadmap
+  - compliance
+  - security
+author:
+  name: The Tebako team
+  email: open.source@ribose.com
+  social_links:
+    - https://github.com/tamatebako
+excerpt: >-
+  The December 2026 release train closed with tebako 0.18.0 and Ruby 4.1
+  support, PHP and Python JIT flavor lines, dual post-quantum signatures,
+  and runtime bundles over OCI. The 2027 programme, tracked as six issues
+  in the product repository, adds a machine-readable Cyber Resilience Act
+  technical-documentation pack, a CNSA 2.0 profile and cryptographic bill
+  of materials, per-agent identity and shutdown controls, supply-chain
+  interchange formats, distribution channels, and a public reproducibility
+  proof.
+---
+
+The year 2027 begins with three dated obligations. From 1 January 2027,
+new acquisitions for United States National Security Systems must comply
+with the Commercial National Security Algorithm Suite 2.0 (CNSA 2.0). The
+Cyber Resilience Act (CRA) of the European Union has applied its
+reporting duties since 11 September 2026 and applies in full on
+11 December 2027. The high-risk obligations of the European Union's
+Artificial Intelligence Act fall due in August 2027. Tebako's programme
+for the year is organised around those dates, and it builds on the
+capabilities that shipped across the v2.8 release train and the 0.18.0
+runtime line in December 2026.
+
+This article summarises two things: the capabilities that a user can
+install today, and the six issues that define the 2027 programme, each of
+which states the acceptance criteria under which its feature ships. The
+programme is tracked in the
+https://github.com/tamatebako/tebako/issues[product repository], with the
+master tracker at
+https://github.com/tamatebako/tebako/issues/1278[tamatebako/tebako#1278].
+
+== What is available today
+
+* **One-file packages over shared signed runtimes.** A tebako package
+  consists of a Rust loader, which is size-gated under 3 MB per platform
+  in continuous integration, and payload images glued by a trailer at the
+  end of the file; the runtime is two artifacts, an interpreter
+  executable and an environment image that is mounted in-process and never
+  extracted to disk. Runtimes are downloaded once per machine into a
+  shared content-addressed cache and are reused by every payload on that
+  machine. Ruby, Python, Node.js, Bun, Java on OpenJDK and GraalVM, JRuby,
+  TruffleRuby, PHP, Julia, R, and .NET are published in the same model
+  across eight platform triplets, and the
+  link:/docs/reference/runtime-coverage/[runtime coverage matrix] renders
+  every published line and platform from the published shards.
+* **Ruby 4.1.0 on release day.** The 0.18.0 runtime line publishes the
+  Ruby 4.1.0 interpreter pair for every supported platform triplet, and
+  the patched-interpreter layer was re-verified against the final tarball
+  on release day. Starting with tebako v2.8.111, every loader enables the
+  matching JIT compiler by default: ZJIT on Ruby 4.1 and later, YJIT on
+  Ruby 3.1 through 4.0. An explicit `RUBY_ZJIT_ENABLE=0`,
+  `RUBY_YJIT_ENABLE=0`, or `RUBYOPT=--disable=jit` turns the compiler off,
+  and the link:/docs/guides/ruby-jit/[Ruby JIT guide] lists every switch
+  and every interpreter line.
+* **Runtime flavor lines.** PHP publishes its OPcache tracing JIT as
+  `-jit` lines, and Python publishes free-threaded `-ft` lines and `-jit`
+  lines for 3.13, 3.14 and 3.15. Each line declares its capability in the
+  published manifest, the runtime coverage matrix renders the badge from
+  that declaration, and the flavor is selected by an exact version pin,
+  such as `TEBAKO_PYTHON_VERSION=3.15.3-jit`. The
+  link:/docs/guides/runtime-capabilities/[runtime capabilities guide]
+  documents the vocabulary.
+* **Dual classical and post-quantum signatures.** Every released part
+  carries two detached signature arms: the classical OpenPGP signature and
+  a composite ML-DSA-65 + Ed25519 signature. Verification checks every
+  declared arm and fails closed when either arm is missing or invalid, and
+  each release asset carries its own signed sidecar, so parallel build
+  legs publish without a single shared index file. The
+  link:/trust/[trust page] and the link:/docs/guides/verify/[verification
+  guide] describe the arms, the key identifiers, and the verification
+  walk.
+* **Packages that update themselves and compose.** The runtime driver
+  exports `TEBAKO_PACKAGE_PATH`, the absolute path of the running package
+  file, to the application and its children, so an updater can replace the
+  package atomically while leaving the runtime cache untouched. A pressed
+  payload can spawn another pressed package without the outer runtime's
+  namespace leaking into the inner one. A slice declares its primary
+  command and optional secondary commands, the installer chooses which
+  land on `PATH` under namespaced names such as `metanorma.fontist`, and a
+  documented collision matrix resolves a secondary name against another
+  provider's command.
+* **Jails and sandboxed agents.** Deny-by-default jails boot preload-shim
+  runtimes, the preload layer interposes the write-class filesystem calls
+  so a confined payload cannot escape its grants through a path-mutating
+  call, and an invocation can be bounded in CPU time, wall-clock time,
+  memory, and process count. The release train includes an adversarial
+  jail acceptance matrix, a reference configuration for running coding
+  agents in a confined payload, and the `tebako mcp` stdio gateway that
+  exposes installed tools to agents with bounded, journaled calls.
+* **Air-gapped delivery and the compliance plane.** Tebako v2.8.112
+  introduced declarative air-gap profiles that travel inside the bundle,
+  signed completion certificates that record what a bundle contains and
+  where it was verified, an offline compliance plane with verification
+  recipes, and a kernel-hardened Linux jail tier. `tebako doctor`
+  diagnoses a machine in five sections, and runtime factories can
+  publish their bundles to an OCI registry under `tfs+oci://` references,
+  with the channel declared explicitly and never probed. The
+  link:/airgap/[air-gap hub] and the link:/compliance/[compliance hub]
+  describe the profiles, the certificates, and the verification recipes.
+* **Supply-chain evidence.** Release artifacts carry CycloneDX software
+  bills of materials and OpenVEX advisories, the registry can carry
+  advisory rows against a payload, and the toolchain keeps a seen-CVE
+  ledger. The audit journal can be anchored in an opt-in transparency log,
+  checked against its anchor, and replayed deterministically from the
+  recorded ledger, and a conformance kit lets independent implementations
+  test their behaviour against the same contracts.
+
+== The 2027 programme
+
+Six issues in the product repository define the 2027 programme. Each
+issue states the work and the acceptance criteria, and a feature ships
+when its acceptance criteria pass in continuous integration and its
+documentation and site pages land in the same change.
+
+=== Cyber Resilience Act endgame (tamatebako/tebako#1424)
+
+The CRA applies in full on 11 December 2027, with reporting duties
+already in force since 11 September 2026. The endgame issue specifies a
+machine-readable technical-documentation pack that mirrors Annex VII, the
+Article 14 incident-reporting timeline artifacts, and a
+requirement-to-evidence map that links each statutory requirement to the
+shipped artifact that answers it; the
+link:/compliance/[compliance hub] already renders the countdown and the
+requirement-to-evidence map from the build.
+
+=== CNSA 2.0 and the federal post-quantum profile (tamatebako/tebako#1425)
+
+Tebako signs releases today with the composite ML-DSA-65 + Ed25519 arm
+of RFC 9980. The 1 January 2027 acquisition gate for National Security
+Systems, together with Executive Order 14412 and Office of Management and
+Budget memorandum M-26-15, calls for the CNSA 2.0 parameter set, a
+post-quantum-only policy mode, and a cryptographic bill of materials
+(CBOM). The issue specifies an optional `--pqc-profile cnsa2` signing and
+verification lane over ML-DSA-87 with SHA-384 and SHA-512 digests, a
+`--require-pqc-only` mode that refuses classical-only bundles by name, and
+a CycloneDX 1.6 crypto-extension CBOM that ships in the compliance bundle.
+
+=== Agent security frontier (tamatebako/tebako#1426)
+
+The United Kingdom National Cyber Security Centre (NCSC) published its
+interim guidance on agentic artificial intelligence in August 2026, and
+the AI Act's high-risk obligations fall due in August 2027. The issue
+extends the existing MCP gateway and jail with per-agent identity
+(`TEBAKO_AGENT_ID` and a per-agent credential recorded in every journal
+event and signed receipt), per-agent tool allowlists that refuse a tool
+outside the allowlist by name, capability upper bounds surfaced in MCP
+discovery, an operator kill switch that revokes an agent identity and
+journals the revocation, a compact syslog and Common Event Format (CEF)
+export for security information and event management (SIEM) ingestion, and
+a `tebako audit report --agent <id>` view mapped to the NCSC checklist.
+
+=== Supply-chain interoperability (tamatebako/tebako#1427)
+
+Procurement teams in 2027 ask for attestation and advisory formats that
+their existing policy engines already consume. The issue specifies
+in-toto Statement v1 with SLSA Provenance v1.1 predicates for every press
+and release, Sigstore bundle verification and publication alongside the
+OpenPGP arms, SPDX 3.0 output alongside CycloneDX 1.6, CSAF 2.0 advisory
+export alongside OpenVEX, and a machine-readable policy-summary export for
+policy engines.
+
+=== Distribution prominence (tamatebako/tebako#1428)
+
+This issue covers the places where developers already install software:
+signed apt and rpm repositories, a nix flake, winget and scoop manifests,
+an official `tebako press` GitHub Action with reusable workflows, a
+`tebako search` verb over the published catalog, and agent-readable
+documentation. The last item shipped with this site's December 2026
+update: the site now publishes `llms.txt`, `llms-full.txt`, a Markdown
+endpoint for every documentation page, and JSON-LD structured data for the
+home page, the FAQ, and each documentation page.
+
+=== Reproducibility as a public proof (tamatebako/tebako#1429)
+
+Tebako v2.8.2 onwards has produced twin-run reproducibility verdicts; the
+2027 bar is a proof that a third party can check cheaply. The issue
+specifies a `tebako verify-reproduce` verb that rebuilds from pinned
+source tarballs and toolchain pins and prints the first differing byte or
+file when a digest disagrees, delivered human-readable and JSON
+reproducibility reports attached to verdicts, a nightly twin-run that
+opens an issue on drift, and a reproducibility status fed from the verdict
+data on the trust page.
+
+=== WebAssembly runtime pair (tamatebako/tebako#1309)
+
+Beyond the six issues, the WebAssembly (WASI) follow-on programme is in
+development: the source factory publishes a `wasm32-wasip1` Ruby source
+tarball, the runtime factory carries the wasm pair build leg, and the
+product's WebAssembly host binding has been re-enabled over wasmtime
+48.0.12 on the main branch. A WASI runtime pair is a portable module that
+boots under a WebAssembly host with the environment image preopened,
+which extends the runtime model to platforms where no native binary is
+produced.
+
+== The dates that shape the year
+
+* **1 January 2027.** The CNSA 2.0 acquisition requirement for new
+  National Security Systems acquisitions takes effect, and the CNSA 2.0
+  phase-out of legacy algorithms runs through 2030, with mandated use in
+  2031 and full transition in 2035.
+* **August 2027.** The high-risk obligations of the EU AI Act apply,
+  including the logging and human-oversight provisions that the agent
+  audit view in tamatebako/tebako#1426 is designed to answer.
+* **11 December 2027.** The Cyber Resilience Act applies in full, and the
+  technical documentation that Annex VII requires must exist in a form an
+  auditor can read; the pack in tamatebako/tebako#1424 is built for that
+  date.
+
+== Thank you
+
+Tebako is a community project, and the 2026 release train reflects the
+work of many hands. To everyone who opened an issue, reproduced a failure,
+tested a fix on their own machine, and contributed pull requests across the
+product, the factories, and this site: thank you. The 0.18.0 announcement
+names the contributors to the December releases, and the
+https://github.com/tamatebako/tebako/issues[issue tracker] remains the
+place where the 2027 programme is shaped; reports and proposals are welcome
+there.
+
+== Where to start
+
+* Install the tool once per machine and let a payload resolve its
+  runtime:
+
+[source,console]
+----
+$ curl -fsSL https://tebako.org/install.sh | sh
+$ tebako install ruby
+$ tebako run ruby --version
+$ tebako press -R 4.1.0 --root . -p myapp
+----
+
+* Published runtime lines and platform coverage:
+  link:/runtimes/[runtime coverage matrix]
+* Choosing and pinning a runtime: link:/docs/guides/choose-runtime/[Choose
+  and use a runtime]
+* Trust anchors and signature verification: link:/trust/[trust] and
+  link:/docs/guides/verify/[Verify integrity]
+* Air-gapped bundles and the compliance plane: link:/airgap/[air-gap] and
+  link:/compliance/[compliance]
+* How Tebako compares with other packagers: link:/compare/[comparison]
+* The 2027 programme and its acceptance criteria:
+  https://github.com/tamatebako/tebako/issues/1278[tamatebako/tebako#1278]
+  and https://github.com/tamatebako[the tamatebako organisation]
