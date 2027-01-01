@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T19:53:46.345Z",
+  "generated_at": "2027-01-01T03:41:38.723Z",
   "source": {
     "registry": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
     "registry_repo": "https://github.com/tebako-packages/registry",
@@ -1187,7 +1187,7 @@
       "engine": "ruby",
       "implementation": "mri",
       "default_version": "4.1.0-0.18.0",
-      "version_count": 282,
+      "version_count": 283,
       "rows": [
         {
           "line": "4.1.0",
