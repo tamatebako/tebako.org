@@ -22,7 +22,7 @@ excerpt: >-
 == Introduction
 
 Creating single-file executable packages for Ruby applications presents
-significant technical challenges, particularly when it comes to static linking.
+technical challenges, particularly when it comes to static linking.
 
 The industry's preference for dynamic linking conflicts with our goal of
 producing self-contained executables that don't rely on external dependencies at
@@ -33,7 +33,8 @@ link:/blog/2023-02-25-tebako-technology-data-flow/[technology used by Tebako pac
 we introduced the core components of our solution.
 
 This article explores the specific challenges we encountered with dependency
-management and the creative solutions we implemented to overcome them.
+management and the creative solutions we implemented to overcome them, so that
+you can follow the same route if you build Ruby statically yourself.
 
 == Understanding key technologies
 
@@ -43,7 +44,7 @@ https://github.com/mhx/dwarfs[DwarFS] is a highly compressed, read-only
 filesystem that serves as the foundation for Tebako's packaging strategy.
 
 Amongst other filesystem options, including SquashFS, we selected DwarFS for its
-unparalleled performance and ability to efficiently store and retrieve Ruby
+compression and fast read access when storing and retrieving Ruby
 applications and their dependencies within a single filesystem.
 
 DwarFS offers several advantages for our use case:
@@ -146,7 +147,7 @@ On Ubuntu 20, the full dependency list comprises 271 packages. Alpine requires
 even more packages, while macOS needs fewer.
 
 The sheer number of dependencies isn't inherently problematic, but the
-requirement for static libraries introduces significant complexity.
+requirement for static libraries introduces complexity.
 
 == Platform-specific challenges
 
@@ -201,7 +202,7 @@ This ensures we have a properly built static library regardless of the system ve
 *Problem:* Building static `libarchive` is particularly challenging on all
 platforms due to its numerous dependencies and configuration requirements.
 
-*Solution:* We developed a comprehensive build process that works consistently
+*Solution:* We developed a build process that works consistently
 across supported platforms.
 
 *Implementation:* Our approach is documented in a detailed pull request
@@ -239,7 +240,7 @@ of other libraries.
 of `libfolly` work with our static linking requirements and which versions of
 other libraries are compatible with our chosen `libfolly` version.
 
-This represents one of our most significant ongoing challenges, as it requires
+This remains one of our biggest ongoing challenges, as it requires
 careful version management across multiple interdependent libraries.
 
 == Maintenance and testing strategy
@@ -251,7 +252,7 @@ This strategy allows us to:
 
 . Identify new issues at the specific layer where they originate
 . Isolate and address problems without disrupting the entire build chain
-. Maintain comprehensive test coverage across all supported platforms
+. Maintain test coverage across all supported platforms
 . Quickly adapt to upstream changes in dependencies
 
 Our CI/CD pipeline tests each layer independently before integrating them,
@@ -260,7 +261,8 @@ ensuring that issues are caught early and resolved efficiently.
 == Looking ahead
 
 The challenges described in this article represent the current state of static
-linking in a dynamic-linking-focused ecosystem. As package managers and
+linking in a dynamic-linking-focused ecosystem; if you build Ruby statically on
+one of these platforms, expect to encounter them. As package managers and
 libraries continue to evolve, we expect some issues to resolve while new ones
 emerge.
 
@@ -277,7 +279,7 @@ managing the inherent complexity of static linking.
 == Summary
 
 Building Ruby applications with minimal external dependencies presents
-significant technical challenges that require creative solutions:
+technical challenges that require creative solutions:
 
 * The industry trend toward dynamic linking conflicts with the goal of creating
 self-contained executables
@@ -292,9 +294,9 @@ necessary
 
 Through our multilayer CI/CD approach and targeted solutions for specific
 dependencies, we've created a maintainable system for packaging Ruby
-applications as single executables. While the challenges are significant, the
+applications as single executables. While the challenges remain, the
 resulting capability to distribute Ruby applications as standalone executables
-provides substantial value to the Ruby ecosystem.
+is valuable to the Ruby ecosystem.
 
 The Tebako project continues to evolve as we address these challenges and
 improve our packaging capabilities across all supported platforms.

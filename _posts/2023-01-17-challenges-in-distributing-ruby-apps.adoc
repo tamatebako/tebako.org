@@ -61,7 +61,7 @@ traveling Ruby project), as well as all the gems that the application depends
 on.
 
 While traveling Ruby provides a much easier way to build distribution packages,
-it still has significant drawbacks:
+it still has drawbacks:
 
 * The application developer is not free to use either the version of Ruby of
 their choice, or Gems with native extensions of his/her choice but must rely on
@@ -86,7 +86,7 @@ drawbacks. It can, at least theoretically, package any version of Ruby and any
 selection of Gems with native extensions and the packaging process is fully
 automated.
 
-However, OCRA has a significant limitation:
+However, OCRA has a limitation:
 
 * it is Windows-only tool and underlying technology is not portable (although
 can be replaced with similar albeit not equal Linux features)

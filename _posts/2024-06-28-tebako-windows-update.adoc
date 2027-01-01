@@ -29,15 +29,14 @@ officially supported platforms for Tebako, making Tebako even more versatile for
 your development needs.
 
 By supporting Windows, we ensure that a broader audience can take advantage of
-Tebako's benefits, such as simplified deployment, enhanced security, and
+Tebako's benefits: a single executable, code that lives inside it, and
 consistent application performance across different environments.
 
 == A short recap of Tebako
 
-Tebako is a specialized tool designed to facilitate the deployment of Ruby
-applications with enhanced security and portability. It packages applications
-along with their dependencies into a single, self-contained executable with
-no external dependencies.
+Tebako is a specialized tool designed to package Ruby applications for
+deployment. It packages applications along with their dependencies into a
+single, self-contained executable with no external dependencies.
 
 This approach helps mitigate deployment issues related to environment
 differences and dependency management, making it easier to ensure that your
@@ -66,7 +65,7 @@ Tebako now fully supports Ruby on Windows, with the following versions:
 * Ruby 3.1 (versions 3.1.4 to 3.1.6)
 * Ruby 3.2 (versions 3.2.3 to 3.2.4)
 
-With additional versions to come as future enhancements.
+With additional versions to come in future releases.
 
 This means you can now package and deploy your Ruby applications using these
 versions on a Windows platform, ensuring compatibility and taking advantage of
@@ -87,8 +86,8 @@ obsoleting the need for your users to install dependencies or compilation tools.
 
 === Embedded certificate store (all platforms)
 
-Security is a top priority for Tebako, and with version 0.7.0, we have made
-significant improvements in this area.
+Security is a top priority for Tebako, and version 0.7.0 changes where the
+certificate store comes from.
 
 The OpenSSL root certificate store is now embedded within the Tebako package,
 allowing the Tebako-packed executable to run independently from the certificate
@@ -135,8 +134,7 @@ The simplest approach to set up the Tebako packaging environment on Windows is
 to use the Ruby development environment provided by
 https://rubyinstaller.org[RubyInstaller].
 
-RubyInstaller provides a comprehensive and easy-to-use environment for Ruby
-development on Windows.
+RubyInstaller provides a complete Ruby development environment for Windows.
 
 You can download the installer for `Ruby+Devkit 3.1.4-1` from this link:
 

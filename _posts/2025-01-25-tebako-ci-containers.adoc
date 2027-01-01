@@ -18,15 +18,15 @@ excerpt: >-
 ---
 
 Tebako aims to simplify the packaging process for developers across platforms
-and architectures, and we understand that a pre-packaged environment can
-significantly reduce the complexity of the packaging process.
+and architectures, and we understand that a pre-packaged environment saves most of
+the setup work that packaging from scratch requires.
 
 We're excited to announce the launch of
 https://github.com/orgs/tamatebako/packages?repo_name=tebako-ci-containers[*Tebako Packaging Containers*],
 now available on the
 *GitHub Container Registry (ghcr.io)*.
 
-These containers streamline workflows and ensure compatibility with both
+These containers provide a ready packaging environment for both
 *GNU Linux* and *musl-based distributions*.
 
 == Introducing Tebako packaging containers
@@ -261,7 +261,7 @@ https://github.com/tamatebako/tebako-ci-containers[GitHub repository].
 Explore the README to start using Tebako Packaging Containers today.
 
 We're eager to see what you'll build! If you have feedback, questions, or
-suggestions, feel free to reach out -- we're here to help make packaging seamless.
+suggestions, feel free to reach out -- we're here to help with your packaging setup.
 
 Happy packaging!
 — The Tebako Team

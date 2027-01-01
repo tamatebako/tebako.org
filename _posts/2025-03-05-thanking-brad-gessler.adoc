@@ -134,8 +134,8 @@ Based on Brad's feedback, we're working on:
 
 - Better support for the `./exe` directory in modern gem structures
 - Proper handling of `$PROGRAM_NAME` for CLI applications
-- Enhanced async IO support for kqueue and epoll-based operations
-- More comprehensive CI/CD integration examples
+- Better async IO support for kqueue and epoll-based operations
+- More CI/CD integration examples
 
 == In conclusion
 

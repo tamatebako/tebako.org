@@ -24,15 +24,14 @@ excerpt: >-
 We are thrilled to announce that Tebako now fully supports Ruby 3.3 in the
 latest release, v0.8.0.
 
-This expansion means that you can now leverage the power of
+This expansion means that you can now use
 https://www.ruby-lang.org/en/news/2024/06/12/ruby-3-3-3-released/[Ruby 3.3.3] and
 https://www.ruby-lang.org/en/news/2024/07/09/ruby-3-3-4-released/[Ruby 3.3.4]
-as the foundation for Tebako packages, making Tebako even more versatile for
-your development needs.
+as the foundation for Tebako packages.
 
 By embracing Ruby 3.3, we ensure that a wider audience can benefit from Tebako's
-features, including simplified deployment, enhanced security, and consistent
-application performance across different environments.
+features: packaging into a single executable, code that lives inside that
+executable, and the same interpreter version on every target.
 
 
 == What "supporting a Ruby version" means
@@ -78,10 +77,9 @@ application.
 
 == A short recap of Tebako
 
-Tebako is a specialized tool designed to streamline the deployment of Ruby
-applications with enhanced security and portability. It packages applications
-along with their dependencies into a single, self-contained executable,
-eliminating the need for external dependencies.
+Tebako is a specialized tool that packages a Ruby application and its
+dependencies into a single, self-contained executable, so the target machine
+needs neither the interpreter nor a package manager.
 
 This approach helps mitigate deployment issues related to environment
 differences and dependency management, making it easier to ensure that your
@@ -94,10 +92,9 @@ packaging your Ruby application and its dependencies into a single executable.
 This eliminates the need to install and configure dependencies on the target
 system, reducing the chances of compatibility issues.
 
-- **Enhanced Security**: By bundling your application and its dependencies into
+- **Code protection**: By bundling your application and its dependencies into
 a self-contained executable, Tebako helps protect your code from unauthorized
-access and tampering. It ensures that your application runs in a controlled
-environment, reducing the risk of security vulnerabilities.
+access and tampering. It runs your application in a controlled environment.
 
 - **Portability**: Tebako enables you to create executable packages that can run
 on different operating systems, including Ubuntu, Alpine, macOS, and Windows.

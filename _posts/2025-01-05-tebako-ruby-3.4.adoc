@@ -23,16 +23,15 @@ excerpt: >-
 We are thrilled to announce that Tebako now fully supports Prism parser and Ruby 3.4 in the
 latest release, v0.12.0.
 
-This expansion means that you can now leverage the power of
+This expansion means that you can now use
 https://www.ruby-lang.org/en/news/2024/12/25/ruby-3-4-1-released/[Ruby 3.4.1],
 https://www.ruby-lang.org/en/news/2024/11/05/ruby-3-3-6-released/[Ruby 3.3.6] and
 https://www.ruby-lang.org/en/news/2024/10/30/ruby-3-2-6-released/[Ruby 3.2.6]
-as the foundation for Tebako packages, making Tebako even more versatile for
-your development needs.
+as the foundation for Tebako packages.
 
 By embracing Ruby 3.4, we ensure that a wider audience can benefit from Tebako's
-features, including simplified deployment, enhanced security, and consistent
-application performance across different environments.
+features: packaging into a single executable, code that lives inside that
+executable, and the same interpreter version on every target.
 
 == What v0.12.0 adds
 
@@ -78,7 +77,7 @@ setting up for that version; the setup is per version and per platform.
 
 == A brief overview of Tebako
 
-Tebako is a tool designed to simplify the deployment of Ruby applications, enhancing both security and portability.
+Tebako is a tool designed to simplify the deployment of Ruby applications.
 It packages applications and their dependencies into a single, self-contained executable, removing the need
 to install additional packages prior to application setup.
 
@@ -87,13 +86,13 @@ ensuring your application runs smoothly wherever it is deployed.
 
 Tebako provides several key features:
 
-- **Simplified Deployment**: Tebako streamlines the deployment process by packaging your Ruby application and
+- **Simplified Deployment**: Tebako packages your Ruby application and
 its dependencies into a single executable. This removes the need to install and configure dependencies on the
 target system, minimizing compatibility issues.
 
-- **Enhanced Security**: By bundling your application and its dependencies into a self-contained executable,
-Tebako helps protect your code from unauthorized access and tampering. It ensures your application runs in a
-controlled environment, reducing security vulnerabilities.
+- **Code protection**: By bundling your application and its dependencies into a self-contained executable,
+Tebako helps protect your code from unauthorized access and tampering. It runs your application in a
+controlled environment.
 
 - **Portability**: Tebako allows you to create executable packages that can run on various operating systems,
 including Ubuntu, Alpine, macOS, and Windows. This ensures consistent deployment of your Ruby application across
