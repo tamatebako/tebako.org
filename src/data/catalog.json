@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T19:53:40.403Z",
+  "generated_at": "2027-01-01T03:41:41.543Z",
   "source": "https://raw.githubusercontent.com/tebako-packages/registry/main/tpkg-registry.yaml",
   "payload_count": 34,
   "payloads": [
@@ -626,7 +626,7 @@
       "kind": "runtime",
       "engine": "ruby",
       "default_version": "4.1.0-0.18.0",
-      "version_count": 282,
+      "version_count": 283,
       "latest": {
         "version": "4.1.0-0.18.0",
         "platforms": {
