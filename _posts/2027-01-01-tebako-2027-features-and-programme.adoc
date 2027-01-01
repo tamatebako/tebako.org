@@ -37,13 +37,12 @@ runtime line in December 2026.
 
 This article summarises two things: the capabilities that a user can
 install today, and the six issues that define the 2027 programme, each of
-which states the acceptance criteria under which its feature ships. Four
-of the six were implemented and merged on 1 January 2027: the Cyber
-Resilience Act technical-documentation pack, the CNSA 2.0 signature
-profile and cryptographic bill of materials, the agent security frontier,
-and the public reproducibility proof. The other two, supply-chain
-interoperability and distribution prominence, remain in development. The
-programme is tracked in the
+which states the acceptance criteria under which its feature ships. All
+six were implemented and merged on 1 January 2027: the Cyber Resilience
+Act technical-documentation pack, the CNSA 2.0 signature profile and
+cryptographic bill of materials, the agent security frontier,
+supply-chain interoperability, distribution prominence, and the public
+reproducibility proof. The programme is tracked in the
 https://github.com/tamatebako/tebako/issues[product repository], with the
 master tracker at
 https://github.com/tamatebako/tebako/issues/1278[tamatebako/tebako#1278].
@@ -129,8 +128,8 @@ https://github.com/tamatebako/tebako/issues/1278[tamatebako/tebako#1278].
 Six issues in the product repository define the 2027 programme. Each
 issue states the work and the acceptance criteria, and a feature ships
 when its acceptance criteria pass in continuous integration and its
-documentation and site pages land in the same change. Four of the six
-shipped on 1 January 2027; the remaining two are in development.
+documentation and site pages land in the same change. All six shipped on
+1 January 2027.
 
 === Cyber Resilience Act endgame (tamatebako/tebako#1424)
 
@@ -209,6 +208,20 @@ OpenPGP arms, SPDX 3.0 output alongside CycloneDX 1.6, CSAF 2.0 advisory
 export alongside OpenVEX, and a machine-readable policy-summary export for
 policy engines.
 
+Shipped on 1 January 2027
+(https://github.com/tamatebako/tebako/pull/1436[tamatebako/tebako#1436]):
+spec 53 defines the boundary. in-toto Statement v1 with SLSA Provenance
+v1.1 is the single grammar for emission and verification, the statements
+are byte-deterministic, and `tebako-verify provenance <statement>` checks
+shape and subject-digest binding. `tebako-verify sigstore-bundle <file>`
+verifies a Sigstore bundle offline — DSSE or message signature, RFC 6962
+inclusion proof, checkpoint, signed-entry timestamp, Fulcio chain and root
+pinning — and reports honestly whether the bundle is anchored. `tebako
+sbom --format spdx` emits an SPDX 3.0 document from the same inventory as
+the CycloneDX 1.6 bill of materials, the compliance bundle carries a CSAF
+2.0 advisory beside its OpenVEX statement, and `tebako-verify policy
+<bundle>` emits a policy-summary document a policy engine gates on.
+
 === Distribution prominence (tamatebako/tebako#1428)
 
 This issue covers the places where developers already install software:
@@ -219,6 +232,18 @@ documentation. The last item shipped with this site's December 2026
 update: the site now publishes `llms.txt`, `llms-full.txt`, a Markdown
 endpoint for every documentation page, and JSON-LD structured data for the
 home page, the FAQ, and each documentation page.
+
+Shipped on 1 January 2027
+(https://github.com/tamatebako/tebako/pull/1435[tamatebako/tebako#1435]):
+spec 54 defines the channels. `tebako search` queries the published
+catalog through the registry cache, with `--json` output and the offline
+and air-gap rules honoured. The product repository carries the composite
+`tebako press` GitHub Action, which installs the pinned CLI, presses,
+signs with both signature arms, and emits SLSA provenance, with reusable
+workflow templates for Ruby, Python and Node payloads. Packaging templates
+for a nix flake, winget, scoop, deb and rpm ship under `packaging/` with a
+lint gate; apt and dnf repository metadata generation is recorded as a
+plan in spec 54.
 
 === Reproducibility as a public proof (tamatebako/tebako#1429)
 
