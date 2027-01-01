@@ -65,7 +65,7 @@ rescue OpenSSL::SSL::SSLError => e
 end
 ----
 
-This script works if executed 'as is' outside Aikiba.
+This script works if you run it 'as is' outside Aikiba.
 
 However, it ends with an error when it is run as packaged by Aibika:
 
@@ -91,7 +91,7 @@ processing routines in Ruby in the Aibika package (through the packaged
 
 == Supporting SSL verification
 
-To solve the problem described above, two approaches are possible:
+To solve the problem described above, you have two approaches:
 
 * deploy Aibika package with root certificates included
 * let the packaged program look for local root certificates
@@ -199,7 +199,7 @@ the cause is the host, not the packaging.
 == Choosing between the two
 
 If the goal is a self-contained executable with no external dependencies,
-bundle the CA file. It pins the trust set inside the package, makes the
+bundle the CA file into your package. It pins the trust set inside the package, makes the
 package behave identically on every machine, and keeps the promise of the
 packaging tool. The cost is maintenance: the bundled file has to be refreshed
 when the root program changes, and the packager owns that update. If the goal

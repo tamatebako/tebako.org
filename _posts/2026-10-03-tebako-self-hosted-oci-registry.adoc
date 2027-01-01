@@ -12,6 +12,7 @@ author:
   email: open.source@ribose.com
   social_links:
     - https://github.com/tamatebako
+excerpt: "An organization can host its own tebako payloads on any OCI registry, byte-identical with the published artifacts and verified against the publisher's signature."
 ---
 
 The tebako distribution layer has opened its container-registry transport to every organization. A payload published through the Open Container Initiative (OCI) lane now installs from any registry that speaks the OCI distribution protocol — the protocol every docker-compatible registry implements — so an organization can serve its own payloads, the public payloads it consumes, and the runtimes beneath them from inside its own network perimeter, without changing a byte of what the publisher shipped.

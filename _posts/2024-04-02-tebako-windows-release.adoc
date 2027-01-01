@@ -89,7 +89,7 @@ Ruby installation on the machine. It carries the same two pieces as the
 packages on the other platforms: the patched, statically linked Ruby
 interpreter and an embedded DwarFS filesystem holding the application, its
 gems and any prebuilt native extensions. The interpreter reads its files out
-of the embedded image, so the user does not unpack an archive or install a
+of the embedded image, so you do not unpack an archive or install a
 prerequisite: the `.exe` is the program.
 
 The difference is the build side. On Windows the target Ruby is built with
@@ -101,12 +101,12 @@ packed — adapted to the Windows toolchain.
 
 == Trying out Tebako on Windows
 
-The simplest approach to setup Tebako packaging environment on Windows is to use the Ruby development environment provided by https://rubyinstaller.org[RubyInstaller].
+The simplest way to set up your Tebako packaging environment on Windows is to use the Ruby development environment provided by https://rubyinstaller.org[RubyInstaller].
 
 For example, https://github.com/oneclick/rubyinstaller2/releases/download/RubyInstaller-3.1.4-1/rubyinstaller-devkit-3.1.4-1-x64.exe[`Ruby+Devkit 3.1.4-1`].
 
-Once it is installed, use the following commands to install additional packages
-and Tebako in `cmd`:
+Once it is installed, run the following commands in `cmd` to install the additional
+packages and Tebako on your machine:
 
 [source,cmd]
 ----
@@ -123,7 +123,7 @@ The commands set up the MSYS2/UCRT64 environment and install the build
 tools and libraries Tebako needs to compile the target Ruby: a C/C++
 toolchain, CMake, bison and flex, Boost, fmt and glog, libyaml and the rest
 of the static dependencies. The first setup is the long part; once it is
-done, packaging is a one-line `tebako press`.
+done, packaging your application is a one-line `tebako press`.
 
 == Current limitations
 

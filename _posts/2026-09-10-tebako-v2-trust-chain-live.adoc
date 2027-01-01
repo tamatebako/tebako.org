@@ -30,9 +30,9 @@ feature set. This post is the announcement, with the evidence.
 
 == The thirty-second demo
 
-The demonstration used a fresh machine with no keys imported, no
-configuration written, and an empty `TEBAKO_HOME`; it required one
-registry and one install:
+You can reproduce the demonstration on a fresh machine with no keys
+imported, no configuration written, and an empty `TEBAKO_HOME`; it takes
+one registry and one install:
 
 [source,console]
 ----
@@ -111,7 +111,7 @@ one.
 In default mode the same situation is a loud warning plus a journal
 entry, and the install proceeds: unsigned stays first-class.
 `TEBAKO_REQUIRE_SIGNED=1` is the strict twin for environments that want
-the refusal.
+the refusal; set it and an unsigned artifact stops your install.
 
 == The root of it
 
@@ -146,8 +146,8 @@ the command.)
 
 == Signed everywhere the bytes flow
 
-The signing plane now covers the whole chain, each layer proven by a
-live run, not a plan:
+The signing plane now covers the whole chain, and we have proven each
+layer by a live run, not a plan:
 
 * *tebako releases* — v2.6.0's assets (all platforms, all tools) carry
   `.asc` sidecars, produced by the release workflow itself.
@@ -183,7 +183,7 @@ Authority=Apple Root CA
 
 == For payload publishers
 
-For a feedstock maintainer, signing is one flag at publish time —
+If you maintain a feedstock, signing is one flag at publish time —
 `tebako publish --sign` — plus the registry pin that the command
 writes. The CI pattern is the one hello uses: a repository secret
 holding the signing subkey, with the publish workflow signing the
@@ -210,7 +210,7 @@ The following is *not* done, and it is named here plainly:
 
 == Where to start
 
-Verify the tebako download against the
+Verify your tebako download against the
 link:/docs/reference/trust-anchor/[trust anchor], flip
 `TEBAKO_REQUIRE_SIGNED=1` on, and install something signed. The concept
 chapters are in the

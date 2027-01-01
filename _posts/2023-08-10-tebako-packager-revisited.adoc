@@ -113,9 +113,9 @@ that source tree and the resulting interpreter is shipped inside the package.
 Keeping those two apart is also what makes the setup reusable. The expensive
 part — building the target Ruby and the DwarFS access layer with minimal
 dependencies — depends only on the platform and the target Ruby version, not
-on the application. A team sets it up once with `tebako setup`, or lets the
+on the application. You set it up once with `tebako setup`, or let the
 first `tebako press` do it implicitly, and then every press is a short run
-over the application's own files.
+over your application's own files.
 
 The description above shows that two copies of Ruby are used when creating the
 Tebako image:
@@ -134,7 +134,7 @@ packaging of 2.7.7; 3.0.6; 3.1.4 and 3.2.2.
 As mentioned above, the most complex Tebako tasks (tasks 1,2) are implemented by
 the setup subcomponent. As a prerequisite, they require the installation of
 distribution packages, which may be different for GNU Linux, musl Linux, and
-MacOS.  Setup is a lengthy task that can take significant time, up to 2 hours.
+MacOS.  Setup is a lengthy task that can take up to 2 hours.
 
 The good news is that setup task only needs to be done once and it does not
 depend on solution being packaged.
@@ -142,13 +142,13 @@ depend on solution being packaged.
 Tebako offers an explicit `tebako setup` command or executes setup implicitly on
 the first attempt to create Tebako image.
 
-Once setup has been completed, packaging of any bundle, gem, or simple Ruby
-script requires no additional configuration or preparation and can be done with
-a single `tebako press` command, which takes several minutes even for large
+Once you have completed setup, packaging any bundle, gem, or simple Ruby
+script requires no additional configuration or preparation: a single
+`tebako press` command does it, and takes several minutes even for large
 packages.
 
 In conclusion, I would like to emphasize once again that the most difficult task
 solved by Tebako is building a Ruby interpreter and an access layer for an
-in-memory file system with minimal dependencies on external libraries. This task
-is performed once, after which Tebako provides a one-line command to package any
-arbitrary complex Ruby application.
+in-memory file system with minimal dependencies on external libraries. We
+perform this task once, after which Tebako provides a one-line command to
+package any arbitrary complex Ruby application.

@@ -15,7 +15,7 @@ author:
 excerpt: "Release v2.8.61 makes a declared runtime entrypoint compose through the interpreter that runs it instead of being executed as a program, which is what `tebako run node:npm` required; it adds the host-guard predicate that reports whether the installed policy judges a path outside every mount, which is the product half of the jail defect filed as tebako#917, together with the working-directory anchor a relative path needs at the interface entry; it prunes DWARF bundles before the strip pass on macOS; and it makes the release pipeline dispatch the benchmark suite itself."
 ---
 
-Release v2.8.61 has been published. Its first subject is a command that a runtime declares and a wrapper executed as if it were the runtime itself, and its second is the predicate that a jail needs before an interpreter can be asked to respect it. Both were found by measurement rather than by reading, and both are stated here together with the boundary of what they settle.
+Release v2.8.61 has been published. Its first subject is a command that a runtime declares and a wrapper executed as if it were the runtime itself, and its second is the predicate that a jail needs before an interpreter can be asked to respect it. We found both by measurement rather than by reading, and we state both here together with the boundary of what they settle.
 
 == A declared command is not a program
 
@@ -37,7 +37,7 @@ This release carries the product half of the answer. `tebako_fs_host_guard()` re
 
 The same release anchors a relative path at the interface entry. Every grant is absolute, because binding canonicalizes it, so a relative spelling matched no grant: under a deny policy a payload's own write of `out.adoc` was refused while the same file named absolutely was allowed. The guard is what makes a relative spelling reach the policy at all, so the two ship together. The anchor sits at the C interface entry, before the lock is taken, which is where a linked runtime reaches the engine; inside the preload library the working-directory call itself recurses through the interpose readback, and that defect is filed rather than worked around.
 
-The interpreter half is a patch in the ruby factory's set and is not part of this release. It widens the route predicate of the shims across every supported version, and the runtime pair that carries it follows from that build. A user receives the fix by resolving a newer runtime inside the same range, because the interpreter lives in the pair and not in the payload, and no payload needs to be rebuilt. Until that pair ships, the defect filed as tebako#917 remains open, and the totality record keeps the corresponding cell marked as broken rather than as narrowed.
+The interpreter half is a patch in the ruby factory's set and is not part of this release. It widens the route predicate of the shims across every supported version, and the runtime pair that carries it follows from that build. You receive the fix by resolving a newer runtime inside the same range, because the interpreter lives in the pair and not in the payload, and no payload needs to be rebuilt. Until that pair ships, the defect filed as tebako#917 remains open, and the totality record keeps the corresponding cell marked as broken rather than as narrowed.
 
 == The press stops handing DWARF to strip
 
@@ -53,4 +53,4 @@ The driver's tests share a single process-global context, and two of them carrie
 
 == What the release does not change
 
-The workspace version is the only value that moves in this release, and the intra-crate pins are untouched because they carry the crate API version rather than the release line. The mounted filesystem model, the wire format and the driver contract are unchanged, so packages pressed against earlier releases on this line continue to load. The jail's remaining half is described above, and it is not claimed by this release.
+The workspace version is the only value that moves in this release, and the intra-crate pins are untouched because they carry the crate API version rather than the release line. The mounted filesystem model, the wire format and the driver contract are unchanged, so packages you pressed against earlier releases on this line continue to load. The jail's remaining half is described above, and it is not claimed by this release.
