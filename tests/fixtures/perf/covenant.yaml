@@ -1,0 +1,24 @@
+# Fixture covenant for tools/build-perf.mjs: the covenant 2.0 gated cells
+# (concurrency, mmap-heavy) plus a `planned:` list the generator ignores.
+schema_version: 1
+cells:
+  - id: concurrency.statloop16.median
+    bound: 26.0
+    comparison: le
+    unit: ratio-to-native
+    note: 16 threads stat-walking the runtime tree at once; first-calibration bound
+    source: {workloads: ["-statloop16"], target: "tebako-", mode: warm, measure: wall, shape: ratio, aggregate: worst}
+  - id: mmap-heavy.read.ratio
+    bound: 1.43
+    comparison: le
+    unit: ratio-to-native
+    note: the python-mmap sweep against the same python's native mapping
+    source: {workloads: ["-mmap"], target: "tebako-", mode: warm, measure: wall, shape: ratio, aggregate: worst}
+
+planned:
+  - id: boot-bytes.lazy.median
+    acceptance: the wire bytes fetched before the interpreter handoff are reported
+    note: the producer channel is the lazy-boot journal record, not a dashboard cell
+  - id: store-size.store.bytes
+    acceptance: the store stays within the authored budget, pins never evicted
+    note: no bench workload measures the store yet

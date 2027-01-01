@@ -31,15 +31,18 @@
 //   PERF_TREND_URL     trend.json override
 //   PERF_VERDICT_URL   latest covenant-verdict.json override
 //   PERF_RAW_BASE      bench-history base URL for per-release files
+//   PERF_OUT           output path override (tests)
 //   GITHUB_TOKEN       raised API rate limits (CI)
 
 import { mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import YAML from 'yaml'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const OUT = join(ROOT, 'src', 'data', 'perf.json')
+const OUT = process.env.PERF_OUT
+  ? resolve(process.env.PERF_OUT)
+  : join(ROOT, 'src', 'data', 'perf.json')
 
 const DEFAULT_COVENANT_URL =
   'https://raw.githubusercontent.com/tamatebako/tebako/main/benchmarks/covenant.yaml'
@@ -51,7 +54,7 @@ const MEASURES = new Set(['wall', 'rss'])
 const SHAPES = new Set(['ratio', 'speedup', 'absolute', 'teardown-delta', 'first-output'])
 const COMPARISONS = new Set(['le', 'ge'])
 const STATES = new Set(['pass', 'over', 'absent'])
-const CLASSES = new Set(['fleet-move', 'regression', 'ambiguous'])
+const CLASSES = new Set(['fleet-move', 'regression', 'ambiguous', 'mechanical'])
 
 class PerfError extends Error {}
 

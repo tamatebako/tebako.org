@@ -14,12 +14,17 @@ export interface AxisMeta {
 export const AXIS_ORDER = [
   'first-response',
   'boot-to-entry',
+  'boot-bytes',
   'steady',
   'compile',
   'filesystem',
+  'concurrency',
+  'mmap-heavy',
   'mounted-vs-native',
   'memory',
   'teardown',
+  'update-bytes',
+  'store-size',
   'author-loop',
 ] as const
 
@@ -33,6 +38,11 @@ export const AXIS_META: Record<string, AxisMeta> = {
     label: 'Boot to entry',
     blurb:
       'The time from dispatch to the payload\'s first output, cold store and warm. Where first response measures a whole run, this axis isolates its front: everything up to the first byte the entrypoint produces.',
+  },
+  'boot-bytes': {
+    label: 'Boot bytes',
+    blurb:
+      'The wire bytes a lazy mount fetches from the remote image before the interpreter handoff. A startup list in the payload names the blocks the boot phase needs; this axis reads what those bytes cost before any payload code runs.',
   },
   steady: {
     label: 'Steady state',
@@ -49,6 +59,16 @@ export const AXIS_META: Record<string, AxisMeta> = {
     blurb:
       'The per-call cost of routing file operations through the mount, measured by walking the runtime\'s own tree. The bound records the measured worst leg with headroom; the gate trips on regression, never on the architecture\'s honest cost.',
   },
+  concurrency: {
+    label: 'Concurrency',
+    blurb:
+      'The same tree walk as the filesystem axis, asked by sixteen threads at once and read against the native interpreter. The shim\'s routing layer and the store are the shared state; the bound is a first-calibration bound in the single-way filesystem class.',
+  },
+  'mmap-heavy': {
+    label: 'Mapped reads',
+    blurb:
+      'A read-heavy sweep through the POSIX mmap tier, against the same interpreter mapping the file from the host path. The ratio is what the mapped extent path costs relative to the host page cache path.',
+  },
   'mounted-vs-native': {
     label: 'Mounted vs native',
     blurb:
@@ -63,6 +83,16 @@ export const AXIS_META: Record<string, AxisMeta> = {
     label: 'Teardown',
     blurb:
       'The lifecycle pair: the exit tail a finished dispatch shows, and exec-cache materialization measured against whole-image extraction of the same runtime.',
+  },
+  'update-bytes': {
+    label: 'Update bytes',
+    blurb:
+      'The share of a new image that an update transfers: delta bytes over new-image bytes, for a small version bump of a large payload. The figure comes from an incremental re-press against the previous pressed artifact.',
+  },
+  'store-size': {
+    label: 'Store size',
+    blurb:
+      'The local store\'s resident bytes against the authored size budget, after the set of installs a run performs. Eviction keeps pinned versions and each name\'s newest version; this axis reads whether the budget holds without trading them away.',
   },
   'author-loop': {
     label: 'The author loop',
