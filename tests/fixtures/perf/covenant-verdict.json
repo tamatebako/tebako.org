@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "release": "run-1001",
+  "verdict": "pass",
+  "cells": [
+    {
+      "id": "concurrency.statloop16.median",
+      "state": "over",
+      "measured": 1.5,
+      "bound": 26.0,
+      "comparison": "<=",
+      "injected": null,
+      "native_drift": 1.01,
+      "pair_delta": 1.02,
+      "class": "mechanical",
+      "class_note": "the bound, not the pair, moved: zero published entries for the leg, so this run is its first fleet calibration",
+      "witness": {
+        "triplet": "macos-arm64",
+        "workload": "ruby-statloop16",
+        "target": "tebako-ruby",
+        "mode": "warm",
+        "reference": "native-",
+        "native_drift": 1.01,
+        "pair_delta": 1.02,
+        "image_os": "macos",
+        "image_version": "15",
+        "image_changed": false,
+        "note": null
+      }
+    },
+    {
+      "id": "mmap-heavy.read.ratio",
+      "state": "pass",
+      "measured": 1.1,
+      "bound": 1.43,
+      "comparison": "<=",
+      "injected": null,
+      "native_drift": 1.0,
+      "pair_delta": 1.0,
+      "class": null,
+      "class_note": null,
+      "witness": null
+    }
+  ]
+}

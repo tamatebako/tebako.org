@@ -1,0 +1,33 @@
+{
+  "generated_by": "tebako-bench trend",
+  "cells": [
+    {
+      "release": "run-1001",
+      "date": "2027-01-01",
+      "suite": "runtime-on-system-vs-tebako",
+      "triplet": "macos-arm64",
+      "workload": "ruby-statloop16",
+      "target": "tebako-ruby",
+      "mode": "warm",
+      "median_wall_s": 0.9,
+      "ratio_vs_baseline": 1.5,
+      "median_peak_rss_bytes": 104857600,
+      "image_os": "macos",
+      "image_version": "15"
+    },
+    {
+      "release": "run-1001",
+      "date": "2027-01-01",
+      "suite": "runtime-on-system-vs-tebako",
+      "triplet": "macos-arm64",
+      "workload": "python-mmap",
+      "target": "tebako-python",
+      "mode": "warm",
+      "median_wall_s": 1.2,
+      "ratio_vs_baseline": 1.1,
+      "median_peak_rss_bytes": 104857600,
+      "image_os": "macos",
+      "image_version": "15"
+    }
+  ]
+}

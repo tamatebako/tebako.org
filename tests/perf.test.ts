@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
   PERF,
@@ -14,11 +16,17 @@ import {
   tripletLabel,
   trips,
 } from '../src/lib/perf'
-import { AXIS_META } from '../src/config/perf'
+import { AXIS_META, AXIS_ORDER } from '../src/config/perf'
 
 const ROOT = resolve(__dirname, '..')
+const GENERATOR = join(ROOT, 'tools', 'build-perf.mjs')
+const FIXTURE = join(ROOT, 'tests', 'fixtures', 'perf')
+const fileUrl = (p: string) => `file://${p}`
 const RELEASE = /^run-\d+$|^v\d+\.\d+\.\d+/
 const DATE = /^\d{4}-\d{2}-\d{2}$/
+// The gate's trip classes (spec 27 §11.1.1): covenant 2.0 added the
+// `mechanical` class — the bound, not the pair, moved.
+const TRIP_CLASSES = ['fleet-move', 'regression', 'ambiguous', 'mechanical']
 
 // The checked-in data file is the page's only input; these invariants
 // are what tools/build-perf.mjs guarantees, pinned so a hand-edit or a
@@ -62,7 +70,7 @@ describe('perf data (src/data/perf.json)', () => {
       expect(['pass', 'over', 'absent'], vc.id).toContain(vc.state)
       if (vc.state === 'over') expect(vc.measured, `${vc.id}: over carries the measured`).not.toBeNull()
       if (vc.state === 'absent') expect(vc.measured, `${vc.id}: absent carries no measured`).toBeNull()
-      if (vc.class !== null) expect(['fleet-move', 'regression', 'ambiguous'], vc.id).toContain(vc.class)
+      if (vc.class !== null) expect(TRIP_CLASSES, vc.id).toContain(vc.class)
     }
     expect(stateCounts(PERF.latest.cells).pass + stateCounts(PERF.latest.cells).over + stateCounts(PERF.latest.cells).absent).toBe(
       PERF.latest.cells.length,
@@ -150,6 +158,32 @@ describe('perf data (src/data/perf.json)', () => {
       const tolerance = 1e-9 * Math.max(1, Math.abs(vc.measured))
       expect(Math.abs(latest!.reading.value - vc.measured), cell.id).toBeLessThanOrEqual(tolerance)
     }
+  })
+})
+
+describe('perf axis presentation (src/config/perf.ts)', () => {
+  it('orders the covenant 2.0 axes in the reading order', () => {
+    expect(new Set(AXIS_ORDER).size).toBe(AXIS_ORDER.length)
+    for (const axis of ['concurrency', 'mmap-heavy', 'boot-bytes', 'update-bytes', 'store-size']) {
+      expect(AXIS_ORDER, axis).toContain(axis)
+      expect(AXIS_META[axis], axis).toBeDefined()
+    }
+    // boot bytes sit with the boot phase, concurrency beside the tree walk
+    // it repeats, and the packager's axes close the page.
+    expect(AXIS_ORDER.indexOf('boot-bytes')).toBeGreaterThan(AXIS_ORDER.indexOf('boot-to-entry'))
+    expect(AXIS_ORDER.indexOf('boot-bytes')).toBeLessThan(AXIS_ORDER.indexOf('steady'))
+    expect(AXIS_ORDER.indexOf('concurrency')).toBeGreaterThan(AXIS_ORDER.indexOf('filesystem'))
+    expect(AXIS_ORDER.indexOf('store-size')).toBeLessThan(AXIS_ORDER.indexOf('author-loop'))
+  })
+
+  it('every ordered axis has a label and a blurb, and nothing renders unlabelled', () => {
+    for (const axis of AXIS_ORDER) {
+      const meta = AXIS_META[axis]
+      expect(meta, axis).toBeDefined()
+      expect(meta.label.length, axis).toBeGreaterThan(0)
+      expect(meta.blurb.length, axis).toBeGreaterThan(0)
+    }
+    expect(Object.keys(AXIS_META).sort()).toEqual([...AXIS_ORDER].sort())
   })
 })
 
@@ -252,5 +286,71 @@ describe('trips', () => {
       keys.add(key)
       if (i > 0) expect(order.get(all[i - 1].release)! - order.get(t.release)!).toBeGreaterThanOrEqual(0)
     }
+  })
+})
+
+describe('build-perf.mjs (fixtures)', () => {
+  let scratch: string
+
+  beforeEach(() => {
+    scratch = mkdtempSync(join(tmpdir(), 'tebako-perf-'))
+  })
+
+  afterEach(() => {
+    rmSync(scratch, { recursive: true, force: true })
+  })
+
+  function run(env: NodeJS.ProcessEnv) {
+    return spawnSync(process.execPath, [GENERATOR], {
+      cwd: ROOT,
+      env: {
+        ...process.env,
+        PERF_COVENANT_URL: fileUrl(join(FIXTURE, 'covenant.yaml')),
+        PERF_TREND_URL: fileUrl(join(FIXTURE, 'trend.json')),
+        PERF_VERDICT_URL: fileUrl(join(FIXTURE, 'covenant-verdict.json')),
+        PERF_RAW_BASE: fileUrl(join(FIXTURE, 'history')),
+        ...env,
+      },
+      encoding: 'utf8',
+    })
+  }
+
+  it('accepts the mechanical class and the covenant 2.0 axes, and ignores planned rows', () => {
+    const out = join(scratch, 'perf.json')
+    const res = run({ PERF_OUT: out })
+    expect(res.status, res.stderr).toBe(0)
+    const doc = JSON.parse(readFileSync(out, 'utf8'))
+
+    expect(doc.cells.map((c: { id: string }) => c.id)).toEqual([
+      'concurrency.statloop16.median',
+      'mmap-heavy.read.ratio',
+    ])
+    for (const cell of doc.cells) {
+      expect(AXIS_META[cell.axis], cell.axis).toBeDefined()
+    }
+    // A planned row carries no bound and stays off the page.
+    expect(JSON.stringify(doc)).not.toContain('boot-bytes')
+    expect(JSON.stringify(doc)).not.toContain('store-size')
+
+    const over = doc.verdicts[0].over
+    expect(over).toHaveLength(1)
+    expect(over[0].class).toBe('mechanical')
+    expect(over[0].class_note).toContain('first fleet calibration')
+    const judged = doc.latest.cells.find((c: { id: string }) => c.id === 'concurrency.statloop16.median')
+    expect(judged.class).toBe('mechanical')
+    expect(doc.trend['concurrency.statloop16.median']['macos-arm64'][0].value).toBeCloseTo(1.5, 9)
+  })
+
+  it('fails closed and writes nothing on a verdict class outside the gate’s set', () => {
+    const bad = join(scratch, 'bad-verdict.json')
+    const verdict = JSON.parse(readFileSync(join(FIXTURE, 'covenant-verdict.json'), 'utf8'))
+    verdict.cells[0].class = 'mystery'
+    writeFileSync(bad, JSON.stringify(verdict))
+    const out = join(scratch, 'perf.json')
+    const res = run({ PERF_VERDICT_URL: fileUrl(bad), PERF_OUT: out })
+    expect(res.status).toBe(1)
+    expect(res.stderr).toContain('class')
+    expect(res.stderr).toContain('mystery')
+    expect(existsSync(out)).toBe(false)
   })
 })

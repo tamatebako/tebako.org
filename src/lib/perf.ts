@@ -5,7 +5,7 @@
 import raw from '../data/perf.json'
 
 export type VerdictState = 'pass' | 'over' | 'absent'
-export type TripClass = 'fleet-move' | 'regression' | 'ambiguous'
+export type TripClass = 'fleet-move' | 'regression' | 'ambiguous' | 'mechanical'
 export type Comparison = '<=' | '>='
 
 export interface PerfReading {
