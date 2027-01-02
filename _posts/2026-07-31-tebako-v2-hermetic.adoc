@@ -22,8 +22,8 @@ excerpt: >-
 
 = Tebako v2 — the hermetic portable-runtime platform
 
-Tebako v2 has shipped. Rather than describe it in the abstract, this
-post reports a demonstration of what it does.
+Tebako v2 has shipped. Rather than describe it in the abstract, we
+report a demonstration of what it does.
 
 == The demonstration: a real document, an empty PATH
 
@@ -56,8 +56,8 @@ mounted inside the process, plus one downloaded runtime:
   and shared by every tebako package on the machine.
 
 Nothing was installed with Homebrew or `apt`, and nothing depended on
-what the machine happened to have. A user who has never heard of Java
-or Inkscape gets the same result as a user who has both.
+what the machine happened to have. If you have never heard of Java
+or Inkscape, you get the same result as someone who has both.
 
 
 ++++
@@ -199,6 +199,9 @@ platforms; only payloads with native code are built per platform.
 
 == Using it
 
+Run these commands to install the prebuilt binary and bring the payload
+onto your path:
+
 [source,console]
 ----
 # install tebako (prebuilt, per platform)
@@ -266,7 +269,7 @@ builds come next, in that order.
 "Package once, run anywhere" is easy to state. The empty-PATH build
 above is how the project holds itself to the claim: nothing on the host
 was used, so nothing on the host can break the build. That is the
-standard the project intends to keep.
+standard we intend to keep.
 
-Questions and issue reports are welcome in the
+If you have a question or an issue report, send it to the
 https://github.com/tamatebako/tebako/issues[issue tracker].

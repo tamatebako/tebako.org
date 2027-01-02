@@ -15,9 +15,9 @@ author:
 excerpt: "Release v2.8.60 makes a symlink inside a payload image readable through the C ABI, so a mounted link behaves as a link for every interpreter and every libc caller. The same release makes the interposed realpath answer a canonical target, teaches tebako doctor to probe a lock instead of assuming it is stale, lets a re-press reuse the cached runtime layout, and adds the release gate that refuses a tag cut from a red commit."
 ---
 
-Release v2.8.60 has been published, and its subject is a class of file entry that the packaging chain had been flattening without saying so. A payload image could carry a symbolic link, and the writer emitted it correctly — a pressed image holds the entry with mode `0x120777` and its target — but the C ABI that every interpreter reaches through could not read it back. The stat call answered `EINVAL`, there was no readlink call at all, and open had no follow rule. A mounted link was therefore invisible at the surface where it mattered, and `tfs ls -l` printed a zero-length regular file because its stat-error path was the only answer available.
+Release v2.8.60 has been published, and its subject is a class of file entry that the packaging chain had been flattening without saying so. Your payload image could carry a symbolic link, and the writer emitted it correctly — a pressed image holds the entry with mode `0x120777` and its target — but the C ABI that every interpreter reaches through could not read it back. The stat call answered `EINVAL`, there was no readlink call at all, and open had no follow rule. A mounted link was therefore invisible at the surface where it mattered, and `tfs ls -l` printed a zero-length regular file because its stat-error path was the only answer available.
 
-The consequence was not academic. A Node.js payload whose command is a link into its own library tree failed with `MODULE_NOT_FOUND`, and a Java classpath entry that named a linked jar canonicalized to a path the loader had never opened. Both faults were traced to the reader, not the writer, and both close with this release.
+The consequence was not academic. A Node.js payload whose command is a link into its own library tree failed with `MODULE_NOT_FOUND`, and a Java classpath entry that named a linked jar canonicalized to a path the loader had never opened. We traced both faults to the reader, not the writer, and both close with this release.
 
 == The three verbs, POSIX-shaped
 
@@ -41,7 +41,7 @@ The failure also exposed a hole in the release path rather than only in the code
 
 == Two diagnostics that stopped lying
 
-`tebako doctor` reported every lock file older than one hundred and twenty seconds as stale, without asking whether anyone held it. The probe is now a non-blocking lock: a free lock is reported as a leftover from a finished run with the advice to remove it, and a held lock stays a reported problem with how long its holder has held it.
+`tebako doctor` reported every lock file older than one hundred and twenty seconds as stale, without asking whether anyone held it. When you run `tebako doctor`, the probe is now a non-blocking lock: a free lock is reported as a leftover from a finished run with the advice to remove it, and a held lock stays a reported problem with how long its holder has held it.
 
 The benchmark suites declared the payload registry and not the runtime factories, so the priming dispatch had nowhere to resolve a runtime and every v2 cell in the published comparison read `unavailable`. The suites now register the runtime factories alongside the payload registry, which is the change that lets the comparison produce a v2 number at all. The pipeline change that follows this release makes the release's final job dispatch the suite itself, because a release object created by the pipeline's own token wakes no workflow.
 
@@ -51,4 +51,4 @@ An image-era press expanded the runtime's environment image into a packaging tre
 
 == What the release does not change
 
-The workspace version is the only value that moves in this release, and the intra-crate pins are untouched because they carry the crate API version rather than the release line. The mounted filesystem model, the wire format and the driver contract are unchanged, so packages pressed against earlier releases on this line continue to load.
+The workspace version is the only value that moves in this release, and the intra-crate pins are untouched because they carry the crate API version rather than the release line. The mounted filesystem model, the wire format and the driver contract are unchanged, so packages you pressed against earlier releases on this line continue to load.

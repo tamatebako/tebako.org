@@ -20,8 +20,8 @@ excerpt: >-
 
 == Introduction
 
-We are excited to announce significant enhancements in Tebako v0.8.7 that improve
-package portability across different Linux distributions.
+We are excited to announce that Tebako v0.8.7 improves package portability
+across different Linux distributions.
 
 This update introduces forward compatibility for Linux distributions that depend
 on the GNU C Library (`glibc`), offering greater flexibility in deploying your
@@ -33,7 +33,7 @@ packaged applications on a wider range of platforms.
 
 In software development, portability refers to the ability of a software
 application or package to run on different computing environments without
-requiring significant modifications. This can include different operating
+requiring changes. This can include different operating
 systems, hardware architectures, or versions of system libraries.
 
 === Tebako package portability
@@ -122,7 +122,7 @@ Key characteristics of musl:
 
 === General
 
-The approach to forward portability differs significantly between glibc and
+The approach to forward portability differs between glibc and
 musl.
 
 === glibc forward portability
@@ -175,7 +175,7 @@ systems.
 
 In summary, while glibc offers better backward compatibility, musl provides
 simpler forward portability. Tebako's improvements address these differences to
-enhance package portability across various Linux distributions.
+extend package portability across various Linux distributions.
 
 == Using `--patchelf` for glibc forward portability
 
@@ -283,17 +283,16 @@ issues early on.
 
 == Conclusion
 
-Tebako 0.8.7 introduces significant improvements in package portability,
+Tebako 0.8.7 improves package portability,
 particularly for Linux systems depending on glibc and musl. The new `--patchelf`
 option allows for greater flexibility in deployments, enabling packages created
-on Ubuntu 20 to run seamlessly on Linux GNU distributions with glibc version
+on Ubuntu 20 to run on Linux GNU distributions with glibc version
 2.31 and above.
 
-These enhancements have been rigorously tested across multiple distributions,
-including Ubuntu, Rocky Linux, Fedora, and CentOS, ensuring reliability and
-performance. They reinforce Tebako's core benefits of simplified deployment,
-enhanced security, and consistent application performance across diverse
-environments.
+These changes have been rigorously tested across multiple distributions,
+including Ubuntu, Rocky Linux, Fedora, and CentOS. They reinforce Tebako's core
+benefits of simplified deployment, code protection, and consistent application
+performance across diverse environments.
 
 Looking ahead, we're committed to further improving Tebako's portability and
 usability. We encourage users to explore these new features and provide
@@ -304,11 +303,11 @@ https://github.com/tamatebako/tebako-samples[Tebako Samples].
 
 == About Tebako
 
-Tebako is a specialized tool designed to streamline the deployment of
-application executables using interpreted languages, such as Ruby, with enhanced
-security and portability. It packages applications along with their dependencies
-into a single, self-contained executable, eliminating the need for external
-dependencies.
+Tebako is a specialized tool designed to package application executables written
+in interpreted languages, such as Ruby, for deployment. It packages the
+application along with its dependencies into a single, self-contained
+executable, so the target machine needs neither the interpreter nor a package
+manager.
 
 This approach helps mitigate deployment issues related to environment
 differences and dependency management, making it easier to ensure that your
@@ -321,10 +320,9 @@ packaging your Ruby application and its dependencies into a single executable.
 This eliminates the need to install and configure dependencies on the target
 system, reducing the chances of compatibility issues.
 
-- **Enhanced security**: By bundling your application and its dependencies into
+- **Code protection**: By bundling your application and its dependencies into
 a self-contained executable, Tebako helps protect your code from unauthorized
-access and tampering. It ensures that your application runs in a controlled
-environment, reducing the risk of security vulnerabilities.
+access and tampering. It runs your application in a controlled environment.
 
 - **Portability**: Tebako enables you to create executable packages that can run
 on different operating systems, including Ubuntu, Alpine, macOS, and Windows.

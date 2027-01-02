@@ -25,7 +25,7 @@ excerpt: >-
 Performance is a critical consideration when packaging applications for
 distribution. Tebako, as an executable packager, introduces several
 architectural elements that could potentially impact performance. This article
-presents a comprehensive benchmarking analysis comparing Tebako-packaged
+presents a benchmarking analysis comparing Tebako-packaged
 applications against their original Ruby implementations.
 
 Tebako packages introduce four specific features that might affect performance:
@@ -84,7 +84,7 @@ mechanical hard drives.
 
 == Benchmark targets
 
-To comprehensively evaluate performance across different usage patterns, we
+To evaluate performance across different usage patterns, we
 selected four distinct benchmark targets that represent a range of complexity
 and resource usage patterns.
 
@@ -178,7 +178,7 @@ loading these extensions from temporary locations.
 Features tested:: The benchmark exercises Vectory's EMF to SVG conversion
 capabilities, which rely on native extensions for efficient processing.
 
-Real-world relevance:: Many production Ruby applications leverage native
+Real-world relevance:: Many production Ruby applications use native
 extensions for performance-critical operations, making this benchmark essential
 for understanding Tebako's impact on such applications.
 
@@ -210,12 +210,12 @@ end
 
 === Metanorma
 
-https://www.metanorma.org[Metanorma] is a comprehensive standards document
+https://www.metanorma.org[Metanorma] is a standards document
 authoring and publishing suite that combines numerous Ruby gems, native
 extensions, and Java components.
 
 Purpose:: This benchmark tests complex application performance, representing the
-most comprehensive real-world scenario in our test suite.
+largest real-world scenario in our test suite.
 
 Features tested:: The benchmark exercises various Metanorma commands, including
 help, version, and site generation for different standards formats (IETF, IEEE,
@@ -299,7 +299,7 @@ image::/assets/blog/coradoc-benchmarking.jpg[Coradoc gem benchmarking results]
 
 === Native extension handling
 
-Applications with native extensions showed the most significant performance
+Applications with native extensions showed the largest performance
 differences, primarily during initialization. The Vectory benchmark highlighted
 the additional time required to extract native extensions to temporary locations
 before loading.
@@ -312,13 +312,13 @@ image::/assets/blog/vectory-benchmarking.jpg[Vectory gem benchmarking results]
 
 === Complex application performance
 
-The Metanorma benchmark provided the most comprehensive view of real-world
+The Metanorma benchmark provided the widest view of real-world
 performance implications. As expected, Tebako packages showed longer
 initialization times due to the combined effects of loading the entire Ruby
 standard library and extracting multiple native extensions.
 
 However, the relative performance impact decreased as the workload increased,
-indicating that the initialization overhead becomes less significant for
+indicating that the initialization overhead matters less for
 longer-running tasks.
 
 image::/assets/blog/metanorma-benchmarking.jpg[Metanorma benchmarking results]
@@ -347,7 +347,7 @@ application)
 
 . *Workload-dependent impact*: The performance impact decreases as workload
 increases, making Tebako particularly suitable for longer-running applications
-where initialization overhead becomes less significant.
+where initialization overhead matters less.
 
 == Conclusions and recommendations
 
@@ -360,7 +360,7 @@ Importantly, this overhead:
 
 * Is primarily concentrated during initialization
 * Does not scale with data processing complexity
-* Becomes less significant for longer-running tasks
+* Matters less for longer-running tasks
 
 Based on these findings, we can provide several recommendations for optimal
 performance with Tebako-packaged applications:
@@ -371,7 +371,7 @@ performance with Tebako-packaged applications:
 
 ** Tasks run long enough to amortize the initialization overhead
 
-** Simplified deployment provides significant operational benefits
+** Simplified deployment reduces the operational work of installation
 
 . *Performance optimization*: When packaging performance-critical applications:
 

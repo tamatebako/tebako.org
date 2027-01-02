@@ -49,9 +49,9 @@ additional support from the operating system.
 == The problem an executable packager solves
 
 Ruby does not ship a way to hand an application to someone who is not a Ruby
-programmer. A user needs the right interpreter, RubyGems, and a build
-environment for any extension; a developer either writes installation
-instructions for every target or builds native installers for each operating
+programmer. Your user needs the right interpreter, RubyGems, and a build
+environment for any extension; you either write installation
+instructions for every target or build native installers for each operating
 system and, on Linux, each distribution. Container images close part of the
 gap, but they need a container runtime on the target and add a layer between
 a command and its execution.
@@ -81,7 +81,7 @@ target's Ruby installation or on a package manager. The application is
 installed into a pristine source tree using the same Ruby tooling it would
 use on a developer machine — `bundle install`, `gem build`, `gem install` —
 and that tree is then packed into the DwarFS image. The final link produces
-the one file the user runs.
+the one file your user runs.
 
 == Tebako packaging data flow
 
@@ -91,8 +91,8 @@ shown in the flowchart below.
 .Tebako packaging steps
 image::/assets/blog/20230225-01.png[]
 
-Recurring packaging runs allow the reuse of some artifacts, but it is not
-described here for simplicity.
+Recurring packaging runs allow the reuse of some artifacts, but we do not
+describe them here, for simplicity.
 
 
 == Packaging data flow description
@@ -117,7 +117,7 @@ the Ruby source to compile without errors.
 Install the solution to be packaged into a pristine environment ("source
 filesystem").
 
-Depending on the configuration files in the project folder, the Tebako packager
+Depending on the configuration files in your project folder, the Tebako packager
 supports several scenarios with different installation procedures.
 
 [cols="a,a,a,a",options="header"]

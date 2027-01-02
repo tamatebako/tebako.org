@@ -246,16 +246,17 @@ coexist in the same release.
 
 == Benefits of the new feature
 
-=== Enhanced flexibility
+=== Flexibility across deployments
 
-Tebako v0.11.0's decoupled architecture introduces a new level of flexibility in
-deployment scenarios. By maintaining a consistent runtime environment across
-multiple applications, organizations can ensure standardization and
-compatibility throughout their Ruby application ecosystem.
+Tebako v0.11.0's decoupled architecture separates the interpreter from each
+application, so one runtime serves several applications. By maintaining a
+consistent runtime environment across multiple applications, organizations
+can ensure standardization and compatibility throughout their Ruby
+application ecosystem.
 
 This separation allows developers to deploy different applications or versions
-while maintaining the same underlying Ruby environment, significantly reducing
-complexity in managing multiple deployments.
+while maintaining the same underlying Ruby environment, reducing the number of
+runtime installations to manage.
 
 === Improved efficiency
 
@@ -264,7 +265,7 @@ deployment speed. Instead of packaging the entire Ruby runtime with each
 application, developers can now reuse a single runtime package across multiple
 applications.
 
-This approach significantly reduces:
+This approach reduces:
 
 * Storage requirements for deployed applications
 * Time spent packaging applications
@@ -273,8 +274,8 @@ This approach significantly reduces:
 
 === Simplified updates and maintenance
 
-One of the most significant advantages of the decoupled architecture is the
-streamlined update process.
+One of the main advantages of the decoupled architecture is the shorter update
+process.
 
 When updates to the Ruby runtime or its dependencies are required, developers
 can now:
@@ -324,7 +325,7 @@ Characteristics:
 
 * Reduces overall deployment size of the application.
 * Simplifies runtime updates.
-* Enhances application portability.
+* Improves application portability.
 
 === Application mode
 
@@ -349,7 +350,7 @@ Characteristics:
 
 == Building Tebako packages
 
-To leverage these new features, follow this streamlined process.
+To use these new features, follow these steps.
 
 Given a Ruby application at `hello.rb`:
 
@@ -417,16 +418,15 @@ across platforms any more than the bundle was.
 
 == Conclusion
 
-The release of Tebako v0.11.0 marks a significant milestone in our mission to
-provide innovative solutions for Ruby application deployment.
+The release of Tebako v0.11.0 separates the runtime package from the
+application package for the first time.
 
-By enabling the separate packaging of runtime and application, we empower
-developers with greater flexibility, efficiency, and control over their
-deployment processes.
+By enabling the separate packaging of runtime and application, we let
+developers update the interpreter without repackaging every application.
 
 We encourage you to explore this new feature and share your feedback with us.
-Your insights are invaluable as we continue to enhance Tebako to better serve
-the developer community.
+Your insights are invaluable as we continue to improve Tebako for the
+developer community.
 
 == Feedback and contacts
 

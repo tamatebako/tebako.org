@@ -15,7 +15,7 @@ author:
     - https://github.com/maxirmx
 excerpt: >-
   Tebako 0.9.0 introduces the ability to mount host folders to memfs,
-  providing seamless packaging support for Ruby on Rails applications.
+  which makes packaging Ruby on Rails applications possible.
   This feature helps overcome the challenge of dealing with Rails'
   hardcoded paths for temporary files, caches, and sockets.
 ---
@@ -48,8 +48,8 @@ and `/var/log` is often used for log files. These directories are typically
 writable by the system and are shared across applications.
 
 Tebako's host folder mounting provides the ability to bridge these external
-directories with the packaged application's filesystem, enabling seamless access
-from the packaged application to these directories at runtime.
+directories with the packaged application's filesystem, so the packaged application
+can read and write them at runtime.
 
 In effect, it allows the packaged application to read from and write to these
 mounted directories as if they were part of its own filesystem, even though the
@@ -69,7 +69,7 @@ mount feature does.
 Both mechanisms allow directories from the host system to be made accessible
 within the application's runtime environment. This approach provides a way to
 bridge the gap between the host filesystem and the application's filesystem,
-enabling seamless access to necessary directories.
+enabling access to the directories the application needs.
 
 * In Docker, bind mounts are used to mount a directory from the host machine into
 a container, allowing the container to read from and write to the host
@@ -122,7 +122,7 @@ A packaged Rails application on Tebako can be called Ruby on Rails on Tebako
 
 . Simplified deployment: RoRoT packages the entire Rails application, including
   dependencies, into a single executable.
-. Enhanced security: By bundling everything into a self-contained executable,
+. Code protection: By bundling everything into a self-contained executable,
   RoRoT helps protect code from unauthorized modifications.
 . Improved portability: RoRoT creates packages that can run on various
   operating systems without additional setup.
@@ -146,8 +146,8 @@ have been suggested in the Rails community to allow configuration of these
 paths, the core issue remains unresolved.
 
 Tebako 0.9.0 addresses this challenge with its new host folder mounting feature,
-which mounts host directories to the memfs tree, offering a seamless workaround
-for these Rails limitations. This feature allows you to overlay writable host
+which mounts host directories to the memfs tree, a workaround for these Rails
+limitations. This feature allows you to overlay writable host
 directories onto your packaged Rails application without modifying the
 application's source code.
 
@@ -276,7 +276,7 @@ $ rack_app.tebako --tebako-mount my_app.socket:/var/www/myapp/my_app.socket serv
 
 === Overlaying writable directories
 
-A significant benefit of host folder mounting in Tebako is the ability to
+The main benefit of host folder mounting in Tebako is the ability to
 overlay writable directories onto the packaged application's filesystem.
 
 This means that a memfs image is no longer strictly read-only given that the
@@ -328,16 +328,14 @@ temporary files, caches, and sockets -- even when packaged within Tebako.
 
 == Conclusion
 
-The introduction of host folder mounting in Tebako 0.9.0 represents a
-significant improvement for developers working with complex frameworks like Ruby
-on Rails.
+Host folder mounting in Tebako 0.9.0 is the change that makes packaging Ruby on
+Rails applications possible.
 
-By allowing seamless integration of writable directories into the application's
-filesystem, this feature opens up new possibilities for packaging Rails
-applications in a way that previously wasn't possible.
+By allowing writable host directories to appear inside the application's
+filesystem, this feature makes packaging Rails applications possible where it
+previously was not.
 
-We're excited to see how the community will leverage these new capabilities,
-paving the way for more complex Ruby applications to benefit from Tebako.
+We're excited to see what the community does with these new capabilities.
 
 We encourage developers to try out Tebako 0.9.0 and share their experiences.
 Your feedback is crucial as we continue to evolve and improve Tebako.

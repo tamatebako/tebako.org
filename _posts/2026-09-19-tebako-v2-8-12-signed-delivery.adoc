@@ -13,9 +13,10 @@ author:
   email: open.source@ribose.com
   social_links:
     - https://github.com/tamatebako
+excerpt: "A macOS .pkg and a Windows MSI ship signed with Developer ID and Azure, and every released artifact carries a detached OpenPGP signature."
 ---
 
-The tebako packaging and loading ecosystem has completed its delivery chain: packages now ship signed, notarized, and installable through the operating system's own installer formats on macOS and Windows, and the Windows platform has joined macOS and Linux as a first-class target for every payload in the suite. This post records what has shipped, how the pieces compose, and where each guarantee comes from.
+The tebako packaging and loading ecosystem has completed its delivery chain: packages now ship signed, notarized, and installable through the operating system's own installer formats on macOS and Windows, and the Windows platform has joined macOS and Linux as a first-class target for every payload in the suite. This post records what we shipped, how the pieces compose, and where each guarantee comes from.
 
 == Signed installers for both desktop platforms
 
@@ -45,7 +46,7 @@ Payloads that must not be public ship through the same machinery as public ones,
 
 == The Windows platform, complete
 
-Windows has joined macOS and Linux across the whole chain. The Ruby runtime factory builds and signs the ucrt64 line for every Ruby from 3.1 through 4.0. The Python runtime boots Windows payloads through the materialize tier, which extracts verified images into a per-machine execution cache and runs the entrypoint from real files. The xml2rfc payload — a Python application with compiled dependencies that the mingw toolchain must supply — publishes a signed Windows image. The metanorma composition ships Windows payload slices for both Ruby lines, and the registry carries them, so a Windows user who installs the tools and dispatches `metanorma` resolves everything with no manual steps.
+Windows has joined macOS and Linux across the whole chain. The Ruby runtime factory builds and signs the ucrt64 line for every Ruby from 3.1 through 4.0. The Python runtime boots Windows payloads through the materialize tier, which extracts verified images into a per-machine execution cache and runs the entrypoint from real files. The xml2rfc payload — a Python application with compiled dependencies that the mingw toolchain must supply — publishes a signed Windows image. The metanorma composition ships Windows payload slices for both Ruby lines, and the registry carries them, so you can install the tools and dispatch `metanorma` on Windows with no manual steps.
 
 Reaching this state required fixing the failure modes in the layers below the application: a coreutils checksum format that differs by platform, an interpreter macro that classified Winsock handles by a C runtime rule, a load-command flag that silenced the variable carrying the standard library, and a tree-extraction walk that followed the wrong mount. Each fix lives at its owning layer — the source factory, the runtime factory, or the product — and each is covered by a test that reproduces the original failure.
 
@@ -59,8 +60,8 @@ Downloads now run as a pipeline: multiple artifacts fetch concurrently (three by
 
 == The documentation, rewritten
 
-The documentation, the reference pages, and the architecture documents — seventy-five files — have been rewritten to a single formal standard, and a lint suite now enforces it on every change. The enterprise-networks guide walks the proxy and certificate configurations end to end; the trust pages state what is signed, by whom, and how a user verifies it.
+The documentation, the reference pages, and the architecture documents — seventy-five files — have been rewritten to a single formal standard, and a lint suite now enforces it on every change. The enterprise-networks guide walks the proxy and certificate configurations end to end; the trust pages state what is signed, by whom, and how you verify it.
 
 == Where to verify every claim
 
-Every statement in this post names its artifact. The installers and binaries sit on the tebako v2.8.12 release with their checksums and OpenPGP signatures; the hello-runtimes 1.0.3 release demonstrates the installer pipeline on a real application; the runtime factories' releases carry per-platform interpreters and environment images with sidecar signatures; the metanorma 1.16.9-17 release and its registry entries carry the completed Windows composition. `tebako doctor` reports the trust and network state of any installation, and the documentation at tebako.org describes every setting this post has named.
+Every statement in this post names its artifact. The installers and binaries sit on the tebako v2.8.12 release with their checksums and OpenPGP signatures; the hello-runtimes 1.0.3 release demonstrates the installer pipeline on a real application; the runtime factories' releases carry per-platform interpreters and environment images with sidecar signatures; the metanorma 1.16.9-17 release and its registry entries carry the completed Windows composition. `tebako doctor` reports the trust and network state of your installation, and the documentation at tebako.org describes every setting this post has named.

@@ -73,9 +73,17 @@ jobs:
         # the ~/.tebako store, so steady-state builds pay no payload
         # download. The metanorma pin is NOT here — it lives in
         # book/book.yaml (SSOT) and the install step below reads it.
+        # The CLI pin tracks the registry's own schema: the official
+        # registry now carries the `wasm32-wasi` platform row (the WASI
+        # runtime lines), and the `Platform` enum is closed — a CLI older
+        # than v2.8.111 (where the variant landed) fails the whole
+        # registry parse at that row ("data did not match any variant of
+        # untagged enum Repr"), so v2.8.103 could no longer register the
+        # registry at all. Keep this at or above the newest registry
+        # schema the official registry carries.
         uses: tamatebako/setup-tebako@v1
         with:
-          version: 2.8.103
+          version: 2.8.114
           registries: tfs:github:tebako-packages/registry
 
       - name: Restore the fontist cache
